@@ -22,7 +22,7 @@ jobs:
       - name: Audit public desktop and mobile pages
         env:
           SEO_BASE: https://stusaurus.github.io/baby-cost-jp/
-          SEO_PATHS: "diapers/pants/m/,wipes/,formula/"
+          SEO_PATHS: "diapers/pants/s/,diapers/pants/m/,diapers/pants/l/,wipes/,formula/"
         run: |
           node <<'AUDIT_NODE'
             const {chromium}=require('/tmp/seo-audit/node_modules/playwright');
@@ -46,6 +46,32 @@ jobs:
                       const schemas=[...document.querySelectorAll('script[type="application/ld+json"]')];
                       return {title:document.title,description:meta('meta[name="description"]'),canonical:meta('link[rel="canonical"]','href'),robots:meta('meta[name="robots"]'),viewport:meta('meta[name="viewport"]'),h1:document.querySelectorAll('h1').length,documentWidth:document.documentElement.scrollWidth,viewportWidth:innerWidth,invalidSchemas:schemas.filter(x=>{try{JSON.parse(x.textContent);return false}catch{return true}}).length};
                     });
+                    if(/^diapers\/pants\/[sml]\/$/.test(p)){
+                      const marketplace=await page.evaluate(()=>{
+                        const cards=[...document.querySelectorAll('section[id="marketplace-comparison"],section[id^="marketplace-comparison-"]')];
+                        const ids=cards.map(c=>c.id), products=[],errors=[];
+                        if(new Set(ids).size!==ids.length)errors.push('duplicate comparison section ID');
+                        for(const card of cards){
+                          const links=[...card.querySelectorAll('a[data-conversion-source="marketplace_case_comparison"]')];
+                          const merchants=links.map(a=>a.dataset.affiliate).sort().join(',');
+                          const jans=new Set(links.map(a=>a.dataset.productId));
+                          if(links.length!==2||merchants!=='rakuten,yahoo'||jans.size!==1||![...jans].every(j=>/^\d{13}$/.test(j||'')))errors.push('invalid merchant pair or JAN');
+                          for(const a of links){
+                            const u=new URL(a.href),rel=a.rel.split(/\s+/),box=a.getBoundingClientRect();
+                            if(!rel.includes('sponsored')||!rel.includes('nofollow')||!(Number(a.dataset.unitPrice)>0)||box.width<=0||box.height<44)errors.push('invalid comparison link or touch target');
+                            if(a.dataset.affiliate==='rakuten'&&u.hostname!=='hb.afl.rakuten.co.jp')errors.push('invalid Rakuten affiliate host');
+                            if(a.dataset.affiliate==='yahoo'&&(u.hostname!=='ck.jp.ap.valuecommerce.com'||u.searchParams.get('sid')!=='3790091'||u.searchParams.get('pid')!=='892762528'))errors.push('invalid Yahoo affiliate referral');
+                          }
+                          products.push(...jans);
+                        }
+                        if(new Set(products).size!==products.length)errors.push('duplicate product JAN');
+                        return {count:cards.length,jans:products,errors};
+                      });
+                      issues.push(...marketplace.errors);
+                      if(!marketplace.count)warnings.push('no fresh verified marketplace pair');
+                      console.log('MARKETPLACE_BROWSER '+JSON.stringify({width,path:p,...marketplace}));
+                      data.marketplace=marketplace;
+                    }
                     if(response.status()!==200)issues.push('HTTP '+response.status());
                     if(!data.title||!data.description||data.canonical!==url||data.h1!==1||!data.viewport.includes('width=device-width')||data.invalidSchemas||/noindex/i.test(data.robots))issues.push('SEO metadata or canonical inconsistent');
                     if(data.documentWidth>data.viewportWidth+2)warnings.push('horizontal overflow '+data.documentWidth+' > '+data.viewportWidth);
