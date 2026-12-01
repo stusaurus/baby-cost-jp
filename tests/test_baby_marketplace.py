@@ -78,3 +78,26 @@ class MarketplaceTest(unittest.TestCase):
         self.assertIsNone(collect_pair(spec=spec,fetch=fetch,client=client))
         client.search.assert_called_once_with(jan=spec.jan,results=50,shipping="free")
         fetch.assert_called_once_with(spec.jan,pages=1)
+
+    def test_s_case_render_and_fail_closed(self):
+        spec = CASES["pants-s"]
+        name = NAME.replace("Lサイズ (9-14kg) 44枚×3個 (132枚)", "Sサイズ (4-8kg) 62枚×3個 (186枚)")
+        r = {**self.r, "name":name, "url":self.r["url"].replace(JAN,spec.jan)}
+        y = {**self.y, "name":name, "janCode":spec.jan,
+             "code":"y-kojima_"+spec.jan, "url":self.y["url"].replace(JAN,spec.jan)}
+        pair = select_pair([r],[y],self.client,spec)
+        markup = render_pair(pair,dt.datetime.now())
+        self.assertEqual(markup.count("5,940円"),2)
+        self.assertEqual(markup.count("31.94円"),2)
+        self.assertIn('data-size="s"',markup)
+        self.assertIn('data-product-id="4901301425997"',markup)
+        self.assertIn('186枚',markup)
+        self.assertNotIn(JAN,markup)
+        for other in (CASES["pants-m"], CASES["pants-l"]):
+            self.assertIsNone(select_pair([r],[y],self.client,other))
+        for bad in (name.replace("Sサイズ","Mサイズ"), name.replace("62枚","63枚"),
+                    name.replace("3個","6個"), name+" 186枚×2", name+" おまけ"):
+            self.assertIsNone(select_pair([r],[{**y,"name":bad}],self.client,spec))
+        self.assertIsNone(select_pair([r],[{**y,"inStock":False}],self.client,spec))
+        self.assertEqual(render_pair({**pair,"pieces":156},dt.datetime.now()),"")
+        self.assertIsNone(select_pair([r],[{**y,"url":self.y["url"]}],self.client,spec))

@@ -34,6 +34,7 @@ class CaseSpec:
 CASES = {
     "pants-l": CaseSpec(JAN, "l", 44, 3),
     "pants-m": CaseSpec("4901301419170", "m", 52, 3),
+    "pants-s": CaseSpec("4901301425997", "s", 62, 3),
 }
 DEFAULT_CASE = CASES["pants-l"]
 
