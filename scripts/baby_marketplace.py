@@ -45,7 +45,9 @@ def collect_pair(*, spec=DEFAULT_CASE, fetch=fetch_items, client=None):
         return None
 
 
-def render_pair(pair, updated_at):
+def render_pair(pair, updated_at, *, section_id="marketplace-comparison"):
+    if section_id != "marketplace-comparison" and not (section_id.startswith("marketplace-comparison-") and section_id.removeprefix("marketplace-comparison-").isdigit()):
+        raise ValueError("invalid marketplace section ID")
     if not pair:
         return ""
     esc = lambda value: html.escape(str(value), quote=True)
@@ -67,11 +69,24 @@ data-affiliate="{merchant}" data-conversion-source="marketplace_case_comparison"
 data-category-id="diapers" data-product-name="{title}" data-product-id="{jan}"
 data-size="{size}" data-product-type="pants" data-unit-metric="per_piece"
 data-unit-price="{price/pieces:.4f}" data-click-position="marketplace_card">{label}の商品ページへ</a></div>''')
-    return f'''<section id="marketplace-comparison" aria-labelledby="marketplace-heading" class="method-note" style="margin:20px 0;padding:16px;overflow-wrap:anywhere">
-<div class="section-kicker">SHOP COMPARISON</div><h2 id="marketplace-heading">同じ商品を楽天・Yahoo!で比較</h2>
+    return f'''<section id="{section_id}" aria-labelledby="{section_id}-heading" class="method-note" style="margin:20px 0;padding:16px;overflow-wrap:anywhere">
+<div class="section-kicker">SHOP COMPARISON</div><h2 id="{section_id}-heading">同じ商品を楽天・Yahoo!で比較</h2>
 <p><strong>{title}</strong></p><p>ケースJAN：{jan}／コジマの同一販売規格</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px">{''.join(cards)}</div>
 <p>表示額・単価は商品代金に基づきます。送料無料表示でも配送地域・注文条件により追加送料がかかる場合があります。確定した支払総額ではありません。ポイント・クーポンは含めていません。</p>
 <p>取得時刻の目安：{updated_at:%Y-%m-%d %H:%M} JST。広告を含みます。</p>
 <span style="margin:15px 15px 15px 0"><a href="https://developer.yahoo.co.jp/sitemap/">Webサービス by Yahoo! JAPAN</a></span>
 </section>'''
+
+def render_segment_pairs(size, updated_at, *, collect=collect_pair):
+    """Only reviewed case specs; failed offers stay hidden; unique anchors."""
+    parts = []
+    for spec in CASES.values():
+        if spec.size != size:
+            continue
+        pair = collect(spec=spec)
+        section_id = "marketplace-comparison" if not parts else "marketplace-comparison-" + spec.jan
+        markup = render_pair(pair, updated_at, section_id=section_id)
+        if markup:
+            parts.append(markup)
+    return "".join(parts)
