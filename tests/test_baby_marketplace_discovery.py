@@ -1,12 +1,13 @@
 import unittest
 from unittest.mock import Mock
 from urllib.parse import urlencode
-from scripts.baby_marketplace_discovery import valid_jan, candidate, discover
+from scripts.baby_marketplace_discovery import valid_jan, candidate, discover, QUERIES
 from scripts.baby_yahoo_readiness import REFERRAL
 from scripts.yahoo_shopping import YahooShopping
 
 # Synthetic EAN with valid check digit; never published as real product evidence.
 JAN = "4900000000009"
+S_QUERY = (("メリーズ", "s", "メリーズ パンツ S ケース"),)
 NAME = "花王 メリーズ ずっと肌さらエアスルー パンツ Sサイズ (4-8kg) 62枚×3個 (186枚)"
 
 class DiscoveryTests(unittest.TestCase):
@@ -30,7 +31,7 @@ class DiscoveryTests(unittest.TestCase):
     def test_budget_and_dedup(self):
         self.client.search=Mock(return_value=[self.hit,self.hit])
         fetch=Mock(return_value=[self.row])
-        report=discover(self.client,fetch,budget=1)
+        report=discover(self.client,fetch,budget=1, queries=S_QUERY)
         self.assertEqual(report["counts"]["matched"],1)
         self.assertEqual(report["candidates"][0]["pieces"],186)
         self.assertFalse(report["candidates"][0]["checkout_total_verified"])
@@ -42,5 +43,30 @@ class DiscoveryTests(unittest.TestCase):
         for rows in ([{**self.row,"name":NAME.replace("62枚","63枚")}],
                      [{**self.row,"url":self.row["url"].replace(JAN,"4900000000000")}],
                      [self.row,self.row]):
-            result=discover(self.client,Mock(return_value=rows),budget=1)
+            result=discover(self.client,Mock(return_value=rows),budget=1, queries=S_QUERY)
             self.assertEqual(result["candidates"],[])
+
+    def test_cross_brand_exact_case(self):
+        name = "P&G パンパース おむつ パンツ Mサイズ 62枚×3個 (186枚)"
+        hit = {**self.hit, "name":name}
+        row = {**self.row, "name":name}
+        self.assertIsNotNone(candidate(hit,"m",self.client,"パンパース"))
+        self.assertIsNone(candidate(hit,"m",self.client,"ムーニー"))
+        self.assertIsNone(candidate(hit,"l",self.client,"パンパース"))
+        self.client.search = Mock(return_value=[hit])
+        query = (("パンパース","m","パンパース パンツ M ケース"),)
+        report = discover(self.client,Mock(return_value=[row]),queries=query)
+        self.assertEqual(report["candidates"][0]["brand"],"パンパース")
+        for bad in (name+" おまけ",name+" 犬用",name.replace("62枚","63枚")):
+            report = discover(self.client,Mock(return_value=[{**row,"name":bad}]),queries=query)
+            self.assertEqual(report["candidates"],[])
+
+    def test_keyword_budget_and_existing_registry(self):
+        self.client.search = Mock(return_value=[])
+        fetch = Mock()
+        report = discover(self.client,fetch,budget=999,queries=QUERIES*3)
+        self.assertEqual(report["counts"]["keyword_requests"],7)
+        self.assertEqual(self.client.search.call_count,7)
+        fetch.assert_not_called()
+        self.assertIsNone(candidate({**self.hit,"janCode":"4901301425997",
+                                     "code":"y-kojima_4901301425997"},"s",self.client))
