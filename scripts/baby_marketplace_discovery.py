@@ -15,8 +15,15 @@ from src.rakuten import fetch_items
 from scripts.baby_yahoo_readiness import CASES, REFERRAL
 from scripts.yahoo_shopping import YahooShopping, YahooUnavailable
 
-QUERIES = (("s", "メリーズ パンツ S ケース"),
-           ("big", "メリーズ パンツ BIG ケース"))
+QUERIES = (("メリーズ", "big", "メリーズ パンツ BIG ケース"),
+           ("パンパース", "m", "パンパース パンツ M ケース"),
+           ("ムーニー", "m", "ムーニー パンツ M ケース"),
+           ("グーン", "m", "グーン パンツ M ケース"),
+           ("パンパース", "l", "パンパース パンツ L ケース"),
+           ("ムーニー", "l", "ムーニー パンツ L ケース"),
+           ("グーン", "l", "グーン パンツ L ケース"))
+MAX_KEYWORDS = 7
+ALLOWED_BRANDS = {"メリーズ", "パンパース", "ムーニー", "グーン"}
 MAX_LOOKUPS = 4
 KNOWN = {spec.jan for spec in CASES.values()}
 
@@ -27,14 +34,14 @@ def valid_jan(value):
     return sum(int(c) * (1 if i % 2 == 0 else 3) for i,c in enumerate(value)) % 10 == 0
 
 
-def profile(name, supplemental, size):
+def profile(name, supplemental, size, brand="メリーズ"):
     parsed, _ = parse_for_segment_detailed(name, "diapers",
         {"type":"pants", "size":size}, supplemental_text=supplemental)
-    if not parsed or parsed["brand"] != "メリーズ":
+    if brand not in ALLOWED_BRANDS or not parsed or parsed["brand"] != brand:
         return None
-    # This pilot intentionally accepts only explicitly named standard Merries cases.
+    # Require explicit brand and pack count in title; preserve full variant identity.
     t = norm(name)
-    if "エアスルー" not in t or re.search(r"プレミアム|旧品|おまけ|おやすみ|選べ|アソート", t):
+    if brand not in t or (brand == "メリーズ" and "エアスルー" not in t) or re.search(r"旧品|旧パッケージ|おまけ|おやすみ|選べ|アソート|試供品|プレミアム", t):
         return None
     q = parsed["quantity"]
     if q["pack_count"] < 2:
@@ -43,18 +50,18 @@ def profile(name, supplemental, size):
             parsed["attributes"]["fit_stage"], int(q["total"]), q["pack_count"])
 
 
-def candidate(hit, size, client):
+def candidate(hit, size, client, brand="メリーズ"):
     jan = hit.get("janCode")
     if (not valid_jan(jan) or jan in KNOWN or hit.get("code") != "y-kojima_" + jan
         or hit.get("inStock") is not True or hit.get("condition") != "new"
         or type(hit.get("price")) is not int or hit["price"] <= 0
         or not client.affiliate_link(hit)):
         return None
-    p = profile(hit.get("name"), hit.get("description") or "", size)
+    p = profile(hit.get("name"), hit.get("description") or "", size, brand)
     return (jan,p) if p else None
 
 
-def matches(row, jan, p, size, yahoo_name):
+def matches(row, jan, p, size, yahoo_name, brand="メリーズ"):
     try:
         u = urlsplit(row["url"])
         targets = parse_qs(u.query).get("pc", [])
@@ -67,16 +74,17 @@ def matches(row, jan, p, size, yahoo_name):
         if norm(row.get("name")) != norm(yahoo_name):
             return False
         return (type(row.get("price_yen")) is int and row["price_yen"]>0
-            and profile(row.get("name")," ".join(str(row.get(k) or "") for k in ("caption","catchcopy")),size)==p)
+            and profile(row.get("name")," ".join(str(row.get(k) or "") for k in ("caption","catchcopy")),size,brand)==p)
     except (TypeError,KeyError,ValueError):
         return False
 
 
-def discover(client, fetch=fetch_items, budget=MAX_LOOKUPS):
+def discover(client, fetch=fetch_items, budget=MAX_LOOKUPS, queries=QUERIES):
     counts=Counter()
     found=[]
     seen=set()
-    for size,query in QUERIES:
+    budget = max(0, min(budget, MAX_LOOKUPS))
+    for brand,size,query in queries[:MAX_KEYWORDS]:
         if budget <= 0:
             break
         try:
@@ -86,7 +94,7 @@ def discover(client, fetch=fetch_items, budget=MAX_LOOKUPS):
             break
         counts["keyword_requests"]+=1
         for hit in hits:
-            c=candidate(hit,size,client)
+            c=candidate(hit,size,client,brand)
             if not c:
                 counts["not_eligible"]+=1
                 continue
@@ -103,12 +111,12 @@ def discover(client, fetch=fetch_items, budget=MAX_LOOKUPS):
             except Exception:
                 counts["rakuten_unavailable"]+=1
                 return {"counts":dict(counts),"candidates":found}
-            exact=[r for r in rows if matches(r,jan,p,size,hit["name"])]
+            exact=[r for r in rows if matches(r,jan,p,size,hit["name"],brand)]
             if len(exact)!=1:
                 counts["unmatched_or_ambiguous"]+=1
                 continue
             counts["matched"]+=1
-            found.append({"jan":jan,"size":size,"pieces":p[4],"packs":p[5],
+            found.append({"jan":jan,"brand":brand,"size":size,"pieces":p[4],"packs":p[5],
                           "name":norm(hit["name"]),"rakuten_price":exact[0]["price_yen"],
                           "yahoo_price":hit["price"],"checkout_total_verified":False})
     return {"counts":dict(counts),"candidates":found}
