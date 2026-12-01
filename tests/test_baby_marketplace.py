@@ -103,7 +103,7 @@ class MarketplaceTest(unittest.TestCase):
         self.assertIsNone(select_pair([r],[{**y,"url":self.y["url"]}],self.client,spec))
 
     def test_pampers_multi_case_render(self):
-        specs = [s for s in CASES.values() if s.reviewed_name]
+        specs = [s for s in CASES.values() if s.reviewed_name and s.packs == 3 and "パンパース" in s.title]
         self.assertEqual(len(specs),4)
         def pair_for(spec, **overrides):
             r = {**self.r,"name":spec.reviewed_name,"price_yen":5980,
@@ -118,7 +118,7 @@ class MarketplaceTest(unittest.TestCase):
             self.assertIsNone(pair_for(spec,inStock=False))
             self.assertIsNone(pair_for(spec,janCode=JAN))
         markup = render_segment_pairs("m",dt.datetime.now(),
-            collect=lambda *,spec: pair_for(spec) if spec.reviewed_name else None)
+            collect=lambda *,spec: pair_for(spec) if spec in specs else None)
         self.assertEqual(markup.count('id="marketplace-comparison"'),1)
         self.assertEqual(markup.count('data-affiliate="yahoo"'),4)
         self.assertEqual(markup.count('data-affiliate="rakuten"'),4)
@@ -129,3 +129,33 @@ class MarketplaceTest(unittest.TestCase):
         self.assertIn("35.60円",markup)
         self.assertIn("46.07円",markup)
         self.assertEqual(render_segment_pairs("l",dt.datetime.now(),collect=lambda **kw: None),"")
+
+    def test_four_additional_cases_and_unique_registry(self):
+        expected = {"4902011124606":(198,6969), "4902011124545":(156,6144),
+                    "4987176341105":(184,8720), "4987176341112":(184,8720)}
+        specs = [s for s in CASES.values() if s.jan in expected]
+        self.assertEqual(len(specs),4)
+        self.assertEqual(len({s.jan for s in CASES.values()}),len(CASES))
+        def pair_for(spec):
+            if spec not in specs:
+                return None
+            pieces, price = expected[spec.jan]
+            self.assertEqual(spec.pieces,pieces)
+            r = {**self.r,"name":spec.reviewed_name,"price_yen":price,
+                 "url":self.r["url"].replace(JAN,spec.jan)}
+            y = {**self.y,"name":spec.reviewed_name,"price":price,"janCode":spec.jan,
+                 "code":"y-kojima_"+spec.jan,"url":self.y["url"].replace(JAN,spec.jan)}
+            self.assertIsNone(select_pair([r],[{**y,"name":spec.reviewed_name+" おまけ"}],self.client,spec))
+            self.assertIsNone(select_pair([r],[{**y,"inStock":False}],self.client,spec))
+            pair = select_pair([r],[y],self.client,spec)
+            self.assertIsNotNone(pair)
+            return pair
+        markup = render_segment_pairs("m",dt.datetime.now(),collect=lambda *,spec: pair_for(spec))
+        self.assertEqual(markup.count('data-affiliate="yahoo"'),4)
+        self.assertEqual(markup.count('data-affiliate="rakuten"'),4)
+        for jan in expected:
+            self.assertEqual(markup.count('data-product-id="'+jan+'"'),2)
+        self.assertIn("グーン",markup)
+        self.assertIn("35.20円",markup)
+        self.assertIn("39.38円",markup)
+        self.assertIn("47.39円",markup)
