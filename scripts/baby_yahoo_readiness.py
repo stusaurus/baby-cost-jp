@@ -21,6 +21,8 @@ class CaseSpec:
     size: str
     pack_pieces: int
     packs: int
+    reviewed_name: str = ""
+    display_name: str = ""
 
     @property
     def pieces(self):
@@ -28,6 +30,8 @@ class CaseSpec:
 
     @property
     def title(self):
+        if self.display_name:
+            return f"{self.display_name} {self.pack_pieces}枚×{self.packs}（{self.pieces}枚）"
         return f"メリーズ ずっと肌さらエアスルー パンツ{self.size.upper()} {self.pack_pieces}枚×{self.packs}（{self.pieces}枚）"
 
 
@@ -35,6 +39,10 @@ CASES = {
     "pants-l": CaseSpec(JAN, "l", 44, 3),
     "pants-m": CaseSpec("4901301419170", "m", 52, 3),
     "pants-s": CaseSpec("4901301425997", "s", 62, 3),
+    "pampers-sara-m-haihai": CaseSpec("4987176334855", "m", 88, 3, "P&G (ケース販売) パンパース さらさらケア パンツ メガジャンボMはいはい(5-10kg) 88枚×3個 PMサラパンMJMハイCS", "パンパース さらさらケア パンツM はいはい（5〜10kg）"),
+    "pampers-hada-m-tacchi": CaseSpec("4987176341129", "m", 56, 3, "P&G (ケース販売) パンパース 肌へのいちばんパンツ ウルトラジャンボMたっち(6-12kg) 56枚×3個 PMハダパンUJMTCS", "パンパース 肌へのいちばん パンツM たっち（6〜12kg）"),
+    "pampers-hada-m-haihai": CaseSpec("4987176341099", "m", 56, 3, "P&G (ケース販売) パンパース 肌へのいちばんパンツ ウルトラジャンボMはいはい(5-10kg) 56枚×3個 PMハダパンUJMHCS", "パンパース 肌へのいちばん パンツM はいはい（5〜10kg）"),
+    "pampers-sara-m-tacchi": CaseSpec("4987176334701", "m", 88, 3, "P&G (ケース販売) パンパース さらさらケア パンツ メガジャンボMたっち(6-12kg) 88枚×3個 PMサラパンツMJMタCS", "パンパース さらさらケア パンツM たっち（6〜12kg）"),
 }
 DEFAULT_CASE = CASES["pants-l"]
 
@@ -42,6 +50,8 @@ DEFAULT_CASE = CASES["pants-l"]
 def identity(name, spec=DEFAULT_CASE):
     if not isinstance(name, str):
         return False
+    if spec.reviewed_name:
+        return norm(name) == norm(spec.reviewed_name)
     t = norm(name).lower()
     if not ("メリーズ" in t and "エアスルー" in t and "パンツ" in t
             and re.search(rf"(?<![a-z]){spec.size}\s*(?:サイズ|\(|[0-9])", t)
