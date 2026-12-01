@@ -1,5 +1,5 @@
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 from urllib.parse import urlencode
 from scripts.baby_marketplace_discovery import valid_jan, candidate, discover, QUERIES, plan_queries
 from scripts.baby_yahoo_readiness import REFERRAL, CASES
@@ -96,7 +96,7 @@ class DiscoveryTests(unittest.TestCase):
 
     def test_query_plan_prioritizes_underrepresented_sizes(self):
         # Fixed coverage scenario: BIG has no cases yet, independent of live registry growth.
-        plan=plan_queries([s for s in CASES.values() if s.size!="big"])
+        plan=plan_queries([CASES["pants-s"],CASES["pants-m"],CASES["pants-l"]])
         self.assertEqual(len(plan),7)
         self.assertEqual(len(set(plan)),7)
         self.assertEqual(sum(q[1]=="m" for q in plan),1)
@@ -128,7 +128,21 @@ class DiscoveryTests(unittest.TestCase):
                          "name":name,"url":self.hit["url"].replace(JAN,jan)}]
             rows[jan]=[{**self.row,"name":name,"url":self.row["url"].replace(JAN,jan)}]
         self.client.search=Mock(side_effect=lambda **kw:hits[kw["query"]])
-        report=discover(self.client,Mock(side_effect=lambda jan,**kw:rows[jan]),
-                        budget=1,queries=(("パンパース","m","m"),("パンパース","l","l")))
+        fixed_cases={k:CASES[k] for k in ("pants-m","pampers-sara-m-haihai","pants-l")}
+        with patch("scripts.baby_marketplace_discovery.CASES",fixed_cases):
+            report=discover(self.client,Mock(side_effect=lambda jan,**kw:rows[jan]),
+                            budget=1,queries=(("パンパース","m","m"),("パンパース","l","l")))
         self.assertEqual(report["candidates"][0]["size"],"l")
         self.assertEqual(report["deferred_by_size"],{"m":1})
+
+    def test_plan_adapts_after_l_coverage_increases(self):
+        from scripts.baby_yahoo_readiness import CaseSpec
+        baseline=[CASES[k] for k in ("pants-s","pants-m","pants-l")]
+        expanded=baseline+[CaseSpec("4900000000009","l",56,3),
+                           CaseSpec("4900000000016","l",44,3)]
+        plan=plan_queries(expanded)
+        self.assertEqual(len(plan),7)
+        self.assertEqual(sum(q[1]=="big" for q in plan),4)
+        self.assertEqual(sum(q[1]=="s" for q in plan),2)
+        self.assertEqual(sum(q[1]=="l" for q in plan),0)
+        self.assertEqual(sum(q[1]=="m" for q in plan),1)
