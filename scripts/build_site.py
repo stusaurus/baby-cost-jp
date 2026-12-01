@@ -18,7 +18,7 @@ if str(ROOT) not in sys.path:
 from src.config import DATA_DIR, SITE_DIR, SITE_URL, load_categories  # noqa: E402
 from src.parsing import norm, parse_for_segment_detailed, unit_price  # noqa: E402
 from src.rakuten import fetch_items  # noqa: E402
-from scripts.baby_marketplace import collect_pair, render_pair  # noqa: E402
+from scripts.baby_marketplace import CASES, collect_pair, render_pair  # noqa: E402
 from src.meal_guide import HOME_ENTRY, PAGE_URL, render_toddler_meal_guide  # noqa: E402
 from src.render import (  # noqa: E402
     BRAND_SLUGS,
@@ -456,8 +456,8 @@ def main(fixture: bool = False, pages: int = 2):
             category_count += len(products)
             url = segment_url(category, segment)
             marketplace_html = ""
-            if not fixture and category_id == "diapers" and segment["id"] == "pants-l" and len(products) >= 2:
-                marketplace_html = render_pair(collect_pair(), datetime.now(ZoneInfo("Asia/Tokyo")))
+            if not fixture and category_id == "diapers" and segment["id"] in CASES and len(products) >= 2:
+                marketplace_html = render_pair(collect_pair(spec=CASES[segment["id"]]), datetime.now(ZoneInfo("Asia/Tokyo")))
             write_page(output_path(category, segment), render_comparison(categories, category_id, category, segment, products, updated_at, marketplace_html=marketplace_html))
             if len(products) >= 2:
                 sitemap_urls.append(url)

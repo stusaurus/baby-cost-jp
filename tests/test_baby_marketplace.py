@@ -2,7 +2,7 @@ import datetime as dt
 import unittest
 from unittest.mock import Mock
 from urllib.parse import urlencode
-from scripts.baby_yahoo_readiness import JAN, REFERRAL
+from scripts.baby_yahoo_readiness import JAN, REFERRAL, CASES
 from scripts.yahoo_shopping import YahooShopping, YahooUnavailable
 from scripts.baby_marketplace import select_pair, collect_pair, render_pair
 
@@ -49,3 +49,32 @@ class MarketplaceTest(unittest.TestCase):
         fetch = Mock()
         self.assertIsNone(collect_pair(fetch=fetch,client=client))
         fetch.assert_not_called()
+
+    def test_m_case_and_cross_size_rejection(self):
+        spec = CASES["pants-m"]
+        name = NAME.replace("Lサイズ (9-14kg) 44枚×3個 (132枚)", "Mサイズ (6-11kg) 52枚×3個 (156枚)")
+        r = {**self.r, "name":name, "price_yen":5826, "url":self.r["url"].replace(JAN,spec.jan)}
+        y = {**self.y, "name":name, "price":5826, "janCode":spec.jan,
+             "code":"y-kojima_"+spec.jan, "url":self.y["url"].replace(JAN,spec.jan)}
+        pair = select_pair([r],[y],self.client,spec)
+        markup = render_pair(pair,dt.datetime.now())
+        self.assertEqual(markup.count("5,826円"),2)
+        self.assertEqual(markup.count("37.35円"),2)
+        self.assertIn('data-size="m"',markup)
+        self.assertIn(spec.jan,markup)
+        self.assertNotIn(JAN,markup)
+        self.assertIsNone(select_pair([r],[y],self.client))
+        self.assertIsNone(select_pair([self.r],[y],self.client,spec))
+        for bad in (name.replace("52枚","44枚"), name.replace("Mサイズ","Lサイズ"),
+                    name.replace("3個","6個"), name+" 156枚×2"):
+            self.assertIsNone(select_pair([r],[{**y,"name":bad}],self.client,spec))
+        self.assertEqual(render_pair({**pair,"pieces":132},dt.datetime.now()),"")
+
+    def test_m_uses_exact_case_jan(self):
+        spec = CASES["pants-m"]
+        client, fetch = Mock(), Mock()
+        client.search.return_value = []
+        fetch.return_value = []
+        self.assertIsNone(collect_pair(spec=spec,fetch=fetch,client=client))
+        client.search.assert_called_once_with(jan=spec.jan,results=50,shipping="free")
+        fetch.assert_called_once_with(spec.jan,pages=1)

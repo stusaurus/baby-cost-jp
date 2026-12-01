@@ -4,6 +4,7 @@ import os
 import re
 import sys
 from pathlib import Path
+from dataclasses import dataclass
 from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -14,43 +15,62 @@ from scripts.yahoo_shopping import YahooShopping, YahooUnavailable
 JAN = "4901301426000"
 # Public referral ID from the approved baby site, never another site's ID.
 REFERRAL = "https://ck.jp.ap.valuecommerce.com/servlet/referral?sid=3790091&pid=892762528&vc_url="
-RAKUTEN_PATH = "/r-kojima/" + JAN
-YAHOO_CODE = "y-kojima_" + JAN
+@dataclass(frozen=True)
+class CaseSpec:
+    jan: str
+    size: str
+    pack_pieces: int
+    packs: int
+
+    @property
+    def pieces(self):
+        return self.pack_pieces * self.packs
+
+    @property
+    def title(self):
+        return f"メリーズ ずっと肌さらエアスルー パンツ{self.size.upper()} {self.pack_pieces}枚×{self.packs}（{self.pieces}枚）"
 
 
-def identity(name):
+CASES = {
+    "pants-l": CaseSpec(JAN, "l", 44, 3),
+    "pants-m": CaseSpec("4901301419170", "m", 52, 3),
+}
+DEFAULT_CASE = CASES["pants-l"]
+
+
+def identity(name, spec=DEFAULT_CASE):
     if not isinstance(name, str):
         return False
     t = norm(name).lower()
     if not ("メリーズ" in t and "エアスルー" in t and "パンツ" in t
-            and re.search(r"(?<![a-z])l\s*(?:サイズ|\(|[0-9])", t)
-            and re.search(r"(?<!\d)44\s*枚\s*[×x*]\s*3\s*(?:個|袋|パック|セット)", t)):
+            and re.search(rf"(?<![a-z]){spec.size}\s*(?:サイズ|\(|[0-9])", t)
+            and re.search(rf"(?<!\d){spec.pack_pieces}\s*枚\s*[×x*]\s*{spec.packs}\s*(?:個|袋|パック|セット)", t)):
         return False
-    if re.search(r"テープ|プレミアム|ビッグ|big|選べ|選択|アソート|旧品|旧パッケージ|おまけ|おやすみ|(?:132\s*枚\s*[×x*]\s*[2-9])", t):
+    if re.search(rf"テープ|プレミアム|ビッグ|big|選べ|選択|アソート|旧品|旧パッケージ|おまけ|おやすみ|(?:{spec.pieces}\s*枚\s*[×x*])", t):
         return False
     # Only explicit quantities belonging to this reviewed case are allowed.
-    return set(re.findall(r"(\d+)\s*枚", t)) <= {"44", "132"}
+    return set(re.findall(r"(\d+)\s*枚", t)) <= {str(spec.pack_pieces), str(spec.pieces)}
 
 
-def rakuten_candidate(row):
+def rakuten_candidate(row, spec=DEFAULT_CASE):
     try:
         link = urlsplit(row["url"])
         targets = parse_qs(link.query).get("pc", [])
         if link.scheme != "https" or link.netloc != "hb.afl.rakuten.co.jp" or len(targets) != 1:
             return False
         target = urlsplit(targets[0])
-        if target.scheme != "https" or target.netloc != "item.rakuten.co.jp" or target.path.rstrip("/") != RAKUTEN_PATH:
+        if target.scheme != "https" or target.netloc != "item.rakuten.co.jp" or target.path.rstrip("/") != "/r-kojima/" + spec.jan:
             return False
-        return identity(row["name"]) and type(row["price_yen"]) is int and row["price_yen"] > 0
+        return identity(row["name"], spec) and type(row["price_yen"]) is int and row["price_yen"] > 0
     except (KeyError, ValueError, TypeError):
         return False
 
 
-def yahoo_candidate(hit, client):
-    return (hit.get("code") == YAHOO_CODE and hit.get("janCode") == JAN
+def yahoo_candidate(hit, client, spec=DEFAULT_CASE):
+    return (hit.get("code") == "y-kojima_" + spec.jan and hit.get("janCode") == spec.jan
             and hit.get("inStock") is True and hit.get("condition") == "new"
             and type(hit.get("price")) is int and hit["price"] > 0
-            and identity(hit.get("name")) and bool(client.affiliate_link(hit)))
+            and identity(hit.get("name"), spec) and bool(client.affiliate_link(hit)))
 
 
 def shipping_note(text):
