@@ -47,15 +47,26 @@ def profile(name, supplemental, size, brand="メリーズ"):
             parsed["attributes"]["fit_stage"], int(q["total"]), q["pack_count"])
 
 
-def candidate(hit, size, client, brand="メリーズ"):
+def assess_candidate(hit, size, client, brand="メリーズ"):
     jan = hit.get("janCode")
-    if (not valid_jan(jan) or jan in KNOWN or hit.get("code") != "y-kojima_" + jan
-        or hit.get("inStock") is not True or hit.get("condition") != "new"
-        or type(hit.get("price")) is not int or hit["price"] <= 0
-        or not client.affiliate_link(hit)):
-        return None
+    if not valid_jan(jan):
+        return None,"invalid_or_missing_jan"
+    if jan in KNOWN:
+        return None,"already_registered"
+    if hit.get("code") != "y-kojima_" + jan:
+        return None,"outside_reviewed_retailer"
+    if hit.get("inStock") is not True or hit.get("condition") != "new":
+        return None,"stock_or_condition"
+    if type(hit.get("price")) is not int or hit["price"] <= 0:
+        return None,"invalid_price"
+    if not client.affiliate_link(hit):
+        return None,"invalid_affiliate"
     p = profile(hit.get("name"), hit.get("description") or "", size, brand)
-    return (jan,p) if p else None
+    return ((jan,p),None) if p else (None,"unverified_product_profile")
+
+
+def candidate(hit, size, client, brand="メリーズ"):
+    return assess_candidate(hit,size,client,brand)[0]
 
 
 def matches(row, jan, p, size, yahoo_name, brand="メリーズ"):
@@ -109,6 +120,8 @@ def discover(client, fetch=fetch_items, budget=MAX_LOOKUPS, queries=None):
     seen=set()
     budget = max(0, min(budget, MAX_LOOKUPS))
     queues={}
+    rejected=Counter()
+    query_diagnostics=[]
     # Discover eligible candidates across the bounded keyword set first.
     for brand,size,query in queries[:MAX_KEYWORDS]:
         if budget <= 0:
@@ -119,17 +132,23 @@ def discover(client, fetch=fetch_items, budget=MAX_LOOKUPS, queries=None):
         except YahooUnavailable:
             counts["yahoo_unavailable"]+=1
             break
+        local=Counter()
+        query_diagnostics.append({"brand":brand,"size":size,"hits":len(hits),"counts":local})
         for hit in hits:
-            c=candidate(hit,size,client,brand)
+            c,reason=assess_candidate(hit,size,client,brand)
             if not c:
                 counts["not_eligible"]+=1
+                rejected[reason]+=1
+                local[reason]+=1
                 continue
             jan,p=c
             if jan in seen:
                 counts["duplicate_jan"]+=1
+                local["duplicate_jan"]+=1
                 continue
             seen.add(jan)
             counts["eligible"]+=1
+            local["eligible"]+=1
             queues.setdefault(brand,deque()).append((size,hit,jan,p))
     # Give each eligible brand one JAN lookup per round, prioritizing uncovered brands.
     size_coverage, covered, _ = coverage(CASES.values())
@@ -138,6 +157,7 @@ def discover(client, fetch=fetch_items, budget=MAX_LOOKUPS, queries=None):
     order=sorted(queues,key=lambda brand:(size_coverage[queues[brand][0][0]],covered[brand]))
     def report():
         return {"counts":dict(counts),"candidates":found,
+                "rejection_reasons":dict(rejected),"query_diagnostics":query_diagnostics,
                 "deferred_by_brand":{brand:len(q) for brand,q in queues.items() if q},
                 "deferred_by_size":dict(Counter(item[0] for q in queues.values() for item in q))}
     while budget>0 and any(queues.values()):
