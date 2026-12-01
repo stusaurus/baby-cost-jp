@@ -86,7 +86,7 @@ jobs:
               await browser.close();
               const fatal=results.filter(x=>x.issues.length);
               fs.writeFileSync('seo-mobile-evidence/report.json',JSON.stringify({results,fatal},null,2));
-              console.log('SEO_MOBILE_SUMMARY '+JSON.stringify({checked:results.length,failed:fatal.length,overflow:results.filter(x=>x.warnings.length).length}));
+              console.log('SEO_MOBILE_SUMMARY '+JSON.stringify({checked:results.length,failed:fatal.length,overflow:results.filter(x=>x.warnings.some(w=>w.startsWith("horizontal overflow"))).length,missingPairs:results.filter(x=>x.marketplace&&x.marketplace.count===0).length}));
               if(fatal.length)process.exitCode=1;
             })().catch(e=>{console.error(e);process.exitCode=1});
             
