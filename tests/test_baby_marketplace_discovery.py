@@ -95,7 +95,8 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual(report["deferred_by_brand"],{"パンパース":1})
 
     def test_query_plan_prioritizes_underrepresented_sizes(self):
-        plan=plan_queries(CASES.values())
+        # Fixed coverage scenario: BIG has no cases yet, independent of live registry growth.
+        plan=plan_queries([s for s in CASES.values() if s.size!="big"])
         self.assertEqual(len(plan),7)
         self.assertEqual(len(set(plan)),7)
         self.assertEqual(sum(q[1]=="m" for q in plan),1)
@@ -105,6 +106,19 @@ class DiscoveryTests(unittest.TestCase):
         self.client.search=Mock(return_value=[])
         result=discover(self.client,Mock())
         self.assertEqual(result["counts"]["keyword_requests"],7)
+
+    def test_plan_adapts_after_big_cases_registered(self):
+        from scripts.baby_yahoo_readiness import CaseSpec
+        baseline=[CASES["pants-s"],CASES["pants-m"],CASES["pants-l"]]
+        expanded=baseline+[CaseSpec("4900000000009","big",50,3),
+                           CaseSpec("4900000000016","big",38,3)]
+        before=plan_queries(baseline)
+        after=plan_queries(expanded)
+        self.assertEqual(sum(q[1]=="big" for q in before),4)
+        self.assertEqual(sum(q[1]=="big" for q in after),0)
+        self.assertEqual(sum(q[1] in ("s","l") for q in after),6)
+        self.assertEqual(sum(q[1]=="m" for q in after),1)
+        self.assertEqual(len(set(after)),7)
 
     def test_size_priority_within_brand(self):
         hits,rows={},{}
