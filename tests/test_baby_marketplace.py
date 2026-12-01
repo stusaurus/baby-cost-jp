@@ -180,3 +180,24 @@ class MarketplaceTest(unittest.TestCase):
         self.assertIn("53.89円",markup)
         self.assertEqual(render_segment_pairs("l",dt.datetime.now(),collect=pair_for),"")
         self.assertEqual(render_segment_pairs("m",dt.datetime.now(),collect=pair_for),"")
+
+    def test_goon_l_cases_stay_on_l_page(self):
+        expected={"4902011124613":(168,6969),"4902011124552":(132,6144)}
+        def pair_for(*,spec):
+            if spec.jan not in expected:
+                return None
+            pieces,price=expected[spec.jan]
+            self.assertEqual(spec.pieces,pieces)
+            r={**self.r,"name":spec.reviewed_name,"price_yen":price,
+               "url":self.r["url"].replace(JAN,spec.jan)}
+            y={**self.y,"name":spec.reviewed_name,"price":price,"janCode":spec.jan,
+               "code":"y-kojima_"+spec.jan,"url":self.y["url"].replace(JAN,spec.jan)}
+            self.assertIsNone(select_pair([r],[{**y,"name":spec.reviewed_name.replace("Lサイズ","BIGサイズ")}],self.client,spec))
+            self.assertIsNone(select_pair([r],[{**y,"inStock":False}],self.client,spec))
+            return select_pair([r],[y],self.client,spec)
+        markup=render_segment_pairs("l",dt.datetime.now(),collect=pair_for)
+        self.assertEqual(markup.count('data-size="l"'),4)
+        self.assertIn("41.48円",markup)
+        self.assertIn("46.55円",markup)
+        self.assertEqual(render_segment_pairs("big",dt.datetime.now(),collect=pair_for),"")
+        self.assertEqual(render_segment_pairs("m",dt.datetime.now(),collect=pair_for),"")
