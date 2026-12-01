@@ -81,6 +81,7 @@ data-unit-price="{price/pieces:.4f}" data-click-position="marketplace_card">{lab
 def render_segment_pairs(size, updated_at, *, collect=collect_pair):
     """Only reviewed case specs; failed offers stay hidden; unique anchors."""
     parts = []
+    overview = []
     for spec in CASES.values():
         if spec.size != size:
             continue
@@ -89,4 +90,24 @@ def render_segment_pairs(size, updated_at, *, collect=collect_pair):
         markup = render_pair(pair, updated_at, section_id=section_id)
         if markup:
             parts.append(markup)
-    return "".join(parts)
+            overview.append((spec, pair, section_id))
+    if len(overview) < 2:
+        return "".join(parts)
+    esc = lambda value: html.escape(str(value), quote=True)
+    rows = []
+    for spec, pair, section_id in overview:
+        r, y = pair["rakuten"]["price"], pair["yahoo"]["price"]
+        diff = abs(r-y)
+        comparison = ("楽天が商品代金で"+format(diff,",")+"円安い" if r<y else
+                      "Yahoo!が商品代金で"+format(diff,",")+"円安い" if y<r else "商品代金は同額")
+        rows.append(f'''<li style="border-top:1px solid #cbd5d1;padding:10px 0;list-style:none">
+<a href="#{section_id}" style="display:flex;align-items:center;min-height:44px;overflow-wrap:anywhere">{esc(spec.title)} の詳細へ</a>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-variant-numeric:tabular-nums">
+<span>楽天市場 <strong>{r:,}円</strong><br>1枚 {r/spec.pieces:.2f}円</span>
+<span>Yahoo! <strong>{y:,}円</strong><br>1枚 {y/spec.pieces:.2f}円</span></div>
+<small>{comparison}</small></li>''')
+    summary = f'''<nav id="marketplace-overview" aria-labelledby="marketplace-overview-title" class="method-note" style="margin:20px 0;padding:16px;overflow-wrap:anywhere">
+<h2 id="marketplace-overview-title">楽天・Yahoo! 横断比較の早見表（{len(overview)}規格）</h2>
+<p>赤ちゃんに合う種類・サイズを選んでから、同じ規格の価格を比較してください。商品代金の差であり、送料・ポイント・クーポンは含めません。</p>
+<ul style="padding:0;margin:0">{"".join(rows)}</ul></nav>'''
+    return summary + "".join(parts)
