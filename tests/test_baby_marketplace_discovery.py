@@ -1,8 +1,8 @@
 import unittest
 from unittest.mock import Mock
 from urllib.parse import urlencode
-from scripts.baby_marketplace_discovery import valid_jan, candidate, discover, QUERIES
-from scripts.baby_yahoo_readiness import REFERRAL
+from scripts.baby_marketplace_discovery import valid_jan, candidate, discover, QUERIES, plan_queries
+from scripts.baby_yahoo_readiness import REFERRAL, CASES
 from scripts.yahoo_shopping import YahooShopping
 
 # Synthetic EAN with valid check digit; never published as real product evidence.
@@ -93,3 +93,28 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual(report["counts"]["jan_lookups"],2)
         self.assertEqual({r["brand"] for r in report["candidates"]},{"パンパース","ムーニー"})
         self.assertEqual(report["deferred_by_brand"],{"パンパース":1})
+
+    def test_query_plan_prioritizes_underrepresented_sizes(self):
+        plan=plan_queries(CASES.values())
+        self.assertEqual(len(plan),7)
+        self.assertEqual(len(set(plan)),7)
+        self.assertEqual(sum(q[1]=="m" for q in plan),1)
+        self.assertEqual({q[0] for q in plan if q[1]=="big"},
+                         {"メリーズ","パンパース","ムーニー","グーン"})
+        self.assertTrue(any(q[1]=="l" for q in plan))
+        self.client.search=Mock(return_value=[])
+        result=discover(self.client,Mock())
+        self.assertEqual(result["counts"]["keyword_requests"],7)
+
+    def test_size_priority_within_brand(self):
+        hits,rows={},{}
+        for jan,size in ((JAN,"m"),("4900000000016","l")):
+            name="パンパース おむつ パンツ "+size.upper()+"サイズ 62枚×3個 (186枚)"
+            hits[size]=[{**self.hit,"janCode":jan,"code":"y-kojima_"+jan,
+                         "name":name,"url":self.hit["url"].replace(JAN,jan)}]
+            rows[jan]=[{**self.row,"name":name,"url":self.row["url"].replace(JAN,jan)}]
+        self.client.search=Mock(side_effect=lambda **kw:hits[kw["query"]])
+        report=discover(self.client,Mock(side_effect=lambda jan,**kw:rows[jan]),
+                        budget=1,queries=(("パンパース","m","m"),("パンパース","l","l")))
+        self.assertEqual(report["candidates"][0]["size"],"l")
+        self.assertEqual(report["deferred_by_size"],{"m":1})

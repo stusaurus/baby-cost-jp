@@ -15,15 +15,12 @@ from src.rakuten import fetch_items
 from scripts.baby_yahoo_readiness import CASES, REFERRAL
 from scripts.yahoo_shopping import YahooShopping, YahooUnavailable
 
-QUERIES = (("メリーズ", "big", "メリーズ パンツ BIG ケース"),
-           ("パンパース", "m", "パンパース パンツ M ケース"),
-           ("ムーニー", "m", "ムーニー パンツ M ケース"),
-           ("グーン", "m", "グーン パンツ M ケース"),
-           ("パンパース", "l", "パンパース パンツ L ケース"),
-           ("ムーニー", "l", "ムーニー パンツ L ケース"),
-           ("グーン", "l", "グーン パンツ L ケース"))
+BRANDS = ("メリーズ", "パンパース", "ムーニー", "グーン")
+SIZES = ("big", "l", "s", "m")
+QUERIES = tuple((brand, size, f"{brand} パンツ {size.upper()} ケース")
+                for size in SIZES for brand in BRANDS)
 MAX_KEYWORDS = 7
-ALLOWED_BRANDS = {"メリーズ", "パンパース", "ムーニー", "グーン"}
+ALLOWED_BRANDS = set(BRANDS)
 MAX_LOOKUPS = 4
 KNOWN = {spec.jan for spec in CASES.values()}
 
@@ -79,7 +76,34 @@ def matches(row, jan, p, size, yahoo_name, brand="メリーズ"):
         return False
 
 
-def discover(client, fetch=fetch_items, budget=MAX_LOOKUPS, queries=QUERIES):
+def coverage(cases):
+    sizes=Counter()
+    brands=Counter()
+    combinations=Counter()
+    for spec in cases:
+        sizes[spec.size]+=1
+        for brand in BRANDS:
+            if brand in spec.title:
+                brands[brand]+=1
+                combinations[(brand,spec.size)]+=1
+                break
+    return sizes,brands,combinations
+
+
+def plan_queries(cases=None):
+    """Prefer underrepresented size and brand without increasing request budget."""
+    sizes,brands,combinations=coverage(CASES.values() if cases is None else cases)
+    # Reserve one search for M so deferred candidates still have a route to verification.
+    priority=sorted((q for q in QUERIES if q[1]!="m"),
+                    key=lambda q:(sizes[q[1]],combinations[q[:2]],brands[q[0]]))
+    m_queries=sorted((q for q in QUERIES if q[1]=="m"),
+                     key=lambda q:(combinations[q[:2]],brands[q[0]]))
+    return tuple(priority[:MAX_KEYWORDS-1]+m_queries[:1])
+
+
+def discover(client, fetch=fetch_items, budget=MAX_LOOKUPS, queries=None):
+    if queries is None:
+        queries=plan_queries()
     counts=Counter()
     found=[]
     seen=set()
@@ -108,16 +132,14 @@ def discover(client, fetch=fetch_items, budget=MAX_LOOKUPS, queries=QUERIES):
             counts["eligible"]+=1
             queues.setdefault(brand,deque()).append((size,hit,jan,p))
     # Give each eligible brand one JAN lookup per round, prioritizing uncovered brands.
-    covered=Counter()
-    for spec in CASES.values():
-        title=spec.title
-        for brand in ALLOWED_BRANDS:
-            if brand in title:
-                covered[brand]+=1
-    order=sorted(queues,key=lambda brand: covered[brand])
+    size_coverage, covered, _ = coverage(CASES.values())
+    for brand,q in queues.items():
+        queues[brand]=deque(sorted(q,key=lambda item:size_coverage[item[0]]))
+    order=sorted(queues,key=lambda brand:(size_coverage[queues[brand][0][0]],covered[brand]))
     def report():
         return {"counts":dict(counts),"candidates":found,
-                "deferred_by_brand":{brand:len(q) for brand,q in queues.items() if q}}
+                "deferred_by_brand":{brand:len(q) for brand,q in queues.items() if q},
+                "deferred_by_size":dict(Counter(item[0] for q in queues.values() for item in q))}
     while budget>0 and any(queues.values()):
         for brand in order:
             if budget<=0:
