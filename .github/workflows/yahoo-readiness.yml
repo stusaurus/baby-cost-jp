@@ -4,6 +4,8 @@ on:
     paths:
       - 'scripts/yahoo_shopping.py'
       - 'scripts/baby_yahoo_readiness.py'
+      - 'scripts/baby_marketplace_discovery.py'
+      - 'tests/test_baby_marketplace_discovery.py'
       - 'tests/test_baby_yahoo_readiness.py'
       - '.github/workflows/yahoo-readiness.yml'
   push:
@@ -11,6 +13,7 @@ on:
     paths:
       - 'scripts/yahoo_shopping.py'
       - 'scripts/baby_yahoo_readiness.py'
+      - 'scripts/baby_marketplace_discovery.py'
       - '.github/workflows/yahoo-readiness.yml'
   workflow_dispatch:
 permissions:
@@ -26,6 +29,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s tests -p 'test_baby_yahoo_readiness.py' -v
+      - run: python -m unittest discover -s tests -p 'test_baby_marketplace_discovery.py' -v
   probe:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: offline
@@ -45,3 +49,10 @@ jobs:
           RAKUTEN_AFFILIATE_ID: ${{ secrets.RAKUTEN_AFFILIATE_ID }}
           YAHOO_APP_ID: ${{ secrets.YAHOO_APP_ID }}
         run: python scripts/baby_yahoo_readiness.py
+      - name: Discover additional diaper case candidates (read only)
+        env:
+          RAKUTEN_APPLICATION_ID: ${{ secrets.RAKUTEN_APPLICATION_ID }}
+          RAKUTEN_ACCESS_KEY: ${{ secrets.RAKUTEN_ACCESS_KEY }}
+          RAKUTEN_AFFILIATE_ID: ${{ secrets.RAKUTEN_AFFILIATE_ID }}
+          YAHOO_APP_ID: ${{ secrets.YAHOO_APP_ID }}
+        run: python scripts/baby_marketplace_discovery.py
