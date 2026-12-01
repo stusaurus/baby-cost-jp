@@ -4,7 +4,7 @@ from unittest.mock import Mock
 from urllib.parse import urlencode
 from scripts.baby_yahoo_readiness import JAN, REFERRAL, CASES
 from scripts.yahoo_shopping import YahooShopping, YahooUnavailable
-from scripts.baby_marketplace import select_pair, collect_pair, render_pair
+from scripts.baby_marketplace import select_pair, collect_pair, render_pair, render_segment_pairs
 
 NAME = "花王 (ケース販売) メリーズ ずっと肌さらエアスルー パンツ Lサイズ (9-14kg) 44枚×3個 (132枚)"
 
@@ -101,3 +101,31 @@ class MarketplaceTest(unittest.TestCase):
         self.assertIsNone(select_pair([r],[{**y,"inStock":False}],self.client,spec))
         self.assertEqual(render_pair({**pair,"pieces":156},dt.datetime.now()),"")
         self.assertIsNone(select_pair([r],[{**y,"url":self.y["url"]}],self.client,spec))
+
+    def test_pampers_multi_case_render(self):
+        specs = [s for s in CASES.values() if s.reviewed_name]
+        self.assertEqual(len(specs),4)
+        def pair_for(spec, **overrides):
+            r = {**self.r,"name":spec.reviewed_name,"price_yen":5980,
+                 "url":self.r["url"].replace(JAN,spec.jan)}
+            y = {**self.y,"name":spec.reviewed_name,"price":7740,"janCode":spec.jan,
+                 "code":"y-kojima_"+spec.jan,"url":self.y["url"].replace(JAN,spec.jan)}
+            return select_pair([r],[{**y,**overrides}],self.client,spec)
+        for spec in specs:
+            self.assertIsNotNone(pair_for(spec))
+            self.assertIsNone(pair_for(spec,name=spec.reviewed_name+" おまけ"))
+            self.assertIsNone(pair_for(spec,name=spec.reviewed_name.replace("はいはい","別規格").replace("たっち","別規格")))
+            self.assertIsNone(pair_for(spec,inStock=False))
+            self.assertIsNone(pair_for(spec,janCode=JAN))
+        markup = render_segment_pairs("m",dt.datetime.now(),
+            collect=lambda *,spec: pair_for(spec) if spec.reviewed_name else None)
+        self.assertEqual(markup.count('id="marketplace-comparison"'),1)
+        self.assertEqual(markup.count('data-affiliate="yahoo"'),4)
+        self.assertEqual(markup.count('data-affiliate="rakuten"'),4)
+        for spec in specs:
+            self.assertIn(spec.jan,markup)
+        self.assertIn("はいはい",markup)
+        self.assertIn("たっち",markup)
+        self.assertIn("35.60円",markup)
+        self.assertIn("46.07円",markup)
+        self.assertEqual(render_segment_pairs("l",dt.datetime.now(),collect=lambda **kw: None),"")
