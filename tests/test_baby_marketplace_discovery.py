@@ -146,3 +146,27 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual(sum(q[1]=="s" for q in plan),2)
         self.assertEqual(sum(q[1]=="l" for q in plan),0)
         self.assertEqual(sum(q[1]=="m" for q in plan),1)
+
+    def test_rejection_diagnostics_preserve_strict_scope(self):
+        hits=[
+            {**self.hit,"janCode":None},
+            {**self.hit,"janCode":"4901301425997","code":"y-kojima_4901301425997"},
+            {**self.hit,"code":"other_"+JAN},
+            {**self.hit,"inStock":False},
+            {**self.hit,"price":0},
+            {**self.hit,"url":self.hit["url"].replace("3790091","3790012")},
+            {**self.hit,"name":NAME+" 犬用"},
+            self.hit,
+        ]
+        self.client.search=Mock(return_value=hits)
+        fetch=Mock(return_value=[self.row])
+        report=discover(self.client,fetch,budget=1,queries=S_QUERY)
+        expected={k:1 for k in ("invalid_or_missing_jan","already_registered",
+                  "outside_reviewed_retailer","stock_or_condition","invalid_price",
+                  "invalid_affiliate","unverified_product_profile")}
+        self.assertEqual(report["rejection_reasons"],expected)
+        self.assertEqual(report["counts"]["not_eligible"],7)
+        self.assertEqual(report["query_diagnostics"],[
+            {"brand":"メリーズ","size":"s","hits":8,"counts":{**expected,"eligible":1}}])
+        self.assertEqual(len(report["candidates"]),1)
+        fetch.assert_called_once_with(JAN,pages=1)
