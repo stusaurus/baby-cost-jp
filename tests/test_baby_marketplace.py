@@ -201,3 +201,41 @@ class MarketplaceTest(unittest.TestCase):
         self.assertIn("46.55円",markup)
         self.assertEqual(render_segment_pairs("big",dt.datetime.now(),collect=pair_for),"")
         self.assertEqual(render_segment_pairs("m",dt.datetime.now(),collect=pair_for),"")
+
+    def test_overview_only_verified_pairs_and_correct_price_difference(self):
+        from html.parser import HTMLParser
+        specs=[CASES[k] for k in ("pampers-hada-m-tacchi","pampers-hada-m-haihai")]
+        def pair_for(*,spec):
+            if spec not in specs:
+                return None
+            r_price,y_price=(5980,7740) if spec==specs[0] else (7740,6279)
+            r={**self.r,"name":spec.reviewed_name,"price_yen":r_price,
+               "url":self.r["url"].replace(JAN,spec.jan)}
+            y={**self.y,"name":spec.reviewed_name,"price":y_price,"janCode":spec.jan,
+               "code":"y-kojima_"+spec.jan,"url":self.y["url"].replace(JAN,spec.jan)}
+            return select_pair([r],[y],self.client,spec)
+        markup=render_segment_pairs("m",dt.datetime.now(),collect=pair_for)
+        self.assertIn("早見表（2規格）",markup)
+        self.assertIn("楽天が商品代金で1,760円安い",markup)
+        self.assertIn("Yahoo!が商品代金で1,461円安い",markup)
+        self.assertIn("送料・ポイント・クーポンは含めません",markup)
+        self.assertEqual(markup.count('data-affiliate="yahoo"'),2)
+        self.assertEqual(markup.count('data-affiliate="rakuten"'),2)
+        class Parser(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.ids=[]
+                self.targets=[]
+            def handle_starttag(self,tag,attrs):
+                attrs=dict(attrs)
+                if "id" in attrs:
+                    self.ids.append(attrs["id"])
+                if tag=="a" and attrs.get("href","").startswith("#"):
+                    self.targets.append(attrs["href"][1:])
+        parser=Parser()
+        parser.feed(markup)
+        self.assertEqual(len(parser.targets),2)
+        self.assertTrue(all(t in parser.ids for t in parser.targets))
+        self.assertEqual(len(parser.ids),len(set(parser.ids)))
+        single=render_segment_pairs("m",dt.datetime.now(),collect=lambda *,spec: pair_for(spec=spec) if spec==specs[0] else None)
+        self.assertNotIn("marketplace-overview",single)
