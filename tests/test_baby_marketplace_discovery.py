@@ -70,3 +70,26 @@ class DiscoveryTests(unittest.TestCase):
         fetch.assert_not_called()
         self.assertIsNone(candidate({**self.hit,"janCode":"4901301425997",
                                      "code":"y-kojima_4901301425997"},"s",self.client))
+
+    def test_fair_budget_across_brands(self):
+        # Synthetic case identifiers and titles; no claim of real listings.
+        entries = [
+            ("4900000000009","パンパース"),
+            ("4900000000016","パンパース"),
+            ("4900000000023","ムーニー"),
+        ]
+        hits, rows = {}, {}
+        for jan, brand in entries:
+            name = brand+" おむつ パンツ Mサイズ 62枚×3個 (186枚)"
+            hit = {**self.hit,"janCode":jan,"code":"y-kojima_"+jan,
+                   "name":name,"url":self.hit["url"].replace(JAN,jan)}
+            hits.setdefault(brand,[]).append(hit)
+            rows[jan] = [{**self.row,"name":name,"url":self.row["url"].replace(JAN,jan)}]
+        self.client.search=Mock(side_effect=lambda **kw: hits[kw["query"]])
+        queries=(("パンパース","m","パンパース"),("ムーニー","m","ムーニー"))
+        fetch=Mock(side_effect=lambda jan,**kw: rows[jan])
+        report=discover(self.client,fetch,budget=2,queries=queries)
+        self.assertEqual(report["counts"]["keyword_requests"],2)
+        self.assertEqual(report["counts"]["jan_lookups"],2)
+        self.assertEqual({r["brand"] for r in report["candidates"]},{"パンパース","ムーニー"})
+        self.assertEqual(report["deferred_by_brand"],{"パンパース":1})

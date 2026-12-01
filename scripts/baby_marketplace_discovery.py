@@ -4,7 +4,7 @@ Never publishes a price, creates a product or follows an affiliate link.
 import json
 import os
 import re
-from collections import Counter
+from collections import Counter, deque
 from pathlib import Path
 import sys
 from urllib.parse import parse_qs, urlsplit
@@ -84,15 +84,17 @@ def discover(client, fetch=fetch_items, budget=MAX_LOOKUPS, queries=QUERIES):
     found=[]
     seen=set()
     budget = max(0, min(budget, MAX_LOOKUPS))
+    queues={}
+    # Discover eligible candidates across the bounded keyword set first.
     for brand,size,query in queries[:MAX_KEYWORDS]:
         if budget <= 0:
             break
+        counts["keyword_requests"]+=1
         try:
             hits=client.search(query=query,results=50,shipping="free")
-        except YahooUnavailable as e:
+        except YahooUnavailable:
             counts["yahoo_unavailable"]+=1
             break
-        counts["keyword_requests"]+=1
         for hit in hits:
             c=candidate(hit,size,client,brand)
             if not c:
@@ -100,17 +102,37 @@ def discover(client, fetch=fetch_items, budget=MAX_LOOKUPS, queries=QUERIES):
                 continue
             jan,p=c
             if jan in seen:
+                counts["duplicate_jan"]+=1
                 continue
-            if budget <= 0:
-                break
             seen.add(jan)
+            counts["eligible"]+=1
+            queues.setdefault(brand,deque()).append((size,hit,jan,p))
+    # Give each eligible brand one JAN lookup per round, prioritizing uncovered brands.
+    covered=Counter()
+    for spec in CASES.values():
+        title=spec.title
+        for brand in ALLOWED_BRANDS:
+            if brand in title:
+                covered[brand]+=1
+    order=sorted(queues,key=lambda brand: covered[brand])
+    def report():
+        return {"counts":dict(counts),"candidates":found,
+                "deferred_by_brand":{brand:len(q) for brand,q in queues.items() if q}}
+    while budget>0 and any(queues.values()):
+        for brand in order:
+            if budget<=0:
+                break
+            if not queues[brand]:
+                continue
+            size,hit,jan,p=queues[brand].popleft()
             budget-=1
             counts["jan_lookups"]+=1
             try:
                 rows=fetch(jan,pages=1)
             except Exception:
                 counts["rakuten_unavailable"]+=1
-                return {"counts":dict(counts),"candidates":found}
+                queues[brand].appendleft((size,hit,jan,p))
+                return report()
             exact=[r for r in rows if matches(r,jan,p,size,hit["name"],brand)]
             if len(exact)!=1:
                 counts["unmatched_or_ambiguous"]+=1
@@ -119,7 +141,7 @@ def discover(client, fetch=fetch_items, budget=MAX_LOOKUPS, queries=QUERIES):
             found.append({"jan":jan,"brand":brand,"size":size,"pieces":p[4],"packs":p[5],
                           "name":norm(hit["name"]),"rakuten_price":exact[0]["price_yen"],
                           "yahoo_price":hit["price"],"checkout_total_verified":False})
-    return {"counts":dict(counts),"candidates":found}
+    return report()
 
 
 if __name__ == "__main__":
