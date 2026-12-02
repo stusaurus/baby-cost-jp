@@ -79,16 +79,37 @@ jobs:
                         const thumbnails=page.locator('.marketplace-shelf-thumb');
                         const photos=page.locator('.marketplace-case-photo img');
                         const imageCounts={thumbnails:await thumbnails.count(),photos:await photos.count(),loaded:0,failed:0};
+                        // Trigger the real lazy-loading path by bringing each image into the viewport.
+                        // decode() alone does not initiate loading of an off-screen lazy image.
+                        imageCounts.timeouts=0;
+                        imageCounts.broken=0;
+                        imageCounts.hidden=0;
                         for(const images of [thumbnails,photos]){
                           for(let i=0;i<await images.count();i++){
                             const img=images.nth(i);
                             try{
-                              await img.evaluate(el=>Promise.race([el.decode(),new Promise((_,reject)=>setTimeout(()=>reject(Error('image timeout')),10000))]));
-                              if(await img.evaluate(el=>el.naturalWidth>0))imageCounts.loaded++;
-                              else imageCounts.failed++;
-                            }catch(_){imageCounts.failed++}
+                              const before=await img.evaluate(el=>({complete:el.complete,width:el.naturalWidth,hidden:!!el.closest('[hidden]')}));
+                              if(before.hidden&&before.complete&&!before.width){
+                                imageCounts.broken++;imageCounts.hidden++;continue;
+                              }
+                              await img.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+                              const result=await img.evaluate(async el=>{
+                                let timer;
+                                try{
+                                  return await Promise.race([
+                                    el.decode().then(()=>el.naturalWidth>0?'loaded':'broken',()=> 'broken'),
+                                    new Promise(resolve=>{timer=setTimeout(()=>resolve('timeout'),8000)})
+                                  ]);
+                                }finally{clearTimeout(timer)}
+                              });
+                              if(result==='loaded')imageCounts.loaded++;
+                              else if(result==='timeout')imageCounts.timeouts++;
+                              else imageCounts.broken++;
+                            }catch(_){imageCounts.broken++}
                           }
                         }
+                        imageCounts.failed=imageCounts.timeouts+imageCounts.broken;
+                        await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
                         if(imageCounts.thumbnails!==imageCounts.photos||imageCounts.thumbnails>marketplace.count)issues.push('inconsistent case images');
                         if(imageCounts.failed)warnings.push('case image load failures '+imageCounts.failed);
                         console.log('MARKETPLACE_IMAGE_BROWSER '+JSON.stringify({width,path:p,...imageCounts}));
