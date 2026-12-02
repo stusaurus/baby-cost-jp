@@ -602,3 +602,13 @@
 .age-results dt{font-size:12px}
 .age-results dd{font:600 clamp(18px,4vw,28px)/1.5 var(--serif);margin:4px 0;overflow-wrap:anywhere}
 @media(max-width:390px){.age-fields{grid-template-columns:minmax(0,1fr)}}
+
+.journal-daily{max-width:760px;margin:24px auto;padding:clamp(18px,4vw,30px);background:#edf2e9;border-block:1px solid #a7bbac;color:#294e50}
+.journal-daily h2{font:600 clamp(22px,3vw,32px)/1.5 var(--serif);margin:6px 0 10px}
+.journal-daily [data-daily-date]{font-size:13px;margin:6px 0}
+.journal-daily-card{background:#fffdf8;border:1px solid #c9d7cc;padding:16px 18px}
+.journal-daily-card[hidden]{display:none}
+.journal-daily-card small{font-size:12px;color:#587468}
+.journal-daily-card h3{font:600 clamp(19px,3vw,25px)/1.55 var(--serif);margin:7px 0}
+.journal-daily-card a{display:inline-flex;align-items:center;min-height:44px;color:#294e50;text-decoration:underline;text-underline-offset:4px}
+.journal-daily-card a:focus-visible{outline:2px solid #294e50;outline-offset:3px}
