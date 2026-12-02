@@ -63,6 +63,28 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(marketplace_for_segment("diapers",{"id":"pants-m"},[product,product],now,render=render),"<section>verified pair</section>")
         render.assert_called_once_with("m",now)
 
+    def test_parenting_journal_independent_of_product_catalog(self):
+        from src.parenting_journal import ARTICLES, article_url
+        home=(ROOT/"site/index.html").read_text(encoding="utf-8")
+        journal=(ROOT/"site/parenting/index.html").read_text(encoding="utf-8")
+        sitemap=(ROOT/"site/sitemap.xml").read_text(encoding="utf-8")
+        self.assertIn('data-nav-source="home_parenting_journal"',home)
+        self.assertIn("赤ちゃんと、育つ毎日。",journal)
+        for item in ARTICLES:
+            url=article_url(item)
+            self.assertIn(url,journal)
+            self.assertIn(url,sitemap)
+            html=(ROOT/"site/parenting"/item["slug"]/"index.html").read_text(encoding="utf-8")
+            self.assertIn(item["title"],html)
+            self.assertIn('rel="canonical" href="'+url+'"',html)
+            self.assertNotIn('data-affiliate=',html)
+            self.assertNotIn('content="noindex,follow"',html)
+            if item["source"]:
+                self.assertIn(item["source"][1],html)
+                self.assertIn("資料確認日",html)
+            if item["kind"]=="育児あるある":
+                self.assertIn("オリジナルの創作",html)
+
     def test_core_pages_exist(self):
         expected = [
             "site/index.html",
