@@ -51,6 +51,8 @@ def collect_pair(*, spec=DEFAULT_CASE, fetch=fetch_items, client=None):
         rows = fetch(spec.jan, pages=1)
         pair = select_pair(rows, hits, client, spec)
         print("BABY_MARKETPLACE " + spec.jan + " " + ("matched" if pair else "no_verified_pair"))
+        if pair and spec.size=="m":
+            print("BABY_MARKETPLACE_IMAGE " + spec.jan + " " + ("verified_url" if pair.get("image") else "unavailable"))
         return pair
     except YahooUnavailable as exc:
         print("BABY_MARKETPLACE " + spec.jan + " unavailable " + str(exc))
