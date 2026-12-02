@@ -139,6 +139,14 @@ if (typeof document !== 'undefined') (() => {
         ? '買い足し不要：0ケース・0円。使用後の手持ち残数 '+number(r.remaining)+'枚。'
         : '不足 '+number(r.shortage)+'枚 → '+number(r.sets)+'ケース。楽天 '+number(r.rakuten)+'円／Yahoo! '+number(r.yahoo)+'円 '+difference+'。使用後の手持ち残数 '+number(r.remaining)+'枚。';
     });
+    document.querySelectorAll('[data-marketplace-overview-plan]').forEach(row => {
+      row.hidden = false;
+      const r = api.calculateMarketplacePair(Number(row.dataset.casePieces),
+        Number(row.dataset.rakutenPrice),Number(row.dataset.yahooPrice),state);
+      row.textContent = !r ? '使用枚数・期間・在庫の入力を確認してください。' :
+        r.noBuy ? '買い足し不要・0円｜手持ち残数 '+number(r.remaining)+'枚' :
+        '今回 '+number(r.sets)+'ケース｜楽天 '+number(r.rakuten)+'円／Yahoo! '+number(r.yahoo)+'円｜残り '+number(r.remaining)+'枚';
+    });
     document.dispatchEvent(new CustomEvent('purchase-plan-change'));
   };
   const track = action => {
