@@ -483,3 +483,19 @@
   .home-m-type-compare{display:block;padding:16px 14px}
   .home-m-type-compare a{width:100%;min-width:0;margin-top:12px}
 }
+
+/* Little Baby Shop: M pants plan-first shelf pilot. */
+.marketplace-shelf-nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.marketplace-shelf-nav a,.marketplace-shelf-intro a{display:inline-flex;align-items:center;min-height:44px;padding:7px 12px;border:1px solid #8ca499;background:var(--milk);color:var(--ink);font-size:12px;text-decoration:none}
+.marketplace-shelf-nav a:hover,.marketplace-shelf-intro a:hover{background:#e7efe4}
+.marketplace-shelf{background:var(--milk);border:1px solid #c9d7cc;box-shadow:none}
+.marketplace-shelf h2{font:600 clamp(20px,3vw,28px)/1.5 var(--serif);color:var(--ink);margin:3px 0 8px}
+.marketplace-shelf>p{font-size:12px;line-height:1.8}
+.marketplace-shelf .marketplace-shelf-product{font-weight:650;color:var(--ink);font-size:14px;text-decoration:none}
+.marketplace-shelf .marketplace-shelf-product:hover{text-decoration:underline}
+.marketplace-shelf .marketplace-shelf-prices{margin:4px 0 6px}
+.marketplace-shelf .marketplace-shelf-prices>span{background:#edf2e9;border:1px solid #d9e3d6;padding:8px;line-height:1.55;font-size:12px;min-width:0}
+.marketplace-shelf .marketplace-shelf-prices strong{display:block;color:var(--ink);font-size:clamp(16px,3vw,22px);font-variant-numeric:tabular-nums}
+.marketplace-shelf .marketplace-shelf-plan{font-size:12px;line-height:1.65;margin:8px 0 2px;padding:8px 10px;border-left:3px solid #71927c;background:#f2f4ee;overflow-wrap:anywhere}
+@media(max-width:520px){.marketplace-shelf-nav a{flex:1 1 100%}.marketplace-shelf .marketplace-shelf-prices>span{padding:7px}.marketplace-shelf .marketplace-shelf-product{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.marketplace-shelf-nav a,.marketplace-shelf a{transition:none}}
