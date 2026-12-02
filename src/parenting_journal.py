@@ -57,10 +57,22 @@ def article_url(item):
 def editorial_entry():
     return f'<section class="editorial-entry" aria-labelledby="editorial-entry-title"><div><div class="section-kicker">LITTLE BABY JOURNAL</div><h2 id="editorial-entry-title">赤ちゃんと、育つ毎日。</h2><p>育児のヒント、体の不思議、ちょっと笑える日常。買い物の予定がなくても楽しめる読み物です。</p></div><a href="{SITE_URL}parenting/" data-nav-source="home_parenting_journal">子育て読みものへ →</a></section>'
 
+def daily_discovery():
+    """Only rotate already published, reviewed science stories."""
+    from .render import static_version
+    items=[item for item in ARTICLES if item["kind"]=="赤ちゃんの科学" and item["source"]]
+    if len(items)<2:
+        return ""
+    cards="".join(
+        f'<article class="journal-daily-card" data-daily-card{"" if i==0 else " hidden"}><small>赤ちゃんの科学</small><h3>{esc(item["title"])}</h3><p>{esc(item["lead"])}</p><a href="{article_url(item)}" data-nav-source="journal_daily_discovery">今日の読みものを読む →</a></article>'
+        for i,item in enumerate(items)
+    )
+    return f'''<section class="journal-daily" data-journal-daily aria-labelledby="journal-daily-title"><div class="section-kicker">DAILY DISCOVERY</div><h2 id="journal-daily-title">今日の赤ちゃん豆知識</h2><p data-daily-date>おすすめの読みもの</p>{cards}<p class="small">確認済みの科学記事から、日本時間の日付に合わせて紹介します。</p></section><script defer src="{SITE_URL}static/journal-daily.js?v={static_version('journal-daily.js')}"></script>'''
+
 def render_parenting_index():
     from .parenting_tools import outing_entry, age_entry
     entries=''.join(f'<a class="journal-story" href="{article_url(item)}" data-nav-source="parenting_index"><span class="journal-number">{item["number"]}</span><span><small>{esc(item["kind"])}</small><strong>{esc(item["title"])}</strong><span>{esc(item["lead"])}</span></span><span aria-hidden="true">→</span></a>' for item in ARTICLES)
-    body=f'''<section class="journal-hero"><div class="section-kicker">LITTLE BABY JOURNAL</div><h1>赤ちゃんと、育つ毎日。</h1><p>知る、楽しむ、暮らしを整える。親子の日々に、小さな発見を。</p></section><section class="journal-contents" aria-labelledby="journal-list-title"><h2 id="journal-list-title">子育て読みもの</h2>{entries}</section>{outing_entry()}{age_entry()}<aside class="journal-policy"><h2>読みものについて</h2><p>科学の記事は根拠を確認し、創作は創作と明記します。医療監修を装わず、健康・発達の診断は行いません。商品比較は別の売り場から利用できます。</p><a href="{SITE_URL}diapers/" data-nav-source="journal_diaper_index" data-category-id="diapers">必要な用品を探す →</a></aside>'''
+    body=f'''<section class="journal-hero"><div class="section-kicker">LITTLE BABY JOURNAL</div><h1>赤ちゃんと、育つ毎日。</h1><p>知る、楽しむ、暮らしを整える。親子の日々に、小さな発見を。</p></section>{daily_discovery()}<section class="journal-contents" aria-labelledby="journal-list-title"><h2 id="journal-list-title">子育て読みもの</h2>{entries}</section>{outing_entry()}{age_entry()}<aside class="journal-policy"><h2>読みものについて</h2><p>科学の記事は根拠を確認し、創作は創作と明記します。医療監修を装わず、健康・発達の診断は行いません。商品比較は別の売り場から利用できます。</p><a href="{SITE_URL}diapers/" data-nav-source="journal_diaper_index" data-category-id="diapers">必要な用品を探す →</a></aside>'''
     return shell("赤ちゃんと、育つ毎日。｜育児の読みもの・赤ちゃんの科学","赤ちゃんの科学、育児の準備、日常の創作あるある。買い物以外でも楽しめる子育て読みもの。",body,SITE_URL+"parenting/")
 
 def render_parenting_article(item):
