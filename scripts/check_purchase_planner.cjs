@@ -221,7 +221,18 @@ const money=n=>'¥'+n.toLocaleString('ja-JP');
     assert.equal(await page.locator('.product [data-plan-payment]').count(),0);
     assert.equal(await page.locator('.product [data-purchase-no-buy]').count(),products.length);
     assert.equal(await page.locator('.product .product-actions .cta:visible').count(),0);
+    assert.match(await page.locator('[data-stock-coverage]').innerText(),/手持ちだけで 7日分/);
+    await page.locator('[data-purchase-stock]').fill('80');
+    assert.match(await page.locator('[data-stock-coverage]').innerText(),/11日分と3枚/);
+    assert.match(await page.locator('[data-stock-coverage]').innerText(),/手持ちだけでも31枚が余る/);
+    assert.equal(await page.locator('.product [data-purchase-no-buy]').count(),products.length);
+    assert.match(await page.locator('.product [data-purchase-no-buy]').first().innerText(),/残り31枚/);
+    assert.match(await page.locator('.product .purchase-warning').first().innerText(),/31枚が余る/);
+    assert.equal(await page.locator('.product .product-actions .cta:visible').count(),0);
+    await page.locator('[data-purchase-stock]').fill('10001');
+    assert(await page.locator('[data-stock-coverage]').isHidden());
     await page.locator('[data-purchase-stock]').fill('0');await verify(7,14,7);
+    console.log('STOCK_COVERAGE_QA '+JSON.stringify({engine,width,exactStock:49,excessStock:80,remaining:31,passed:true}));
     await page.locator('.product').first().scrollIntoViewIfNeeded();await page.locator('.product').first().screenshot({path:output+'/'+engine+'-'+width+'-product.png'});
     for(const value of ['','0','1.5','31']){await page.locator('[data-purchase-daily]').fill(value);assert.equal(await page.locator('[data-plan-payment]').count(),0);assert(await page.locator('[data-purchase-error]').isVisible())}
     await page.locator('[data-purchase-daily]').fill('5');await page.locator('[data-purchase-size-days]').fill('');await verify(5,14);
