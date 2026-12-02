@@ -105,6 +105,7 @@ const money=n=>'¥'+n.toLocaleString('ja-JP');
     const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto(origin+'/before/',{waitUntil:'networkidle'});
     await page.locator('.products').scrollIntoViewIfNeeded();await page.screenshot({path:output+'/'+engine+'-'+width+'-before.png'});
+    const beforeShelf=await page.locator('#marketplace-overview').count()?await page.locator('#marketplace-overview').boundingBox():null;
     if(await page.locator('#marketplace-overview').count())await page.locator('#marketplace-overview').screenshot({path:output+'/'+engine+'-'+width+'-shelf-before.png'});
     // Campaign deep link: fixed 14-day usage window, no personal values in URL or GA4.
     await page.goto(url+'?test=1&plan=14d&stock=999#purchase-planner',{waitUntil:'networkidle'});
@@ -154,6 +155,9 @@ const money=n=>'¥'+n.toLocaleString('ja-JP');
       };
       await verifyShelf(0);
       await page.locator('#marketplace-overview').screenshot({path:output+'/'+engine+'-'+width+'-shelf-after.png'});
+      const afterShelf=await page.locator('#marketplace-overview').boundingBox();
+      const shelfMetric={engine,width,beforeHeight:Math.round(beforeShelf?.height||0),afterHeight:Math.round(afterShelf.height),ratio:beforeShelf?Number((afterShelf.height/beforeShelf.height).toFixed(3)):null};
+      console.log('M_SHELF_LAYOUT '+JSON.stringify(shelfMetric));
       await page.locator('[data-purchase-stock]').fill('150');await verifyShelf(150);
       await page.locator('[data-purchase-stock]').fill('20');await verifyShelf(20);
       await page.locator('[data-purchase-stock]').fill('0');await verifyShelf(0);
