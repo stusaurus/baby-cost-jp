@@ -199,8 +199,9 @@ const money=n=>'¥'+n.toLocaleString('ja-JP');
       assert.equal(await photos.count(),expectedImages);
       for(const images of [thumbnails,photos]){
         for(let i=0;i<await images.count();i++){
-          const image=images.nth(i);await image.scrollIntoViewIfNeeded();
+          const image=images.nth(i);
           if(imageCache.has(await image.getAttribute('src'))){
+            await image.scrollIntoViewIfNeeded();
             await image.evaluate(img=>img.decode());
             assert(await image.evaluate(img=>img.naturalWidth>0&&img.getBoundingClientRect().width>0));
           }else{
