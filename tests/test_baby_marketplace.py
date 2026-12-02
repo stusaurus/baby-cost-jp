@@ -34,6 +34,36 @@ class MarketplaceTest(unittest.TestCase):
         self.assertIn('href="#purchase-planner"',markup)
         self.assertNotIn('test-only-app',markup)
 
+    def test_m_case_images_only_use_exact_matched_offer(self):
+        spec=CASES["pampers-hada-m-tacchi"]
+        image="https://thumbnail.image.rakuten.co.jp/@0_mall/r-kojima/cabinet/test.jpg?_ex=128x128"
+        r={**self.r,"name":spec.reviewed_name,"image":image,"url":self.r["url"].replace(JAN,spec.jan)}
+        y={**self.y,"name":spec.reviewed_name,"janCode":spec.jan,
+           "code":"y-kojima_"+spec.jan,"url":self.y["url"].replace(JAN,spec.jan)}
+        pair=select_pair([r],[y],self.client,spec)
+        self.assertEqual(pair["image"],image)
+        markup=render_pair(pair,dt.datetime.now())
+        self.assertIn('src="'+image+'"',markup)
+        self.assertIn("楽天掲載の商品画像",markup)
+        self.assertIn('loading="lazy"',markup)
+        for bad in ("","http://thumbnail.image.rakuten.co.jp/@0_mall/r-kojima/test.jpg",
+                    "https://evil.example/@0_mall/r-kojima/test.jpg",
+                    "https://thumbnail.image.rakuten.co.jp/@0_mall/other/test.jpg",
+                    "https://thumbnail.image.rakuten.co.jp.evil.example/@0_mall/r-kojima/test.jpg"):
+            p=select_pair([{**r,"image":bad}],[y],self.client,spec)
+            self.assertEqual(p["image"],"")
+            self.assertNotIn("marketplace-case-photo",render_pair(p,dt.datetime.now()))
+        self.assertIsNone(select_pair([{**r,"name":"別規格"}],[y],self.client,spec))
+        l=select_pair([{**self.r,"image":image}],[self.y],self.client)
+        self.assertNotIn("marketplace-case-photo",render_pair(l,dt.datetime.now()))
+        other=CASES["pampers-hada-m-haihai"]
+        other_pair=select_pair([{**self.r,"name":other.reviewed_name,"url":self.r["url"].replace(JAN,other.jan)}],
+            [{**self.y,"name":other.reviewed_name,"janCode":other.jan,"code":"y-kojima_"+other.jan,
+              "url":self.y["url"].replace(JAN,other.jan)}],self.client,other)
+        html=render_segment_pairs("m",dt.datetime.now(),collect=lambda *,spec:{pair["jan"]:pair,other.jan:other_pair}.get(spec.jan))
+        self.assertEqual(html.count('class="marketplace-shelf-thumb"'),1)
+        self.assertEqual(html.count('class="marketplace-case-photo"'),1)
+
     def test_missing_or_invalid_pair_is_hidden(self):
         for r,y in (([],[self.y]),([self.r],[]),([self.r],[{**self.y,"janCode":"wrong"}]),
                     ([self.r],[{**self.y,"url":self.y["url"].replace("3790091","3790012")}]),
