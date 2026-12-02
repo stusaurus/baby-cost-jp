@@ -58,3 +58,13 @@ test('marketplace rejects invalid prices and planner inputs even with sufficient
     assert.equal(calculateMarketplacePair(...args),null);
   }
 });
+
+test('stock-only plan reveals excess at a user-selected size change date',()=>{
+  const r=calculateWithStock(p,5,30,14,100);
+  assert.equal(r.noBuy,true);assert.equal(r.payment,0);
+  assert.equal(r.needed,70);assert.equal(r.sizeSurplus,30);
+  assert.equal(calculateWithStock(p,5,30,14,70).sizeSurplus,0);
+  assert.equal(calculateWithStock(p,5,7,14,40).sizeSurplus,0);
+  assert.equal(calculateWithStock(p,5,7,14,80).sizeSurplus,10);
+  assert.equal(calculateWithStock(p,5,7,null,80).sizeSurplus,null);
+});
