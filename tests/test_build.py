@@ -116,6 +116,23 @@ class BuildTests(unittest.TestCase):
         self.assertIn("baby-age.js",html)
         self.assertNotIn('data-affiliate=',html)
 
+    def test_daily_journal_uses_only_sourced_science_articles(self):
+        from src.parenting_journal import ARTICLES, article_url, daily_discovery
+        from unittest.mock import patch
+        import src.parenting_journal as journal
+        science=[item for item in ARTICLES if item["kind"]=="赤ちゃんの科学" and item["source"]]
+        self.assertEqual(len(science),3)
+        html=daily_discovery()
+        self.assertEqual(html.count("data-daily-card"),3)
+        self.assertEqual(html.count("data-daily-card hidden"),2)
+        for item in science:
+            self.assertIn(article_url(item),html)
+        for item in ARTICLES:
+            if item not in science:
+                self.assertNotIn(article_url(item),html)
+        with patch.object(journal,"ARTICLES",tuple(science[:1])):
+            self.assertEqual(daily_discovery(),"")
+
     def test_core_pages_exist(self):
         expected = [
             "site/index.html",
