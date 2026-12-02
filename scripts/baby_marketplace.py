@@ -9,6 +9,20 @@ from scripts.baby_yahoo_readiness import (
 from scripts.yahoo_shopping import YahooShopping, YahooUnavailable
 from src.rakuten import fetch_items
 
+def verified_case_image(value):
+    """Only the matched Rakuten offer's HTTPS product image; no proxy or guessed URL."""
+    if not isinstance(value,str):
+        return ""
+    try:
+        u=urlsplit(value)
+        if (u.scheme=="https" and u.netloc in ("thumbnail.image.rakuten.co.jp","image.rakuten.co.jp")
+                and u.path.startswith("/@0_mall/r-kojima/") and not u.fragment):
+            return value
+    except ValueError:
+        pass
+    return ""
+
+
 def select_pair(rows, hits, client, spec=DEFAULT_CASE):
     rakuten = [r for r in rows if rakuten_candidate(r, spec)
                and urlsplit(r["url"]).path.startswith("/hgc/")]
@@ -18,6 +32,7 @@ def select_pair(rows, hits, client, spec=DEFAULT_CASE):
     r, y = rakuten[0], yahoo[0]
     return {
         "jan": spec.jan, "pieces": spec.pieces, "size": spec.size, "title": spec.title,
+        "image": verified_case_image(r.get("image")),
         "rakuten": {"price": r["price_yen"], "url": r["url"],
                     "free": r.get("shipping_basis") == "rakuten_postage_filter"
                     and not shipping_note(" ".join(str(r.get(k) or "") for k in ("name", "catchcopy", "caption")))},
@@ -55,6 +70,8 @@ def render_pair(pair, updated_at, *, section_id="marketplace-comparison"):
     if spec is None or pair.get('pieces') != spec.pieces or pair.get('size') != spec.size:
         return ''
     pieces, title, jan, size = spec.pieces, esc(spec.title), spec.jan, spec.size
+    image = verified_case_image(pair.get("image"))
+    photo = (f'<figure class="marketplace-case-photo"><img src="{esc(image)}" alt="{title}（楽天掲載画像）" width="128" height="128" loading="lazy" decoding="async" referrerpolicy="no-referrer"><figcaption>楽天掲載の商品画像</figcaption></figure>' if image else "")
     cards = []
     for merchant, label in (("rakuten", "楽天市場"), ("yahoo", "Yahoo!ショッピング")):
         offer = pair[merchant]
@@ -71,7 +88,7 @@ data-size="{size}" data-product-type="pants" data-unit-metric="per_piece"
 data-unit-price="{price/pieces:.4f}" data-click-position="marketplace_card">{label}の商品ページへ</a></div>''')
     return f'''<section id="{section_id}" aria-labelledby="{section_id}-heading" class="method-note" style="margin:20px 0;padding:16px;overflow-wrap:anywhere">
 <div class="section-kicker">SHOP COMPARISON</div><h2 id="{section_id}-heading">同じ商品を楽天・Yahoo!で比較</h2>
-<p><strong>{title}</strong></p><p>ケースJAN：{jan}／コジマの同一販売規格</p>
+<div class="marketplace-case-heading">{photo}<div><p><strong>{title}</strong></p><p>ケースJAN：{jan}／コジマの同一販売規格</p></div></div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px">{''.join(cards)}</div>
 <div data-marketplace-plan data-case-pieces="{pieces}" data-rakuten-price="{pair['rakuten']['price']}" data-yahoo-price="{pair['yahoo']['price']}" hidden style="margin:12px 0;border-top:1px solid #cbd5d1;padding-top:12px">
 <h3>必要枚数分の商品代金</h3>
