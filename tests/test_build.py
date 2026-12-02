@@ -85,6 +85,37 @@ class BuildTests(unittest.TestCase):
             if item["kind"]=="育児あるある":
                 self.assertIn("オリジナルの創作",html)
 
+    def test_outing_checklist_is_crawlable_and_private(self):
+        from src.parenting_tools import OUTING_URL, GROUPS
+        html=(ROOT/"site/parenting/outing-checklist/index.html").read_text(encoding="utf-8")
+        journal=(ROOT/"site/parenting/index.html").read_text(encoding="utf-8")
+        sitemap=(ROOT/"site/sitemap.xml").read_text(encoding="utf-8")
+        self.assertIn(OUTING_URL,journal)
+        self.assertIn(OUTING_URL,sitemap)
+        self.assertIn('rel="canonical" href="'+OUTING_URL+'"',html)
+        keys=[key for _,items in GROUPS for key,_ in items]
+        self.assertEqual(len(keys),12)
+        self.assertEqual(len(set(keys)),12)
+        for key in keys:
+            self.assertIn('data-outing-item="'+key+'"',html)
+        self.assertNotIn('data-affiliate=',html)
+        self.assertIn("outing-checklist.js",html)
+        self.assertIn("このブラウザ内だけ",html)
+
+    def test_baby_age_calendar_is_crawlable_and_private(self):
+        from src.parenting_tools import AGE_URL
+        html=(ROOT/"site/parenting/baby-age/index.html").read_text(encoding="utf-8")
+        journal=(ROOT/"site/parenting/index.html").read_text(encoding="utf-8")
+        sitemap=(ROOT/"site/sitemap.xml").read_text(encoding="utf-8")
+        self.assertIn(AGE_URL,journal)
+        self.assertIn(AGE_URL,sitemap)
+        self.assertIn('rel="canonical" href="'+AGE_URL+'"',html)
+        self.assertIn('data-age-birth',html)
+        self.assertIn('data-age-date',html)
+        self.assertIn("保存・送信しません",html)
+        self.assertIn("baby-age.js",html)
+        self.assertNotIn('data-affiliate=',html)
+
     def test_core_pages_exist(self):
         expected = [
             "site/index.html",
