@@ -42,7 +42,12 @@ const money=n=>'¥'+n.toLocaleString('ja-JP');
    assert.equal(r.dataset.size,'m');assert.equal(y.dataset.size,'m');
    const pieces=Number(panel.dataset.casePieces),rp=Number(panel.dataset.rakutenPrice),yp=Number(panel.dataset.yahooPrice);
    assert(pieces>0&&rp>0&&yp>0);
-   return {jan:r.dataset.productId,size:'m',pieces,title:r.dataset.productName,
+   // QA only: reuse a cached actual image only from the identical affiliate destination.
+   const destination=url=>{try{return new URL(new URL(url).searchParams.get('pc')).href.replace(/\/$/,'')}catch(_){return ''}};
+   const target=destination(r.href);
+   const matching=products.filter(p=>target&&destination(p.url)===target&&imageCache.has(p.image));
+   const image=matching.length===1?matching[0].image:'';
+   return {jan:r.dataset.productId,size:'m',pieces,title:r.dataset.productName,image,
     rakuten:{price:rp,url:r.href,free:r.parentElement.textContent.includes('API上は送料無料')},
     yahoo:{price:yp,url:y.href,free:y.parentElement.textContent.includes('API上は送料無料')}};
  });
@@ -182,6 +187,19 @@ const money=n=>'¥'+n.toLocaleString('ja-JP');
         }
         console.log('M_SHELF_BRAND_QA '+JSON.stringify({engine,width,brands:keys.length-1,products:marketplace_pairs.length,passed:true}));
       }
+      const thumbnails=page.locator('.marketplace-shelf-thumb');
+      const photos=page.locator('.marketplace-case-photo img');
+      const expectedImages=marketplace_pairs.filter(p=>p.image&&p.image.startsWith('https://thumbnail.image.rakuten.co.jp/@0_mall/r-kojima/')).length;
+      assert.equal(await thumbnails.count(),expectedImages);
+      assert.equal(await photos.count(),expectedImages);
+      for(const images of [thumbnails,photos]){
+        for(let i=0;i<await images.count();i++){
+          const image=images.nth(i);await image.scrollIntoViewIfNeeded();
+          await image.evaluate(img=>img.decode());
+          assert(await image.evaluate(img=>img.naturalWidth>0&&img.getBoundingClientRect().width>0));
+        }
+      }
+      console.log('M_SHELF_IMAGE_QA '+JSON.stringify({engine,width,expectedImages,rendered:await thumbnails.count()}));
       await page.locator('#marketplace-overview').screenshot({path:output+'/'+engine+'-'+width+'-shelf-after.png'});
       const afterShelf=await page.locator('#marketplace-overview').boundingBox();
       const shelfMetric={engine,width,beforeHeight:Math.round(beforeShelf?.height||0),afterHeight:Math.round(afterShelf.height),ratio:beforeShelf?Number((afterShelf.height/beforeShelf.height).toFixed(3)):null};
