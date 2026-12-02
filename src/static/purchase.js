@@ -22,7 +22,7 @@
     const horizon = sizeDays === null ? days : Math.min(days, sizeDays);
     const needed = daily * horizon;
     const shortage = Math.max(0, needed - stock);
-    if (shortage === 0) return {needed, shortage:0, stock, sets:0, payment:0, surplus:0, noBuy:true, sizeSurplus:0, costTenths:0};
+    if (shortage === 0) return {needed, shortage:0, stock, sets:0, payment:0, surplus:0, noBuy:true, sizeSurplus:sizeDays===null?null:Math.max(0,stock-daily*sizeDays), costTenths:0};
     const base = calculate(product, daily, horizon, sizeDays);
     if (!base) return null;
     const sets = Math.ceil(shortage / product.total);
@@ -76,7 +76,12 @@ if (typeof document !== 'undefined') (() => {
     const {daily, days, sizeDays, stock} = state;
     const r = api.calculateWithStock(product, daily, days, sizeDays, stock);
     if (!r) return '<p class="purchase-unavailable">購入計算はできません。販売総枚数・価格・送料条件の確認が必要です。</p>';
-    if (r.noBuy) return '<p class="purchase-context" data-purchase-no-buy>今は買い足し不要です。手持ちの' + number(stock) + '枚で、予定する' + number(r.needed) + '枚をまかなえます。</p>';
+    if (r.noBuy) {
+      const remaining = stock-r.needed;
+      const changeWarning = r.sizeSurplus>0
+        ? '<p class="purchase-warning">サイズ変更までの予定'+number(sizeDays)+'日では、手持ちだけでも'+number(r.sizeSurplus)+'枚が余る計算です。今のサイズは買い足さず、変更時期とフィットを確認してください。</p>' : '';
+      return '<p class="purchase-context" data-purchase-no-buy>今は買い足し不要です。手持ちの' + number(stock) + '枚で、予定する' + number(r.needed) + '枚をまかなえます。予定期間後の残り'+number(remaining)+'枚。</p>'+changeWarning;
+    }
     let warning = '';
     if (r.sizeSurplus > 0) {
       warning = '<p class="purchase-warning">サイズ変更までの予定' + number(sizeDays) + '日では、手持ちと購入分を合わせて' + number(r.sizeSurplus) + '枚が余る計算です。短い期間や少量の商品も確認してください。</p>';
@@ -147,6 +152,17 @@ if (typeof document !== 'undefined') (() => {
         r.noBuy ? '買い足し不要・0円｜手持ち残数 '+number(r.remaining)+'枚' :
         '今回 '+number(r.sets)+'ケース｜楽天 '+number(r.rakuten)+'円／Yahoo! '+number(r.yahoo)+'円｜残り '+number(r.remaining)+'枚';
     });
+    // Existing stock only: a planning aid, never a prediction of growth.
+    const coverage = box.querySelector('[data-stock-coverage]');
+    if (coverage) {
+      coverage.hidden = !state;
+      if (state) {
+        const fullDays = Math.floor(stock/daily), partial = stock%daily;
+        const surplus = sizeDays===null ? 0 : Math.max(0,stock-daily*sizeDays);
+        coverage.textContent = '手持ちだけで '+number(fullDays)+'日分'+(partial?'と'+number(partial)+'枚':'')+'。'+
+          (surplus?'予定するサイズ変更日には、手持ちだけでも'+number(surplus)+'枚が余る計算です。':'使用枚数が一定の場合の目安です。');
+      } else coverage.textContent = '';
+    }
     document.dispatchEvent(new CustomEvent('purchase-plan-change'));
   };
   const track = action => {
