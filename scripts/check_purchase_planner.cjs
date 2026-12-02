@@ -154,6 +154,34 @@ const money=n=>'¥'+n.toLocaleString('ja-JP');
         }
       };
       await verifyShelf(0);
+      const filters=page.locator('[data-marketplace-brand-controls]');
+      if(await filters.count()){
+        const buttons=filters.locator('button[data-marketplace-brand]');
+        const rows=page.locator('[data-marketplace-shelf-brand]');
+        const all=filters.locator('[data-marketplace-brand="all"]');
+        assert.equal(await rows.count(),marketplace_pairs.length);
+        const keys=await buttons.evaluateAll(bs=>bs.map(b=>b.dataset.marketplaceBrand));
+        for(const key of keys.filter(k=>k!=='all')){
+          const button=filters.locator('button').filter({hasText:key});
+          assert.equal(await button.count(),1);
+          assert(await button.evaluate(b=>b.getBoundingClientRect().height>=44));
+          await button.focus();await page.keyboard.press('Enter');
+          assert.equal(await button.getAttribute('aria-pressed'),'true');
+          const active=await rows.evaluateAll(rs=>rs.filter(r=>!r.hidden).map(r=>r.dataset.marketplaceShelfBrand));
+          assert(active.length>0&&active.every(b=>b===key));
+          assert((await filters.locator('[data-marketplace-brand-status]').innerText()).includes(active.length+'規格'));
+          const link=page.locator('[data-marketplace-shelf-brand]:visible a.marketplace-shelf-product').first();
+          const target=await link.getAttribute('href');
+          await link.click();assert.equal(new URL(page.url()).hash,target);
+          assert.equal(await page.locator(target).count(),1);
+          await page.locator('[data-purchase-stock]').fill('150');await verifyShelf(150);
+          assert.equal(await button.getAttribute('aria-pressed'),'true');
+          assert.equal(await page.locator('[data-marketplace-shelf-brand]:visible').count(),active.length);
+          await page.locator('[data-purchase-stock]').fill('0');
+          await all.click();assert.equal(await page.locator('[data-marketplace-shelf-brand]:visible').count(),marketplace_pairs.length);
+        }
+        console.log('M_SHELF_BRAND_QA '+JSON.stringify({engine,width,brands:keys.length-1,products:marketplace_pairs.length,passed:true}));
+      }
       await page.locator('#marketplace-overview').screenshot({path:output+'/'+engine+'-'+width+'-shelf-after.png'});
       const afterShelf=await page.locator('#marketplace-overview').boundingBox();
       const shelfMetric={engine,width,beforeHeight:Math.round(beforeShelf?.height||0),afterHeight:Math.round(afterShelf.height),ratio:beforeShelf?Number((afterShelf.height/beforeShelf.height).toFixed(3)):null};
