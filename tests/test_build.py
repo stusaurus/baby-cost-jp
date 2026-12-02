@@ -102,6 +102,20 @@ class BuildTests(unittest.TestCase):
         self.assertIn("outing-checklist.js",html)
         self.assertIn("このブラウザ内だけ",html)
 
+    def test_baby_age_calendar_is_crawlable_and_private(self):
+        from src.parenting_tools import AGE_URL
+        html=(ROOT/"site/parenting/baby-age/index.html").read_text(encoding="utf-8")
+        journal=(ROOT/"site/parenting/index.html").read_text(encoding="utf-8")
+        sitemap=(ROOT/"site/sitemap.xml").read_text(encoding="utf-8")
+        self.assertIn(AGE_URL,journal)
+        self.assertIn(AGE_URL,sitemap)
+        self.assertIn('rel="canonical" href="'+AGE_URL+'"',html)
+        self.assertIn('data-age-birth',html)
+        self.assertIn('data-age-date',html)
+        self.assertIn("保存・送信しません",html)
+        self.assertIn("baby-age.js",html)
+        self.assertNotIn('data-affiliate=',html)
+
     def test_core_pages_exist(self):
         expected = [
             "site/index.html",
