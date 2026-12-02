@@ -245,3 +245,25 @@ class MarketplaceTest(unittest.TestCase):
         self.assertEqual(len(parser.ids),len(set(parser.ids)))
         single=render_segment_pairs("m",dt.datetime.now(),collect=lambda *,spec: pair_for(spec=spec) if spec==specs[0] else None)
         self.assertNotIn("marketplace-overview",single)
+
+    def test_brand_shelf_uses_only_verified_multi_brand_cases(self):
+        specs=[CASES["pampers-hada-m-tacchi"],CASES["goon-yuru-m-198"],CASES["goon-yuru-m-156"]]
+        def pair_for(*,spec):
+            if spec not in specs:
+                return None
+            r={**self.r,"name":spec.reviewed_name,"url":self.r["url"].replace(JAN,spec.jan)}
+            y={**self.y,"name":spec.reviewed_name,"janCode":spec.jan,
+               "code":"y-kojima_"+spec.jan,"url":self.y["url"].replace(JAN,spec.jan)}
+            return select_pair([r],[y],self.client,spec)
+        markup=render_segment_pairs("m",dt.datetime.now(),collect=pair_for)
+        self.assertIn('data-marketplace-brand-controls hidden',markup)
+        self.assertIn('data-marketplace-brand="all" aria-pressed="true">すべて <small>3</small>',markup)
+        self.assertIn('data-marketplace-brand="パンパース" aria-pressed="false">パンパース <small>1</small>',markup)
+        self.assertIn('data-marketplace-brand="グーン" aria-pressed="false">グーン <small>2</small>',markup)
+        self.assertNotIn('data-marketplace-brand="ムーニー"',markup)
+        self.assertNotIn('data-marketplace-brand="メリーズ"',markup)
+        self.assertEqual(markup.count('data-marketplace-shelf-brand="グーン"'),2)
+        self.assertEqual(markup.count('data-affiliate="yahoo"'),3)
+        single_brand=render_segment_pairs("m",dt.datetime.now(),collect=lambda *,spec: pair_for(spec=spec) if spec in specs[1:] else None)
+        self.assertNotIn("data-marketplace-brand-controls",single_brand)
+        self.assertEqual(render_segment_pairs("l",dt.datetime.now(),collect=pair_for),"")
