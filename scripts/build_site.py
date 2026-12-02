@@ -35,6 +35,7 @@ from src.render import (  # noqa: E402
     segment_url,
     write_page,
 )
+from src.parenting_journal import ARTICLES, article_url, render_parenting_index, render_parenting_article  # noqa: E402
 from src.nursery_guide import render_nursery_diaper_guide  # noqa: E402
 from src.type_guide import guide_available, render_m_diaper_type_guide  # noqa: E402
 
@@ -609,6 +610,11 @@ def main(fixture: bool = False, pages: int = 2):
         raise RuntimeError("Cannot locate the home-page editorial insertion point")
     home_html = home_html.replace(home_anchor, HOME_ENTRY + home_anchor, 1)
     write_page(SITE_DIR / "index.html", home_html)
+    write_page(SITE_DIR / "parenting" / "index.html", render_parenting_index())
+    sitemap_urls.append(SITE_URL+"parenting/")
+    for item in ARTICLES:
+        write_page(SITE_DIR / "parenting" / item["slug"] / "index.html", render_parenting_article(item))
+        sitemap_urls.append(article_url(item))
     write_page(SITE_DIR / "guides" / "toddler-meals" / "index.html", render_toddler_meal_guide())
     write_page(SITE_DIR / "guides" / "nursery-diapers" / "index.html", render_nursery_diaper_guide([
         dict(product, url=product.get("affiliate_url", ""))
