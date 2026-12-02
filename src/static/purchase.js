@@ -205,3 +205,12 @@ if (typeof document !== 'undefined') (() => {
   }
   select('all');
 })();
+
+/* A missing remote image must not impede comparison or purchase. */
+if (typeof document !== 'undefined') (() => {
+  document.querySelectorAll('.marketplace-shelf-thumb,.marketplace-case-photo img').forEach(img=>{
+    const removeFailed = () => { (img.closest('figure') || img).hidden = true; };
+    img.addEventListener('error',removeFailed,{once:true});
+    if(img.complete && !img.naturalWidth) removeFailed();
+  });
+})();
