@@ -1,6 +1,7 @@
 """Optional fresh same-case comparison; never changes the Rakuten catalog."""
 import html
 import os
+from collections import Counter
 from urllib.parse import urlsplit
 
 from scripts.baby_yahoo_readiness import (
@@ -101,13 +102,17 @@ def render_segment_pairs(size, updated_at, *, collect=collect_pair):
         return "".join(parts)
     esc = lambda value: html.escape(str(value), quote=True)
     rows = []
+    brands = Counter()
     for spec, pair, section_id in overview:
         r, y = pair["rakuten"]["price"], pair["yahoo"]["price"]
         diff = abs(r-y)
         comparison = ("楽天が商品代金で"+format(diff,",")+"円安い" if r<y else
                       "Yahoo!が商品代金で"+format(diff,",")+"円安い" if y<r else "商品代金は同額")
         plan_line = (f'<p class="marketplace-shelf-plan" data-marketplace-overview-plan data-case-pieces="{spec.pieces}" data-rakuten-price="{r}" data-yahoo-price="{y}" hidden></p>' if size=="m" else '')
-        rows.append(f'''<li class="marketplace-shelf-row" style="border-top:1px solid #cbd5d1;padding:10px 0;list-style:none">
+        brand = next((b for b in ("メリーズ","パンパース","ムーニー","グーン") if spec.title.startswith(b)), "その他")
+        brands[brand] += 1
+        brand_attr = f' data-marketplace-shelf-brand="{esc(brand)}"' if size=="m" else ""
+        rows.append(f'''<li{brand_attr} class="marketplace-shelf-row" style="border-top:1px solid #cbd5d1;padding:10px 0;list-style:none">
 <a class="marketplace-shelf-product" href="#{section_id}" style="display:flex;align-items:center;min-height:44px;overflow-wrap:anywhere">{esc(spec.title)} の詳細へ</a>
 <div class="marketplace-shelf-prices" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-variant-numeric:tabular-nums">
 <span>楽天市場 <strong>{r:,}円</strong><br>1枚 {r/spec.pieces:.2f}円</span>
@@ -115,8 +120,13 @@ def render_segment_pairs(size, updated_at, *, collect=collect_pair):
 <small>{comparison}</small>{plan_line}</li>''')
     shelf_class = " marketplace-shelf" if size=="m" else ""
     shelf_intro = ('<p class="marketplace-shelf-intro"><a href="#purchase-planner">使用枚数・期間・在庫を変更する ↑</a>　必要ケース数と商品代金も一緒に更新します。</p>' if size=="m" else '')
+    filters = ""
+    if size=="m" and len(brands)>1:
+        choices = [("all","すべて",len(overview))]+[(b,b,n) for b,n in brands.items()]
+        buttons = "".join(f'<button type="button" data-marketplace-brand="{esc(key)}" aria-pressed="{str(key=="all").lower()}">{esc(label)} <small>{count}</small></button>' for key,label,count in choices)
+        filters = f'<div class="marketplace-brand-controls" data-marketplace-brand-controls hidden><p>いつものブランドから選ぶ</p><div role="group" aria-label="横断比較のブランド">{buttons}</div><p data-marketplace-brand-status role="status">{len(overview)}規格を表示</p></div>'
     summary = f'''<nav id="marketplace-overview" aria-labelledby="marketplace-overview-title" class="method-note{shelf_class}" style="margin:20px 0;padding:16px;overflow-wrap:anywhere">
 <h2 id="marketplace-overview-title">楽天・Yahoo! 横断比較の早見表（{len(overview)}規格）</h2>
 <p>赤ちゃんに合う種類・サイズを選んでから、同じ規格の価格を比較してください。商品代金の差であり、送料・ポイント・クーポンは含めません。</p>
-{shelf_intro}<ul style="padding:0;margin:0">{"".join(rows)}</ul></nav>'''
+{shelf_intro}{filters}<ul style="padding:0;margin:0">{"".join(rows)}</ul></nav>'''
     return summary + "".join(parts)

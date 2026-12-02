@@ -177,3 +177,31 @@ if (typeof document !== 'undefined') (() => {
   }
   update();
 })();
+
+/* Progressive enhancement: verified M shelf brand filter, independent of the
+   purchase inputs and the Rakuten ranking filter. No household data leaves the page. */
+if (typeof document !== 'undefined') (() => {
+  const shelf = document.getElementById('marketplace-overview');
+  const controls = shelf?.querySelector('[data-marketplace-brand-controls]');
+  if (!controls) return;
+  const buttons = [...controls.querySelectorAll('button[data-marketplace-brand]')];
+  const rows = [...shelf.querySelectorAll('[data-marketplace-shelf-brand]')];
+  const status = controls.querySelector('[data-marketplace-brand-status]');
+  if (!rows.length || !status) return;
+  controls.hidden = false;
+  const select = brand => {
+    let count = 0;
+    for (const row of rows) {
+      row.hidden = brand !== 'all' && row.dataset.marketplaceShelfBrand !== brand;
+      if (!row.hidden) count++;
+    }
+    for (const button of buttons) {
+      button.setAttribute('aria-pressed', String(button.dataset.marketplaceBrand === brand));
+    }
+    status.textContent = (brand === 'all' ? 'すべて' : brand) + '：' + count + '規格を表示';
+  };
+  for (const button of buttons) {
+    button.addEventListener('click', () => select(button.dataset.marketplaceBrand));
+  }
+  select('all');
+})();
