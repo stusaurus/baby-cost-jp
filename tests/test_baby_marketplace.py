@@ -34,6 +34,23 @@ class MarketplaceTest(unittest.TestCase):
         self.assertIn('href="#purchase-planner"',markup)
         self.assertNotIn('test-only-app',markup)
 
+    def test_only_exact_matched_offer_supplies_product_image(self):
+        image="https://thumbnail.image.rakuten.co.jp/@0_mall/r-kojima/cabinet/test.jpg?_ex=128x128"
+        pair=select_pair([{**self.r,"image":image}],[self.y],self.client)
+        markup=render_pair(pair,dt.datetime.now())
+        self.assertEqual(pair["image"],image)
+        self.assertIn('src="'+image+'"',markup)
+        self.assertIn("楽天掲載の商品画像",markup)
+        self.assertIn('loading="lazy"',markup)
+        for bad in ("", "http://thumbnail.image.rakuten.co.jp/@0_mall/r-kojima/test.jpg",
+                    "https://evil.example/@0_mall/r-kojima/test.jpg",
+                    "https://thumbnail.image.rakuten.co.jp/@0_mall/other/test.jpg",
+                    "https://thumbnail.image.rakuten.co.jp.evil.example/@0_mall/r-kojima/test.jpg"):
+            pair=select_pair([{**self.r,"image":bad}],[self.y],self.client)
+            self.assertEqual(pair["image"],"")
+            self.assertNotIn("marketplace-case-photo",render_pair(pair,dt.datetime.now()))
+        self.assertIsNone(select_pair([{**self.r,"image":image,"name":"別規格"}],[self.y],self.client))
+
     def test_missing_or_invalid_pair_is_hidden(self):
         for r,y in (([],[self.y]),([self.r],[]),([self.r],[{**self.y,"janCode":"wrong"}]),
                     ([self.r],[{**self.y,"url":self.y["url"].replace("3790091","3790012")}]),
