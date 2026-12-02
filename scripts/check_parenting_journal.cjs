@@ -49,6 +49,8 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
           };
           await verify();
           assert.equal(await page.locator('.journal-story').count(),5);
+          const thumb=page.locator('.journal-comic-thumb');
+          assert.equal(await thumb.count(),1);await thumb.scrollIntoViewIfNeeded();await thumb.evaluate(el=>el.decode());assert(await thumb.evaluate(el=>el.naturalWidth===640));
           const daily=page.locator('[data-journal-daily]');
           assert.equal(await daily.locator('[data-daily-card]').count(),3);
           assert.equal(await daily.locator('[data-daily-card]:visible').count(),1);
@@ -79,7 +81,19 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
             await verify();
             assert.equal(await page.locator('.journal-related a').count(),4);
             if(slug==='why-babies-grasp')assert.equal(await page.locator('.journal-source a').getAttribute('href'),'https://www.childneuro.jp/about/6438/');
-            if(slug==='where-is-the-wipe')assert.match(await page.locator('.journal-disclosure').textContent(),/オリジナルの創作/);
+            if(slug==='where-is-the-wipe'){
+              assert.match(await page.locator('.journal-disclosure').textContent(),/オリジナルの創作/);
+              const panels=page.locator('.journal-comic-panel');
+              assert.equal(await panels.count(),3);
+              for(let i=0;i<3;i++){
+                const panel=panels.nth(i),img=panel.locator('img');
+                await img.scrollIntoViewIfNeeded();
+                await img.evaluate(el=>el.decode());
+                assert(await img.evaluate(el=>el.complete&&el.naturalWidth===640&&el.naturalHeight===380&&el.alt.length>0));
+                assert(await panel.locator('figcaption').textContent());
+              }
+              await page.locator('.journal-comic').screenshot({path:output+'/'+engine+'-'+width+'-comic.png'});
+            }
             await page.screenshot({path:output+'/'+engine+'-'+width+'-'+slug+'.png',fullPage:true});
             await page.locator('.journal-back').click();
             assert.equal(new URL(page.url()).pathname,prefix+'parenting/');
