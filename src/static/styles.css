@@ -588,3 +588,17 @@
 .outing-checklist button{min-height:44px;padding:8px 14px;color:#294e50;background:white;border:1px solid #91a697;font:inherit;cursor:pointer}
 .outing-checklist :focus-visible{outline:2px solid #294e50;outline-offset:3px}
 @media(max-width:360px){.outing-row{flex-wrap:wrap}.outing-row select{width:100%}}
+
+.baby-age-tool{max-width:680px;margin:28px auto;padding:0 8px;line-height:1.8;color:#294e50}
+.baby-age-tool h2{font:600 25px/1.5 var(--serif)}
+.age-fields,.age-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.age-fields label{display:grid;gap:6px;min-width:0;font-size:14px;font-weight:600}
+.age-fields input{width:100%;min-width:0;min-height:44px;font:inherit;padding:8px;border:1px solid #91a697;border-radius:4px;background:white;color:#294e50;box-sizing:border-box}
+.age-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.age-actions button{min-height:44px;padding:8px 14px;border:1px solid #91a697;background:white;color:#294e50;font:inherit;cursor:pointer}
+.age-results{padding:16px;background:#edf2e9}
+.age-results[hidden]{display:none}
+.age-results div{min-width:0;padding:8px;border-bottom:1px solid #c9d7cc}
+.age-results dt{font-size:12px}
+.age-results dd{font:600 clamp(18px,4vw,28px)/1.5 var(--serif);margin:4px 0;overflow-wrap:anywhere}
+@media(max-width:390px){.age-fields{grid-template-columns:minmax(0,1fr)}}
