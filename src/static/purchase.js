@@ -31,7 +31,19 @@
       sizeSurplus:sizeDays === null ? null : Math.max(0, stock + sets * product.total - daily * sizeDays),
       costTenths:Math.floor((product.price * shortage * 20 + product.total)/(product.total * 2))};
   };
-  const api = {calculate, calculateWithStock};
+  // Verified case identity and prices are supplied by the server; shipping is NOT included.
+  const calculateMarketplacePair = (pieces, rakutenPrice, yahooPrice, plan) => {
+    if (!plan || !positive(pieces, 20000) || !positive(rakutenPrice, 999999999) ||
+        !positive(yahooPrice, 999999999)) return null;
+    const {daily, days, sizeDays, stock} = plan;
+    const r = calculateWithStock({verified:true,total:pieces,price:rakutenPrice},daily,days,sizeDays,stock);
+    const y = calculateWithStock({verified:true,total:pieces,price:yahooPrice},daily,days,sizeDays,stock);
+    if (!r || !y) return null;
+    return {sets:r.sets, shortage:r.shortage, remaining:stock+r.sets*pieces-r.needed,
+      rakuten:r.payment, yahoo:y.payment, difference:Math.abs(r.payment-y.payment),
+      cheaper:r.payment<y.payment?'rakuten':y.payment<r.payment?'yahoo':null, noBuy:r.sets===0};
+  };
+  const api = {calculate, calculateWithStock, calculateMarketplacePair};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.babyCostPurchase = api;
 })(typeof window === 'undefined' ? globalThis : window);
@@ -108,6 +120,24 @@ if (typeof document !== 'undefined') (() => {
       card.querySelector('[data-purchase-result]').innerHTML = api.render(card.dataset.purchaseProduct);
       const buyLink = card.closest('.product')?.querySelector('.product-actions .cta');
       if (buyLink) buyLink.hidden = Boolean(state && actualShortage === 0);
+    });
+    document.querySelectorAll('[data-marketplace-plan]').forEach(panel => {
+      const result = panel.querySelector('[data-marketplace-plan-result]');
+      if (!result) return;
+      panel.hidden = false;
+      const r = api.calculateMarketplacePair(Number(panel.dataset.casePieces),
+        Number(panel.dataset.rakutenPrice),Number(panel.dataset.yahooPrice),state);
+      const links = panel.closest('section')?.querySelectorAll('a[data-conversion-source="marketplace_case_comparison"]') || [];
+      links.forEach(link => { link.style.display = r?.noBuy ? 'none' : 'flex'; });
+      if (!r) {
+        result.textContent = '使用枚数・日数・手持ち在庫の入力を確認してください。';
+        return;
+      }
+      const label = r.cheaper === 'rakuten' ? '楽天' : 'Yahoo!';
+      const difference = r.cheaper ? '（'+label+'の商品代金が'+number(r.difference)+'円安い）' : '（商品代金は同額）';
+      result.textContent = r.noBuy
+        ? '買い足し不要：0ケース・0円。使用後の手持ち残数 '+number(r.remaining)+'枚。'
+        : '不足 '+number(r.shortage)+'枚 → '+number(r.sets)+'ケース。楽天 '+number(r.rakuten)+'円／Yahoo! '+number(r.yahoo)+'円 '+difference+'。使用後の手持ち残数 '+number(r.remaining)+'枚。';
     });
     document.dispatchEvent(new CustomEvent('purchase-plan-change'));
   };
