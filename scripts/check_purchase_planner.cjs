@@ -46,11 +46,16 @@ const money=n=>'¥'+n.toLocaleString('ja-JP');
    const destination=url=>{try{return new URL(new URL(url).searchParams.get('pc')).href.replace(/\/$/,'')}catch(_){return ''}};
    const target=destination(r.href);
    const matching=products.filter(p=>target&&destination(p.url)===target&&imageCache.has(p.image));
-   const image=matching.length===1?matching[0].image:'';
+   const image=card.querySelector('.marketplace-case-photo img')?.getAttribute('src') || (matching.length===1?matching[0].image:'');
    return {jan:r.dataset.productId,size:'m',pieces,title:r.dataset.productName,image,
     rakuten:{price:rp,url:r.href,free:r.parentElement.textContent.includes('API上は送料無料')},
     yahoo:{price:yp,url:y.href,free:y.parentElement.textContent.includes('API上は送料無料')}};
  });
+ // Preserve already published verified case photographs in the preview.
+ await Promise.all(marketplace_pairs.map(async p=>{
+   if(!p.image||imageCache.has(p.image))return;
+   try{const r=await fetch(p.image,{signal:AbortSignal.timeout(15000)});if(r.ok)imageCache.set(p.image,{body:Buffer.from(await r.arrayBuffer()),contentType:r.headers.get('content-type')||'image/jpeg'})}catch(_){}
+ }));
  const render=spawnSync('python',['scripts/render_purchase_preview.py'],{input:JSON.stringify({products,generated_at:snapshot.generated_at,marketplace_pairs}),encoding:'utf8'});
  assert.equal(render.status,0,render.stderr);
  const after=render.stdout,newDOM=new JSDOM(after);
@@ -189,14 +194,19 @@ const money=n=>'¥'+n.toLocaleString('ja-JP');
       }
       const thumbnails=page.locator('.marketplace-shelf-thumb');
       const photos=page.locator('.marketplace-case-photo img');
-      const expectedImages=marketplace_pairs.filter(p=>p.image&&p.image.startsWith('https://thumbnail.image.rakuten.co.jp/@0_mall/r-kojima/')).length;
+      const expectedImages=marketplace_pairs.filter(p=>p.image&&/^https:\/\/(?:thumbnail\.)?image\.rakuten\.co\.jp\/@0_mall\/r-kojima\//.test(p.image)).length;
       assert.equal(await thumbnails.count(),expectedImages);
       assert.equal(await photos.count(),expectedImages);
       for(const images of [thumbnails,photos]){
         for(let i=0;i<await images.count();i++){
           const image=images.nth(i);await image.scrollIntoViewIfNeeded();
-          await image.evaluate(img=>img.decode());
-          assert(await image.evaluate(img=>img.naturalWidth>0&&img.getBoundingClientRect().width>0));
+          if(imageCache.has(await image.getAttribute('src'))){
+            await image.evaluate(img=>img.decode());
+            assert(await image.evaluate(img=>img.naturalWidth>0&&img.getBoundingClientRect().width>0));
+          }else{
+            await image.evaluate(img=>img.decode().catch(()=>{}));
+            assert(await image.evaluate(img=>!img.naturalWidth&&(img.closest('figure')||img).hidden));
+          }
         }
       }
       console.log('M_SHELF_IMAGE_QA '+JSON.stringify({engine,width,expectedImages,rendered:await thumbnails.count()}));
@@ -209,6 +219,17 @@ const money=n=>'¥'+n.toLocaleString('ja-JP');
       await page.locator('[data-purchase-stock]').fill('0');await verifyShelf(0);
       assert(await page.locator('#marketplace-overview').evaluate(el=>el.scrollWidth<=el.clientWidth+2));
     }
+    const care=page.locator('.diaper-care-shelf');
+    assert.equal(await care.count(),1);
+    const careLinks=care.locator('a[data-nav-source="diaper_care_shelf"]');
+    assert.equal(await careLinks.count(),2);
+    const destinations=await careLinks.evaluateAll(as=>as.map(a=>({path:new URL(a.href).pathname,category:a.dataset.categoryId,height:a.getBoundingClientRect().height})));
+    assert.deepEqual(destinations.map(x=>[x.path,x.category]),[['/baby-cost-jp/wipes/','wipes'],['/baby-cost-jp/diaper-bags/','diaper_bags']]);
+    assert(destinations.every(x=>x.height>=44));
+    assert(await care.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
+    await careLinks.first().focus();assert(await careLinks.first().evaluate(el=>document.activeElement===el));
+    await care.screenshot({path:output+'/'+engine+'-'+width+'-care-shelf.png'});
+    console.log('M_CARE_SHELF_QA '+JSON.stringify({engine,width,links:destinations,passed:true}));
     await page.locator('[data-purchase-planner]').evaluate(el=>el.scrollIntoView({block:'start'}));await page.locator('[data-purchase-planner]').screenshot({path:output+'/'+engine+'-'+width+'-planner.png'});
     await page.locator('[data-usage="8"]').click();await verify(8,30);
     await page.locator('[data-purchase-days-choice="7"]').click();await verify(8,7);
