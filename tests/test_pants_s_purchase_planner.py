@@ -130,5 +130,25 @@ class PantsSPurchasePlannerTests(unittest.TestCase):
             self.assertIn("必要枚数分の購入額が安い", html)
 
 
+    def test_m_marketplace_shelf_after_planner_only_with_verified_marketplace_html(self):
+        products=[
+            self.product("赤ちゃん用 パンツ M 160枚","m-160",4000,160),
+            self.product("赤ちゃん用 パンツ M 80枚","m-80",2500,80),
+        ]
+        market='<nav id="marketplace-overview">verified test shelf</nav><section id="marketplace-comparison">pair</section>'
+        for size in ("m","s"):
+            html=render_comparison({"diapers":self.category},"diapers",self.category,
+                self.segments["pants-"+size],products,datetime(2026,11,22,tzinfo=timezone.utc),
+                marketplace_html=market)
+            self.assertEqual(html.count('id="marketplace-overview"'),1)
+            if size=="m":
+                self.assertLess(html.index('id="purchase-planner"'),html.index('id="marketplace-overview"'))
+                self.assertIn('class="marketplace-shelf-nav"',html)
+                self.assertIn('href="#marketplace-overview"',html)
+            else:
+                self.assertLess(html.index('id="marketplace-overview"'),html.index('id="purchase-planner"'))
+                self.assertNotIn('class="marketplace-shelf-nav"',html)
+        self.assertNotIn('class="marketplace-shelf-nav"',self.page("pants-m",products))
+
 if __name__ == "__main__":
     unittest.main()

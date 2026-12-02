@@ -106,14 +106,17 @@ def render_segment_pairs(size, updated_at, *, collect=collect_pair):
         diff = abs(r-y)
         comparison = ("楽天が商品代金で"+format(diff,",")+"円安い" if r<y else
                       "Yahoo!が商品代金で"+format(diff,",")+"円安い" if y<r else "商品代金は同額")
-        rows.append(f'''<li style="border-top:1px solid #cbd5d1;padding:10px 0;list-style:none">
-<a href="#{section_id}" style="display:flex;align-items:center;min-height:44px;overflow-wrap:anywhere">{esc(spec.title)} の詳細へ</a>
-<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-variant-numeric:tabular-nums">
+        plan_line = (f'<p class="marketplace-shelf-plan" data-marketplace-overview-plan data-case-pieces="{spec.pieces}" data-rakuten-price="{r}" data-yahoo-price="{y}" hidden></p>' if size=="m" else '')
+        rows.append(f'''<li class="marketplace-shelf-row" style="border-top:1px solid #cbd5d1;padding:10px 0;list-style:none">
+<a class="marketplace-shelf-product" href="#{section_id}" style="display:flex;align-items:center;min-height:44px;overflow-wrap:anywhere">{esc(spec.title)} の詳細へ</a>
+<div class="marketplace-shelf-prices" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-variant-numeric:tabular-nums">
 <span>楽天市場 <strong>{r:,}円</strong><br>1枚 {r/spec.pieces:.2f}円</span>
 <span>Yahoo! <strong>{y:,}円</strong><br>1枚 {y/spec.pieces:.2f}円</span></div>
-<small>{comparison}</small></li>''')
-    summary = f'''<nav id="marketplace-overview" aria-labelledby="marketplace-overview-title" class="method-note" style="margin:20px 0;padding:16px;overflow-wrap:anywhere">
+<small>{comparison}</small>{plan_line}</li>''')
+    shelf_class = " marketplace-shelf" if size=="m" else ""
+    shelf_intro = ('<p class="marketplace-shelf-intro"><a href="#purchase-planner">使用枚数・期間・在庫を変更する ↑</a>　必要ケース数と商品代金も一緒に更新します。</p>' if size=="m" else '')
+    summary = f'''<nav id="marketplace-overview" aria-labelledby="marketplace-overview-title" class="method-note{shelf_class}" style="margin:20px 0;padding:16px;overflow-wrap:anywhere">
 <h2 id="marketplace-overview-title">楽天・Yahoo! 横断比較の早見表（{len(overview)}規格）</h2>
 <p>赤ちゃんに合う種類・サイズを選んでから、同じ規格の価格を比較してください。商品代金の差であり、送料・ポイント・クーポンは含めません。</p>
-<ul style="padding:0;margin:0">{"".join(rows)}</ul></nav>'''
+{shelf_intro}<ul style="padding:0;margin:0">{"".join(rows)}</ul></nav>'''
     return summary + "".join(parts)

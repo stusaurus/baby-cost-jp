@@ -35,7 +35,18 @@ const money=n=>'¥'+n.toLocaleString('ja-JP');
  });
  const imageCache=new Map();
  await Promise.all(products.map(async p=>{if(!p.image)return;try{const r=await fetch(p.image,{signal:AbortSignal.timeout(15000)});if(r.ok)imageCache.set(p.image,{body:Buffer.from(await r.arrayBuffer()),contentType:r.headers.get('content-type')||'image/jpeg'})}catch(_){}}));
- const render=spawnSync('python',['scripts/render_purchase_preview.py'],{input:JSON.stringify({products,generated_at:snapshot.generated_at}),encoding:'utf8'});
+ const marketplace_pairs=[...doc.querySelectorAll('section[id="marketplace-comparison"],section[id^="marketplace-comparison-"]')].map(card=>{
+   const panel=card.querySelector('[data-marketplace-plan]');
+   const r=card.querySelector('a[data-affiliate="rakuten"]'),y=card.querySelector('a[data-affiliate="yahoo"]');
+   assert(panel&&r&&y);assert.equal(r.dataset.productId,y.dataset.productId);
+   assert.equal(r.dataset.size,'m');assert.equal(y.dataset.size,'m');
+   const pieces=Number(panel.dataset.casePieces),rp=Number(panel.dataset.rakutenPrice),yp=Number(panel.dataset.yahooPrice);
+   assert(pieces>0&&rp>0&&yp>0);
+   return {jan:r.dataset.productId,size:'m',pieces,title:r.dataset.productName,
+    rakuten:{price:rp,url:r.href,free:r.parentElement.textContent.includes('API上は送料無料')},
+    yahoo:{price:yp,url:y.href,free:y.parentElement.textContent.includes('API上は送料無料')}};
+ });
+ const render=spawnSync('python',['scripts/render_purchase_preview.py'],{input:JSON.stringify({products,generated_at:snapshot.generated_at,marketplace_pairs}),encoding:'utf8'});
  assert.equal(render.status,0,render.stderr);
  const after=render.stdout,newDOM=new JSDOM(after);
  const seo=d=>({title:d.title,description:d.querySelector('meta[name=description]').content,
@@ -94,6 +105,8 @@ const money=n=>'¥'+n.toLocaleString('ja-JP');
     const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto(origin+'/before/',{waitUntil:'networkidle'});
     await page.locator('.products').scrollIntoViewIfNeeded();await page.screenshot({path:output+'/'+engine+'-'+width+'-before.png'});
+    const beforeShelf=await page.locator('#marketplace-overview').count()?await page.locator('#marketplace-overview').boundingBox():null;
+    if(await page.locator('#marketplace-overview').count())await page.locator('#marketplace-overview').screenshot({path:output+'/'+engine+'-'+width+'-shelf-before.png'});
     // Campaign deep link: fixed 14-day usage window, no personal values in URL or GA4.
     await page.goto(url+'?test=1&plan=14d&stock=999#purchase-planner',{waitUntil:'networkidle'});
     assert.equal(await page.locator('[data-purchase-days]').inputValue(),'14');
@@ -127,6 +140,29 @@ const money=n=>'¥'+n.toLocaleString('ja-JP');
      }
     }
     await verify(5,30);
+    if(marketplace_pairs.length>=2){
+      assert.equal(await page.locator('[data-marketplace-overview-plan]').count(),marketplace_pairs.length);
+      assert(await page.evaluate(()=>!!(document.querySelector('#purchase-planner').compareDocumentPosition(document.querySelector('#marketplace-overview')) & Node.DOCUMENT_POSITION_FOLLOWING)));
+      assert.equal(await page.locator('#marketplace-overview a[href="#purchase-planner"]').count(),1);
+      const rows=page.locator('[data-marketplace-overview-plan]');
+      const verifyShelf=async(stock)=>{
+        const results=await rows.evaluateAll(xs=>xs.map(x=>({pieces:Number(x.dataset.casePieces),r:Number(x.dataset.rakutenPrice),y:Number(x.dataset.yahooPrice),text:x.textContent,hidden:x.hidden})));
+        for(const x of results){
+          const count=Math.ceil(Math.max(0,150-stock)/x.pieces);
+          assert(!x.hidden);assert(x.text.includes(count===0?'買い足し不要・0円':'今回 '+count+'ケース'));
+          if(count){assert(x.text.includes('楽天 '+(count*x.r).toLocaleString('ja-JP')+'円'));assert(x.text.includes('Yahoo! '+(count*x.y).toLocaleString('ja-JP')+'円'));}
+        }
+      };
+      await verifyShelf(0);
+      await page.locator('#marketplace-overview').screenshot({path:output+'/'+engine+'-'+width+'-shelf-after.png'});
+      const afterShelf=await page.locator('#marketplace-overview').boundingBox();
+      const shelfMetric={engine,width,beforeHeight:Math.round(beforeShelf?.height||0),afterHeight:Math.round(afterShelf.height),ratio:beforeShelf?Number((afterShelf.height/beforeShelf.height).toFixed(3)):null};
+      console.log('M_SHELF_LAYOUT '+JSON.stringify(shelfMetric));
+      await page.locator('[data-purchase-stock]').fill('150');await verifyShelf(150);
+      await page.locator('[data-purchase-stock]').fill('20');await verifyShelf(20);
+      await page.locator('[data-purchase-stock]').fill('0');await verifyShelf(0);
+      assert(await page.locator('#marketplace-overview').evaluate(el=>el.scrollWidth<=el.clientWidth+2));
+    }
     await page.locator('[data-purchase-planner]').evaluate(el=>el.scrollIntoView({block:'start'}));await page.locator('[data-purchase-planner]').screenshot({path:output+'/'+engine+'-'+width+'-planner.png'});
     await page.locator('[data-usage="8"]').click();await verify(8,30);
     await page.locator('[data-purchase-days-choice="7"]').click();await verify(8,7);
