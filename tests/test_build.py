@@ -14,6 +14,33 @@ class BuildTests(unittest.TestCase):
     def setUpClass(cls):
         subprocess.run([sys.executable, "scripts/build_site.py", "--fixture"], cwd=ROOT, check=True)
 
+    def test_single_safe_pants_s_still_requests_fresh_marketplace_pair(self):
+        from datetime import datetime
+        from unittest.mock import Mock
+        from scripts.build_site import marketplace_for_segment
+        now=datetime(2026,12,2)
+        product={"name":"メリーズ パンツS 186枚","price_yen":5940,
+                 "quantity":{"total":186,"base_unit":"piece","confidence":.99,"evidence":"186枚"},
+                 "shipping_basis":"rakuten_postage_filter"}
+        render=Mock(return_value="<section>verified pair</section>")
+        args=("diapers",{"id":"pants-s"},[product],now)
+        self.assertEqual(marketplace_for_segment(*args,render=render),"<section>verified pair</section>")
+        render.assert_called_once_with("s",now)
+        render.reset_mock()
+        for category,segment,products,fixture in [
+            ("diapers","pants-s",[],False),
+            ("diapers","pants-s",[{**product,"shipping_basis":"unknown"}],False),
+            ("diapers","pants-s",[{**product,"quantity":{**product["quantity"],"confidence":.5}}],False),
+            ("diapers","pants-m",[product],False),
+            ("diapers","tape-s",[product,product],False),
+            ("wipes","pants-s",[product],False),
+            ("diapers","pants-s",[product],True),
+        ]:
+            self.assertEqual(marketplace_for_segment(category,{"id":segment},products,now,fixture=fixture,render=render),"")
+        render.assert_not_called()
+        self.assertEqual(marketplace_for_segment("diapers",{"id":"pants-m"},[product,product],now,render=render),"<section>verified pair</section>")
+        render.assert_called_once_with("m",now)
+
     def test_core_pages_exist(self):
         expected = [
             "site/index.html",

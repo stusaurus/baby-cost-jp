@@ -825,6 +825,8 @@ def render_comparison(categories, category_id, category, segment, products, upda
         '在庫・地域別送料・サイズのフィットは販売先とメーカーで確認してください。</p>'
         if is_pants_s and len(products) == 1 else ''
     )
+    if single_offer and marketplace_html:
+        single_offer_note += '<p class="neutral-note">上の楽天・Yahoo!比較は別途確認した同一規格の2店舗の掲載価格です。下の楽天商品一覧は1商品だけのため、異なる商品のランキングではありません。</p>'
     newborn_note = (
         '<p class="neutral-note">新生児期の1日10枚は<strong>計算例</strong>です。'
         '使用枚数は赤ちゃんによって異なります。退院時に使える手持ちも含め、'

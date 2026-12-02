@@ -33,6 +33,10 @@ jobs:
               fs.mkdirSync('seo-mobile-evidence',{recursive:true});
               const browser=await chromium.launch();
               const results=[];
+              const snapshotResponse=await fetch(base+'data/latest.json');
+              const sitemapResponse=await fetch(base+'sitemap.xml');
+              if(!snapshotResponse.ok||!sitemapResponse.ok)throw Error('published catalog or sitemap unavailable');
+              const snapshot=await snapshotResponse.json(),sitemap=await sitemapResponse.text();
               for(const width of [320,390,1440]){
                 const context=await browser.newContext({viewport:{width,height:900},isMobile:width<500,hasTouch:width<500,locale:'ja-JP'});
                 for(const p of paths){
@@ -71,6 +75,24 @@ jobs:
                       if(!marketplace.count)warnings.push('no fresh verified marketplace pair');
                       console.log('MARKETPLACE_BROWSER '+JSON.stringify({width,path:p,...marketplace}));
                       data.marketplace=marketplace;
+                      if(p==='diapers/pants/m/'){
+                        const thumbnails=page.locator('.marketplace-shelf-thumb');
+                        const photos=page.locator('.marketplace-case-photo img');
+                        const imageCounts={thumbnails:await thumbnails.count(),photos:await photos.count(),loaded:0,failed:0};
+                        for(const images of [thumbnails,photos]){
+                          for(let i=0;i<await images.count();i++){
+                            const img=images.nth(i);
+                            try{
+                              await img.evaluate(el=>Promise.race([el.decode(),new Promise((_,reject)=>setTimeout(()=>reject(Error('image timeout')),10000))]));
+                              if(await img.evaluate(el=>el.naturalWidth>0))imageCounts.loaded++;
+                              else imageCounts.failed++;
+                            }catch(_){imageCounts.failed++}
+                          }
+                        }
+                        if(imageCounts.thumbnails!==imageCounts.photos||imageCounts.thumbnails>marketplace.count)issues.push('inconsistent case images');
+                        if(imageCounts.failed)warnings.push('case image load failures '+imageCounts.failed);
+                        console.log('MARKETPLACE_IMAGE_BROWSER '+JSON.stringify({width,path:p,...imageCounts}));
+                      }
                       if(marketplace.count && await page.locator('[data-purchase-planner]').count()){
                         const panels=page.locator('[data-marketplace-plan]');
                         const daily=page.locator('[data-purchase-daily]'),days=page.locator('[data-purchase-days]');
@@ -120,7 +142,14 @@ jobs:
                       }
                     }
                     if(response.status()!==200)issues.push('HTTP '+response.status());
-                    if(!data.title||!data.description||data.canonical!==url||data.h1!==1||!data.viewport.includes('width=device-width')||data.invalidSchemas||/noindex/i.test(data.robots))issues.push('SEO metadata or canonical inconsistent');
+                    if(!data.title||!data.description||data.canonical!==url||data.h1!==1||!data.viewport.includes('width=device-width')||data.invalidSchemas)issues.push('SEO metadata or canonical inconsistent');
+                    const noindex=/noindex/i.test(data.robots);
+                    if(p==='diapers/pants/s/'){
+                      const record=snapshot.categories?.['pants-s'];
+                      const expectedNoindex=record?.indexable===false&&Number.isInteger(record.result_count)&&record.result_count<2;
+                      if(noindex!==expectedNoindex||sitemap.includes('<loc>'+url+'</loc>')===expectedNoindex)issues.push('pants-s indexability or sitemap inconsistent with catalog');
+                      else if(expectedNoindex)warnings.push('pants-s intentionally noindex: fewer than two ranking products');
+                    }else if(noindex)issues.push('unexpected noindex');
                     if(data.documentWidth>data.viewportWidth+2)warnings.push('horizontal overflow '+data.documentWidth+' > '+data.viewportWidth);
                     if(width<500)await page.screenshot({path:'seo-mobile-evidence/'+width+'-'+(p.replace(/\//g,'-')||'home')+'.png',animations:'disabled'});
                     results.push({width,url,status:response.status(),...data,issues,warnings});

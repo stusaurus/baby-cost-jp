@@ -19,6 +19,7 @@ from src.config import DATA_DIR, SITE_DIR, SITE_URL, load_categories  # noqa: E4
 from src.parsing import norm, parse_for_segment_detailed, unit_price  # noqa: E402
 from src.rakuten import fetch_items  # noqa: E402
 from scripts.baby_marketplace import render_segment_pairs  # noqa: E402
+from src.purchase import purchase_inputs  # noqa: E402
 from src.meal_guide import HOME_ENTRY, PAGE_URL, render_toddler_meal_guide  # noqa: E402
 from src.render import (  # noqa: E402
     BRAND_SLUGS,
@@ -44,6 +45,20 @@ QUALITY_AUDIT_REASONS = {
     "ambiguous_diaper_type_selection",
     "duplicate_equivalent_name",
 }
+
+
+def marketplace_for_segment(category_id, segment, products, updated_at, *, fixture=False, render=render_segment_pairs):
+    """A safe single S offer already supports the purchase planner.
+
+    Exact-case lookup is independent of the broad Rakuten ranking count;
+    never change ranking/sitemap counts or reuse an old marketplace offer.
+    """
+    if fixture or category_id != "diapers" or not segment["id"].startswith("pants-"):
+        return ""
+    if len(products) < 2:
+        if segment["id"] != "pants-s" or len(products) != 1 or purchase_inputs(products[0]) is None:
+            return ""
+    return render(segment["id"].removeprefix("pants-"), updated_at)
 
 
 def load_fixtures() -> dict:
@@ -455,9 +470,7 @@ def main(fixture: bool = False, pages: int = 2):
             category_rows.extend(products)
             category_count += len(products)
             url = segment_url(category, segment)
-            marketplace_html = ""
-            if not fixture and category_id == "diapers" and segment["id"].startswith("pants-") and len(products) >= 2:
-                marketplace_html = render_segment_pairs(segment["id"].removeprefix("pants-"), datetime.now(ZoneInfo("Asia/Tokyo")))
+            marketplace_html = marketplace_for_segment(category_id, segment, products, datetime.now(ZoneInfo("Asia/Tokyo")), fixture=fixture)
             write_page(output_path(category, segment), render_comparison(categories, category_id, category, segment, products, updated_at, marketplace_html=marketplace_html))
             if len(products) >= 2:
                 sitemap_urls.append(url)
