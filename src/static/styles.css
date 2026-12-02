@@ -507,3 +507,12 @@
 .marketplace-shelf .marketplace-shelf-plan{font-size:12px;line-height:1.45;margin:5px 0 0;padding:5px 8px;border-left:3px solid #71927c;background:#f2f4ee;overflow-wrap:anywhere}
 @media(max-width:520px){.marketplace-shelf-nav a{flex:1 1 100%}.marketplace-shelf .marketplace-shelf-prices>span{padding:5px 6px;font-size:11px}.marketplace-shelf .marketplace-shelf-product{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.marketplace-shelf-nav a,.marketplace-shelf a{transition:none}}
+
+/* Verified same-case product photographs, sized without layout shifts. */
+.marketplace-case-heading{display:flex;gap:16px;align-items:center;margin:12px 0 16px;min-width:0}
+.marketplace-case-heading>div{flex:1;min-width:0}
+.marketplace-case-heading p{margin:4px 0;font-size:13px;overflow-wrap:anywhere}
+.marketplace-case-photo{flex:0 0 128px;margin:0;text-align:center}
+.marketplace-case-photo img{width:128px;height:128px;object-fit:contain;border:1px solid var(--line);border-radius:6px;background:#fff}
+.marketplace-case-photo figcaption{font-size:10px;color:var(--muted);line-height:1.5;margin-top:4px}
+@media(max-width:520px){.marketplace-case-heading{gap:12px;align-items:flex-start}.marketplace-case-photo{flex-basis:88px}.marketplace-case-photo img{width:88px;height:88px}}
