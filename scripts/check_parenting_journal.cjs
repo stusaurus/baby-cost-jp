@@ -1,0 +1,76 @@
+// Local browser evidence for the independent editorial area. No real analytics calls.
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const http=require('node:http');
+const path=require('node:path');
+const {chromium,webkit}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const site=path.resolve('site'),prefix='/baby-cost-jp/',output='parenting-qa-evidence';
+const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe'];
+(async()=>{
+  fs.mkdirSync(output,{recursive:true});
+  let origin='';
+  const server=http.createServer((req,res)=>{
+    const u=new URL(req.url,'http://127.0.0.1');
+    if(!u.pathname.startsWith(prefix)){res.writeHead(404).end();return;}
+    let relative=decodeURIComponent(u.pathname.slice(prefix.length));
+    if(!relative||relative.endsWith('/'))relative+='index.html';
+    const file=path.resolve(site,relative);
+    if(!file.startsWith(site+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404).end();return;}
+    const ext=path.extname(file),types={'.css':'text/css','.js':'application/javascript','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml'};
+    let body=fs.readFileSync(file);
+    if(ext==='.html')body=Buffer.from(body.toString('utf8').replaceAll('https://stusaurus.github.io/baby-cost-jp/',origin+prefix));
+    res.setHeader('Content-Type',types[ext]||'text/html; charset=utf-8');res.end(body);
+  });
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));origin='http://127.0.0.1:'+server.address().port;
+  const results=[];
+  try{
+    for(const [engine,type] of Object.entries({chromium,webkit})){
+      const browser=await type.launch();
+      try{
+        for(const width of [320,390,1440]){
+          const context=await browser.newContext({viewport:{width,height:900},locale:'ja-JP'});
+          await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+          const page=await context.newPage(),errors=[];
+          page.on('pageerror',e=>errors.push(e.message));
+          await page.goto(origin+prefix,{waitUntil:'networkidle'});
+          const entry=page.locator('.editorial-entry a');
+          assert.equal(await entry.count(),1);
+          assert(await entry.evaluate(el=>el.getBoundingClientRect().height>=44));
+          await page.locator('.editorial-entry').screenshot({path:output+'/'+engine+'-'+width+'-home-entry.png'});
+          await entry.click();
+          assert.equal(new URL(page.url()).pathname,prefix+'parenting/');
+          const verify=async()=>{
+            assert.equal(await page.locator('h1').count(),1);
+            assert.equal(await page.locator('meta[name=robots]').getAttribute('content'),'index,follow');
+            assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),page.url());
+            assert(await page.locator('meta[name=description]').getAttribute('content'));
+            assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false);
+            assert.equal(await page.locator('[data-affiliate]').count(),0);
+          };
+          await verify();
+          assert.equal(await page.locator('.journal-story').count(),3);
+          await page.screenshot({path:output+'/'+engine+'-'+width+'-index.png',fullPage:true});
+          for(const slug of slugs){
+            const link=page.locator('.journal-story[href$="/'+slug+'/"]');
+            assert(await link.evaluate(el=>el.getBoundingClientRect().height>=44));
+            await link.focus();assert(await link.evaluate(el=>document.activeElement===el));
+            await link.press('Enter');
+            assert.equal(new URL(page.url()).pathname,prefix+'parenting/'+slug+'/');
+            await verify();
+            assert.equal(await page.locator('.journal-related a').count(),2);
+            if(slug==='why-babies-grasp')assert.equal(await page.locator('.journal-source a').getAttribute('href'),'https://www.childneuro.jp/about/6438/');
+            if(slug==='where-is-the-wipe')assert.match(await page.locator('.journal-disclosure').textContent(),/オリジナルの創作/);
+            await page.screenshot({path:output+'/'+engine+'-'+width+'-'+slug+'.png',fullPage:true});
+            await page.locator('.journal-back').click();
+            assert.equal(new URL(page.url()).pathname,prefix+'parenting/');
+          }
+          assert.deepEqual(errors,[]);
+          results.push({engine,width,pages:4,homeEntry:true,keyboard:true,source:true,fictionDisclosure:true,noAffiliate:true,overflow:false,errors});
+          console.log('PARENTING_JOURNAL_QA '+JSON.stringify(results.at(-1)));
+          await context.close();
+        }
+      }finally{await browser.close();}
+    }
+    fs.writeFileSync(output+'/report.json',JSON.stringify(results,null,2));
+  }finally{server.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
