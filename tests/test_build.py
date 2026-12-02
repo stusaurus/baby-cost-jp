@@ -14,6 +14,28 @@ class BuildTests(unittest.TestCase):
     def setUpClass(cls):
         subprocess.run([sys.executable, "scripts/build_site.py", "--fixture"], cwd=ROOT, check=True)
 
+    def test_m_care_shelf_links_only_to_optional_neighboring_departments(self):
+        from html.parser import HTMLParser
+        class ShelfParser(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.links=[]
+            def handle_starttag(self,tag,attrs):
+                a=dict(attrs)
+                if tag=="a" and a.get("data-nav-source")=="diaper_care_shelf":
+                    self.links.append((a.get("href"),a.get("data-category-id")))
+        m=(ROOT/"site/diapers/pants/m/index.html").read_text(encoding="utf-8")
+        self.assertIn('id="diaper-care-shelf-title"',m)
+        self.assertLess(m.index('id="products"'),m.index('id="diaper-care-shelf-title"'))
+        self.assertIn("足りないものがあれば",m)
+        self.assertIn("まとめ買いの総額・送料無料は保証しません",m)
+        parser=ShelfParser()
+        parser.feed(m)
+        self.assertEqual(parser.links,[("https://stusaurus.github.io/baby-cost-jp/wipes/","wipes"),
+            ("https://stusaurus.github.io/baby-cost-jp/diaper-bags/","diaper_bags")])
+        for path in ("diapers/pants/s","diapers/pants/l","wipes","formula"):
+            self.assertNotIn('id="diaper-care-shelf-title"',(ROOT/"site"/path/"index.html").read_text(encoding="utf-8"))
+
     def test_single_safe_pants_s_still_requests_fresh_marketplace_pair(self):
         from datetime import datetime
         from unittest.mock import Mock
