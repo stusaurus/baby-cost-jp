@@ -532,3 +532,17 @@
 .marketplace-shelf-product{gap:8px}
 .marketplace-shelf-thumb{flex:0 0 48px;width:48px;height:48px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:4px}
 .marketplace-shelf-product span{min-width:0;overflow-wrap:anywhere}
+
+/* Neighboring departments: a quiet, optional post-comparison shopping path. */
+.diaper-care-shelf{margin:28px 0;padding:clamp(16px,3vw,25px);background:var(--milk);border:1px solid #c9d7cc;border-top:3px solid #71927c;color:var(--body)}
+.diaper-care-shelf h2{margin:4px 0 8px;font:600 clamp(20px,3vw,27px)/1.5 var(--serif)}
+.diaper-care-shelf>p{font-size:13px;line-height:1.8;margin:0 0 14px}
+.diaper-care-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 12px}
+.diaper-care-links a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:84px;padding:12px 14px;border:1px solid #b9cabc;background:#edf2e9;color:var(--ink);text-decoration:none}
+.diaper-care-links a>span{min-width:0;display:grid;gap:4px}
+.diaper-care-links a strong{font:600 18px/1.5 var(--serif)}
+.diaper-care-links a small,.diaper-care-shelf>small{font-size:11px;color:var(--muted);line-height:1.7}
+.diaper-care-links a span span{font-size:12px;line-height:1.65}
+.diaper-care-links a:hover,.diaper-care-links a:focus-visible{background:#e0eadf;border-color:#557b67}
+@media(max-width:520px){.diaper-care-links{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.diaper-care-links a{transition:none}}
