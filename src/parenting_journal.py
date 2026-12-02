@@ -101,12 +101,34 @@ def daily_discovery():
 
 def render_parenting_index():
     from .parenting_tools import outing_entry, age_entry
-    entries=''.join(f'<a class="journal-story" href="{article_url(item)}" data-nav-source="parenting_index"><span class="journal-number">{item["number"]}</span><span><small>{esc(item["kind"])}</small><strong>{esc(item["title"])}</strong><span>{esc(item["lead"])}</span></span><span aria-hidden="true">→</span></a>' for item in ARTICLES)
+    from .render import static_version
+    def story_thumbnail(item):
+        if item["slug"]!="where-is-the-wipe":
+            return ""
+        filename="journal-comic-wipes-evening.svg"
+        return f'<img class="journal-comic-thumb" src="{SITE_URL}static/{filename}?v={static_version(filename)}" width="640" height="380" loading="lazy" decoding="async" alt="">'
+    entries=''.join(f'<a class="journal-story" href="{article_url(item)}" data-nav-source="parenting_index"><span class="journal-number">{item["number"]}</span><span><small>{esc(item["kind"])}</small><strong>{esc(item["title"])}</strong><span>{esc(item["lead"])}</span></span>{story_thumbnail(item)}<span aria-hidden="true">→</span></a>' for item in ARTICLES)
     body=f'''<section class="journal-hero"><div class="section-kicker">LITTLE BABY JOURNAL</div><h1>赤ちゃんと、育つ毎日。</h1><p>知る、楽しむ、暮らしを整える。親子の日々に、小さな発見を。</p></section>{daily_discovery()}<section class="journal-contents" aria-labelledby="journal-list-title"><h2 id="journal-list-title">子育て読みもの</h2>{entries}</section>{outing_entry()}{age_entry()}<aside class="journal-policy"><h2>読みものについて</h2><p>科学の記事は根拠を確認し、創作は創作と明記します。医療監修を装わず、健康・発達の診断は行いません。商品比較は別の売り場から利用できます。</p><a href="{SITE_URL}diapers/" data-nav-source="journal_diaper_index" data-category-id="diapers">必要な用品を探す →</a></aside>'''
     return shell("赤ちゃんと、育つ毎日。｜育児の読みもの・赤ちゃんの科学","赤ちゃんの科学、育児の準備、日常の創作あるある。買い物以外でも楽しめる子育て読みもの。",body,SITE_URL+"parenting/")
 
+COMIC_WIPES_PANELS = (
+    ("morning", "朝、買い物メモ", "緑の服の母親が冷蔵庫の買い物メモに書き込む。"),
+    ("noon", "昼、棚の奥で発見", "母親が棚の奥に残っていたおしりふきに気づく。"),
+    ("evening", "夕方、バッグにも発見", "家族が外出用バッグにもう一袋のおしりふきを見つけ、買い物メモの項目を消す。"),
+)
+
+def comic_wipes(item):
+    from .render import static_version
+    panels=[]
+    for i,((key,title,alt),(_,caption)) in enumerate(zip(COMIC_WIPES_PANELS,item["sections"],strict=True),1):
+        filename=f"journal-comic-wipes-{key}.svg"
+        panels.append(f'<figure class="journal-comic-panel" data-comic-panel="{key}"><div class="journal-comic-chapter"><span>0{i}</span><h3>{esc(title)}</h3></div><img src="{SITE_URL}static/{filename}?v={static_version(filename)}" width="640" height="380" alt="{esc(alt)}" {"fetchpriority=high" if i==1 else "loading=lazy"} decoding="async"><figcaption>{esc(caption)}</figcaption></figure>')
+    return f'<section class="journal-comic" aria-labelledby="comic-title"><div class="section-kicker">LITTLE BABY COMICS / 01</div><h2 id="comic-title">3コマで読む、育児あるある</h2><p class="journal-comic-intro">今日も、家のどこかに一袋。</p>{"".join(panels)}<p class="journal-comic-end">おしまい。</p><p class="journal-comic-credit">オリジナル創作・イラスト｜Little Baby Journal</p></section>'
+
 def render_parenting_article(item):
     sections=''.join(f'<section><h2>{esc(title)}</h2><p>{esc(text)}</p></section>' for title,text in item["sections"])
+    if item["slug"]=="where-is-the-wipe":
+        sections=comic_wipes(item)
     source=item["source"]
     references=f'<aside class="journal-source"><h2>参考資料</h2><p><a href="{esc(source[1])}" rel="noopener noreferrer">{esc(source[0])}</a></p><small>資料確認日：{CHECKED}</small></aside>' if source else ""
     related=''.join(f'<li><a href="{article_url(other)}" data-nav-source="journal_related">{esc(other["title"])}</a></li>' for other in ARTICLES if other["slug"]!=item["slug"])
