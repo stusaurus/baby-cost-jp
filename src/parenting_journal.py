@@ -48,6 +48,36 @@ ARTICLES = (
         "source": None,
         "note": "これは日常を題材にしたオリジナルの創作です。実際の利用者の投稿・体験談ではありません。",
     },
+    {
+        "slug": "baby-color-perception",
+        "kind": "赤ちゃんの科学",
+        "number": "04",
+        "title": "赤ちゃんは青と緑を見分けられる？",
+        "lead": "色の名前を覚える前の、色の世界。",
+        "intro": "色の名前をまだ話せない赤ちゃんは、青と緑の違いをどう捉えているのでしょうか。",
+        "sections": (
+            ("言葉を覚える前にも", "中央大学、日本女子大学、東北大学の共同研究では、乳児の脳が青と緑の違いに反応することが示されました。色を区別することと、色の名前を言えることは同じではありません。"),
+            ("色には境目がある？", "青から緑へ少しずつ変化する色の帯を思い浮かべてください。色そのものは連続的に変わっても、私たちは青や緑というまとまりで扱います。こうした分類がどのように生まれるかは、色知覚の興味深い問いです。"),
+            ("研究の範囲", "この結果はすべての乳児が大人と同じ色の世界を経験していることや、特定の色のおもちゃが発達に優れていることを示すものではありません。家庭で色を見せて発達を判定することもできません。"),
+        ),
+        "source": ("中央大学・乳児のカテゴリカル色知覚の脳内処理（2016年2月9日）", "https://www.chuo-u.ac.jp/academics/faculties/letters/news/2016/02/15791/"),
+        "note": "大学の研究発表を基にした一般的な科学の読み物です。医療監修・発達判定ではありません。",
+    },
+    {
+        "slug": "baby-visual-illusion",
+        "kind": "赤ちゃんの科学",
+        "number": "05",
+        "title": "赤ちゃんと大人では世界の見え方が違う？",
+        "lead": "色と動きの組み合わせから、脳の働きを知る。",
+        "intro": "見ている世界は、目に入った情報を脳が処理した結果です。その処理はどのように発達するのでしょうか。",
+        "sections": (
+            ("色と動きの組み合わせ", "物を見るとき、脳は色や動きなどの情報をまとめます。特定の映像では、周辺にある点の色と動きの組み合わせを実際と異なるように感じる錯視が起きます。"),
+            ("乳児の視線から調べる", "北海道大学、日本女子大学、中央大学の共同研究では、4〜8か月の乳児に実験映像を提示しました。半年未満と半年以降のグループでは、映像を見る時間の傾向が異なり、特定の錯視に関する反応の違いが示されました。"),
+            ("見えることの奥深さ", "研究は、複数の視覚情報をまとめる働きの発達を考える手がかりです。赤ちゃんにはあらゆる錯視が起きない、あるいは大人より視力がよいという意味ではありません。家庭で発達を判定するための検査ではありません。"),
+        ),
+        "source": ("中央大学・生後半年未満の乳児における特徴統合能力（2023年12月6日、DOI: 10.1098/rspb.2023.2134）", "https://www.chuo-u.ac.jp/aboutus/communication/press/2023/12/68957/"),
+        "note": "大学の研究発表を基にした一般的な科学の読み物です。医療監修・発達判定ではありません。",
+    },
 )
 CHECKED = "2026-12-02"
 
@@ -57,10 +87,22 @@ def article_url(item):
 def editorial_entry():
     return f'<section class="editorial-entry" aria-labelledby="editorial-entry-title"><div><div class="section-kicker">LITTLE BABY JOURNAL</div><h2 id="editorial-entry-title">赤ちゃんと、育つ毎日。</h2><p>育児のヒント、体の不思議、ちょっと笑える日常。買い物の予定がなくても楽しめる読み物です。</p></div><a href="{SITE_URL}parenting/" data-nav-source="home_parenting_journal">子育て読みものへ →</a></section>'
 
+def daily_discovery():
+    """Only rotate already published, reviewed science stories."""
+    from .render import static_version
+    items=[item for item in ARTICLES if item["kind"]=="赤ちゃんの科学" and item["source"]]
+    if len(items)<2:
+        return ""
+    cards="".join(
+        f'<article class="journal-daily-card" data-daily-card{"" if i==0 else " hidden"}><small>赤ちゃんの科学</small><h3>{esc(item["title"])}</h3><p>{esc(item["lead"])}</p><a href="{article_url(item)}" data-nav-source="journal_daily_discovery">今日の読みものを読む →</a></article>'
+        for i,item in enumerate(items)
+    )
+    return f'''<section class="journal-daily" data-journal-daily aria-labelledby="journal-daily-title"><div class="section-kicker">DAILY DISCOVERY</div><h2 id="journal-daily-title">今日の赤ちゃん豆知識</h2><p data-daily-date>おすすめの読みもの</p>{cards}<p class="small">確認済みの科学記事から、日本時間の日付に合わせて紹介します。</p></section><script defer src="{SITE_URL}static/journal-daily.js?v={static_version('journal-daily.js')}"></script>'''
+
 def render_parenting_index():
     from .parenting_tools import outing_entry, age_entry
     entries=''.join(f'<a class="journal-story" href="{article_url(item)}" data-nav-source="parenting_index"><span class="journal-number">{item["number"]}</span><span><small>{esc(item["kind"])}</small><strong>{esc(item["title"])}</strong><span>{esc(item["lead"])}</span></span><span aria-hidden="true">→</span></a>' for item in ARTICLES)
-    body=f'''<section class="journal-hero"><div class="section-kicker">LITTLE BABY JOURNAL</div><h1>赤ちゃんと、育つ毎日。</h1><p>知る、楽しむ、暮らしを整える。親子の日々に、小さな発見を。</p></section><section class="journal-contents" aria-labelledby="journal-list-title"><h2 id="journal-list-title">子育て読みもの</h2>{entries}</section>{outing_entry()}{age_entry()}<aside class="journal-policy"><h2>読みものについて</h2><p>科学の記事は根拠を確認し、創作は創作と明記します。医療監修を装わず、健康・発達の診断は行いません。商品比較は別の売り場から利用できます。</p><a href="{SITE_URL}diapers/" data-nav-source="journal_diaper_index" data-category-id="diapers">必要な用品を探す →</a></aside>'''
+    body=f'''<section class="journal-hero"><div class="section-kicker">LITTLE BABY JOURNAL</div><h1>赤ちゃんと、育つ毎日。</h1><p>知る、楽しむ、暮らしを整える。親子の日々に、小さな発見を。</p></section>{daily_discovery()}<section class="journal-contents" aria-labelledby="journal-list-title"><h2 id="journal-list-title">子育て読みもの</h2>{entries}</section>{outing_entry()}{age_entry()}<aside class="journal-policy"><h2>読みものについて</h2><p>科学の記事は根拠を確認し、創作は創作と明記します。医療監修を装わず、健康・発達の診断は行いません。商品比較は別の売り場から利用できます。</p><a href="{SITE_URL}diapers/" data-nav-source="journal_diaper_index" data-category-id="diapers">必要な用品を探す →</a></aside>'''
     return shell("赤ちゃんと、育つ毎日。｜育児の読みもの・赤ちゃんの科学","赤ちゃんの科学、育児の準備、日常の創作あるある。買い物以外でも楽しめる子育て読みもの。",body,SITE_URL+"parenting/")
 
 def render_parenting_article(item):
