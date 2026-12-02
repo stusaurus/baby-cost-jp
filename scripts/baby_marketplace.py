@@ -73,6 +73,12 @@ data-unit-price="{price/pieces:.4f}" data-click-position="marketplace_card">{lab
 <div class="section-kicker">SHOP COMPARISON</div><h2 id="{section_id}-heading">同じ商品を楽天・Yahoo!で比較</h2>
 <p><strong>{title}</strong></p><p>ケースJAN：{jan}／コジマの同一販売規格</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px">{''.join(cards)}</div>
+<div data-marketplace-plan data-case-pieces="{pieces}" data-rakuten-price="{pair['rakuten']['price']}" data-yahoo-price="{pair['yahoo']['price']}" hidden style="margin:12px 0;border-top:1px solid #cbd5d1;padding-top:12px">
+<h3>必要枚数分の商品代金</h3>
+<p><a href="#purchase-planner">使用枚数・期間・手持ち在庫を変更する ↓</a></p>
+<p data-marketplace-plan-result aria-live="polite"></p>
+<p><small>商品代金のみの試算です。送料・数量制限・ポイント・クーポンは購入先で確認してください。</small></p>
+</div>
 <p>表示額・単価は商品代金に基づきます。送料無料表示でも配送地域・注文条件により追加送料がかかる場合があります。確定した支払総額ではありません。ポイント・クーポンは含めていません。</p>
 <p>取得時刻の目安：{updated_at:%Y-%m-%d %H:%M} JST。広告を含みます。</p>
 <span style="margin:15px 15px 15px 0"><a href="https://developer.yahoo.co.jp/sitemap/">Webサービス by Yahoo! JAPAN</a></span>
