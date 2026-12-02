@@ -1,0 +1,72 @@
+"""Editorial content: independent from product data and affiliate ranking."""
+from .config import SITE_URL
+from .render import shell, esc
+
+ARTICLES = (
+    {
+        "slug": "why-babies-grasp",
+        "kind": "赤ちゃんの科学",
+        "number": "01",
+        "title": "赤ちゃんはなぜ指をぎゅっと握るの？",
+        "lead": "小さな手に隠れた、神経と体の不思議。",
+        "intro": "赤ちゃんの手に指が触れると、きゅっと握られることがあります。自分からつかもうとしているように見えますが、新生児期には、生まれつき備わっている反射が関係することがあります。",
+        "sections": (
+            ("手のひらに触れると起きる反応", "手掌把握反射（しゅしょうはあくはんしゃ）と呼ばれる反射です。手のひらへの刺激に応じて指が曲がります。反射とは、意識的に動こうと決めなくても刺激に反応して起きる動きのことです。"),
+            ("成長とともに変わる動き", "乳児の神経系は成長とともに発達し、原始反射の現れ方も変わります。初めから備わる反射と、自分の意思で物に手を伸ばす動きは区別して考えます。日々の手の動きに目を向けると、成長を感じるきっかけになります。"),
+            ("知識として楽しむ", "反射を家庭で検査したり、握った手で赤ちゃんの体を支えたりしないでください。反応だけで発達の正常・異常は判断できません。心配なことは乳幼児健診や小児科で相談してください。"),
+        ),
+        "source": ("日本小児神経学会「小児神経学的検査チャート作成の手引き」14. 原始反射（手掌把握反射）", "https://www.childneuro.jp/about/6438/"),
+        "note": "一般的な科学の読み物です。診断・医療監修を受けた記事ではありません。",
+    },
+    {
+        "slug": "diaper-changing-station",
+        "kind": "お世話ガイド",
+        "number": "02",
+        "title": "おむつ替えの準備を、家族で迷わない仕組みに",
+        "lead": "買い足す前に、置き場所と在庫を整える。",
+        "intro": "おむつ替えの途中で必要なものを探すのは避けたいもの。家族が同じ場所から必要なものを見つけられるように、手持ちの用品を整理しておく方法を紹介します。",
+        "sections": (
+            ("使うものを一か所に", "今使っているサイズのおむつ、おしりふき、使い終わったおむつを片づける袋など、家庭で必要なものを書き出します。赤ちゃんの手が届かない収納場所を決め、袋などは安全に管理してください。お世話を始める前に必要なものを用意します。"),
+            ("開封中と未開封を分ける", "買い足すときには未開封のパックだけでなく、開封中の残り枚数も確認します。現在使える同じサイズの在庫を数えておくと、重複購入を防ぐ助けになります。"),
+            ("必要な分だけ計画する", "たとえば1日5枚、14日使う予定なら70枚。すでに50枚あるなら不足は20枚です。これは計算例で、赤ちゃんごとに使用枚数やサイズ変更の時期は異なります。余裕分は家庭の状況に合わせて考えましょう。"),
+        ),
+        "source": None,
+        "note": "編集部の整理・家事の工夫です。医療やおむつ替えの手技を説明する記事ではありません。",
+    },
+    {
+        "slug": "where-is-the-wipe",
+        "kind": "育児あるある",
+        "number": "03",
+        "title": "おしりふき、ここにもあった。",
+        "lead": "探し物の多い一日を、短い創作で。",
+        "intro": "買い物前の家族会議。今日こそ、おしりふきを切らさない。",
+        "sections": (
+            ("朝：在庫ゼロのつもり", "「おしりふき、もうないよね？」冷蔵庫の買い物メモに、大きな文字で書き足した。"),
+            ("昼：発見その一", "いつもの棚の奥に、未開封の一袋。メモからおしりふきを消そうとした、そのとき。"),
+            ("夕方：発見その二", "外出用バッグにも、もう一袋。「あれ、今日のお買い物は……？」メモには、きれいに消した跡だけが残った。"),
+        ),
+        "source": None,
+        "note": "これは日常を題材にしたオリジナルの創作です。実際の利用者の投稿・体験談ではありません。",
+    },
+)
+CHECKED = "2026-12-02"
+
+def article_url(item):
+    return SITE_URL+"parenting/"+item["slug"]+"/"
+
+def editorial_entry():
+    return f'<section class="editorial-entry" aria-labelledby="editorial-entry-title"><div><div class="section-kicker">LITTLE BABY JOURNAL</div><h2 id="editorial-entry-title">赤ちゃんと、育つ毎日。</h2><p>育児のヒント、体の不思議、ちょっと笑える日常。買い物の予定がなくても楽しめる読み物です。</p></div><a href="{SITE_URL}parenting/" data-nav-source="home_parenting_journal">子育て読みものへ →</a></section>'
+
+def render_parenting_index():
+    entries=''.join(f'<a class="journal-story" href="{article_url(item)}" data-nav-source="parenting_index"><span class="journal-number">{item["number"]}</span><span><small>{esc(item["kind"])}</small><strong>{esc(item["title"])}</strong><span>{esc(item["lead"])}</span></span><span aria-hidden="true">→</span></a>' for item in ARTICLES)
+    body=f'''<section class="journal-hero"><div class="section-kicker">LITTLE BABY JOURNAL</div><h1>赤ちゃんと、育つ毎日。</h1><p>知る、楽しむ、暮らしを整える。親子の日々に、小さな発見を。</p></section><section class="journal-contents" aria-labelledby="journal-list-title"><h2 id="journal-list-title">子育て読みもの</h2>{entries}</section><aside class="journal-policy"><h2>読みものについて</h2><p>科学の記事は根拠を確認し、創作は創作と明記します。医療監修を装わず、健康・発達の診断は行いません。商品比較は別の売り場から利用できます。</p><a href="{SITE_URL}diapers/" data-nav-source="journal_diaper_index" data-category-id="diapers">必要な用品を探す →</a></aside>'''
+    return shell("赤ちゃんと、育つ毎日。｜育児の読みもの・赤ちゃんの科学","赤ちゃんの科学、育児の準備、日常の創作あるある。買い物以外でも楽しめる子育て読みもの。",body,SITE_URL+"parenting/")
+
+def render_parenting_article(item):
+    sections=''.join(f'<section><h2>{esc(title)}</h2><p>{esc(text)}</p></section>' for title,text in item["sections"])
+    source=item["source"]
+    references=f'<aside class="journal-source"><h2>参考資料</h2><p><a href="{esc(source[1])}" rel="noopener noreferrer">{esc(source[0])}</a></p><small>資料確認日：{CHECKED}</small></aside>' if source else ""
+    related=''.join(f'<li><a href="{article_url(other)}" data-nav-source="journal_related">{esc(other["title"])}</a></li>' for other in ARTICLES if other["slug"]!=item["slug"])
+    optional_tools=f'<aside class="journal-policy"><h2>必要な枚数を計算する</h2><p>手持ちと使用予定期間から、買い足す量を確認できます。</p><a href="{SITE_URL}diapers/" data-nav-source="journal_care_tools" data-category-id="diapers">おむつの条件別比較・計算へ →</a></aside>' if item["kind"]=="お世話ガイド" else ""
+    body=f'''<article class="journal-article"><a class="journal-back" href="{SITE_URL}parenting/">← 子育て読みもの</a><div class="section-kicker">{esc(item["kind"])}</div><h1>{esc(item["title"])}</h1><p class="journal-byline">ベビー用品比較 編集部 ｜ {CHECKED}</p><p class="journal-lead">{esc(item["lead"])}</p><p>{esc(item["intro"])}</p>{sections}<p class="journal-disclosure">{esc(item["note"])}</p>{references}</article>{optional_tools}<nav class="journal-related" aria-label="関連記事"><h2>ほかの読みもの</h2><ul>{related}</ul></nav>'''
+    return shell(item["title"]+"｜赤ちゃんと、育つ毎日。",item["lead"]+" "+item["intro"],body,article_url(item))

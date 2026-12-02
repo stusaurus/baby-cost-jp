@@ -546,3 +546,27 @@
 .diaper-care-links a:hover,.diaper-care-links a:focus-visible{background:#e0eadf;border-color:#557b67}
 @media(max-width:520px){.diaper-care-links{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.diaper-care-links a{transition:none}}
+
+/* Little Baby Journal: editorial typography, distinct from the shopping rankings. */
+.editorial-entry{margin:28px 0;padding:clamp(18px,4vw,32px);display:flex;align-items:center;justify-content:space-between;gap:20px;background:#f8f3e8;border-block:1px solid #d5cbb4}
+.editorial-entry h2,.journal-hero h1,.journal-article h1{font:600 clamp(26px,4vw,42px)/1.5 var(--serif);color:#294e50;margin:6px 0 10px}
+.editorial-entry p,.journal-hero p{font-size:14px;line-height:1.9;margin:0}
+.editorial-entry>a,.journal-policy>a,.journal-back{display:inline-flex;min-height:44px;align-items:center;color:#294e50;text-decoration:underline;text-underline-offset:4px;font-weight:600}
+.journal-hero{padding:clamp(24px,5vw,64px);background:#f8f3e8;border-block:1px solid #d5cbb4}
+.journal-contents,.journal-article,.journal-policy,.journal-related{max-width:760px;margin:30px auto;padding:0 8px}
+.journal-contents h2,.journal-article h2,.journal-related h2,.journal-policy h2{font:600 clamp(19px,2.5vw,25px)/1.6 var(--serif);color:#294e50}
+.journal-story{display:flex;align-items:center;gap:18px;border-top:1px solid #c9d7cc;min-height:100px;padding:18px 4px;color:#294e50;text-decoration:none}
+.journal-story:hover,.journal-story:focus-visible{background:#edf2e9}
+.journal-story>span:nth-child(2){display:grid;gap:6px;flex:1;min-width:0}
+.journal-story strong{font:600 20px/1.55 var(--serif)}
+.journal-story small,.journal-number,.journal-byline{font-size:12px;color:#587468}
+.journal-number{align-self:flex-start;padding-top:4px;min-width:26px;font-variant-numeric:tabular-nums}
+.journal-story span span{font-size:13px;line-height:1.65}
+.journal-article{max-width:680px;line-height:2;font-size:16px}
+.journal-article .section-kicker{margin-top:20px}
+.journal-article .journal-lead{font-size:20px;color:#294e50;border-block:1px solid #d5cbb4;padding:14px 0}
+.journal-article section{margin:30px 0}
+.journal-disclosure,.journal-source,.journal-policy{background:#f8f3e8;padding:16px 18px;font-size:13px;line-height:1.85;overflow-wrap:anywhere}
+.journal-related ul{padding-left:20px}
+.journal-related a,.journal-source a{display:inline-flex;align-items:center;min-height:44px;line-height:1.6;color:#294e50;text-decoration:underline}
+@media(max-width:520px){.editorial-entry{align-items:flex-start;flex-direction:column;gap:8px}.journal-article{font-size:15px}.journal-story{gap:10px}.journal-story strong{font-size:18px}}
