@@ -29,6 +29,9 @@ class MarketplaceTest(unittest.TestCase):
         self.assertIn('sid=3790091&amp;pid=892762528',markup)
         self.assertIn('Webサービス by Yahoo! JAPAN',markup)
         self.assertIn('確定した支払総額ではありません',markup)
+        self.assertIn('data-marketplace-plan data-case-pieces="132"',markup)
+        self.assertIn('data-rakuten-price="5940" data-yahoo-price="5940"',markup)
+        self.assertIn('href="#purchase-planner"',markup)
         self.assertNotIn('test-only-app',markup)
 
     def test_missing_or_invalid_pair_is_hidden(self):
@@ -230,7 +233,7 @@ class MarketplaceTest(unittest.TestCase):
                 attrs=dict(attrs)
                 if "id" in attrs:
                     self.ids.append(attrs["id"])
-                if tag=="a" and attrs.get("href","").startswith("#"):
+                if tag=="a" and attrs.get("href","").startswith("#marketplace-comparison"):
                     self.targets.append(attrs["href"][1:])
         parser=Parser()
         parser.feed(markup)

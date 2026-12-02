@@ -71,6 +71,53 @@ jobs:
                       if(!marketplace.count)warnings.push('no fresh verified marketplace pair');
                       console.log('MARKETPLACE_BROWSER '+JSON.stringify({width,path:p,...marketplace}));
                       data.marketplace=marketplace;
+                      if(marketplace.count && await page.locator('[data-purchase-planner]').count()){
+                        const panels=page.locator('[data-marketplace-plan]');
+                        const daily=page.locator('[data-purchase-daily]'),days=page.locator('[data-purchase-days]');
+                        const stock=page.locator('[data-purchase-stock]'),size=page.locator('[data-purchase-size-days]');
+                        const initial=await Promise.all([daily.inputValue(),days.inputValue(),stock.inputValue(),size.inputValue()]);
+                        const verify=async(d,n,s,horizon)=>{
+                          return await page.evaluate(({d,n,s,horizon})=>{
+                            const errors=[], all=[...document.querySelectorAll('[data-marketplace-plan]')];
+                            for(const panel of all){
+                              const pieces=Number(panel.dataset.casePieces),r=Number(panel.dataset.rakutenPrice),y=Number(panel.dataset.yahooPrice);
+                              const result=panel.querySelector('[data-marketplace-plan-result]')?.textContent||'';
+                              const need=d*Math.min(n,horizon===null?n:horizon),short=Math.max(0,need-s);
+                              const cases=Math.ceil(short/pieces),remaining=s+cases*pieces-need;
+                              const fmt=x=>x.toLocaleString('ja-JP');
+                              const links=[...panel.closest('section').querySelectorAll('a[data-conversion-source="marketplace_case_comparison"]')];
+                              if(panel.hidden||!pieces||!r||!y||links.length!==2)errors.push('missing visible verified planner data');
+                              if(!result.includes('使用後の手持ち残数 '+fmt(remaining)+'枚'))errors.push('incorrect remaining pieces');
+                              if(cases===0){
+                                if(!result.includes('買い足し不要：0ケース・0円')||links.some(a=>a.getBoundingClientRect().height>0))errors.push('no-buy state or purchase link incorrect');
+                              }else{
+                                if(!result.includes('不足 '+fmt(short)+'枚 → '+fmt(cases)+'ケース')||!result.includes('楽天 '+fmt(cases*r)+'円／Yahoo! '+fmt(cases*y)+'円'))errors.push('incorrect case count or merchant cost');
+                                if(links.some(a=>a.getBoundingClientRect().height<44))errors.push('purchase links not restored');
+                              }
+                            }
+                            return errors;
+                          },{d,n,s,horizon});
+                        };
+                        const plannerErrors=[];
+                        if(await panels.count()!==marketplace.count)plannerErrors.push('marketplace planner count mismatch');
+                        try{
+                          await daily.fill('6'); await days.fill('30'); await stock.fill('20');
+                          await page.locator('.purchase-size summary').click();
+                          await size.fill('');
+                          plannerErrors.push(...await verify(6,30,20,null));
+                          await stock.fill('180');
+                          plannerErrors.push(...await verify(6,30,180,null));
+                          await stock.fill('20'); await size.fill('14');
+                          plannerErrors.push(...await verify(6,30,20,14));
+                          await stock.fill('10001');
+                          if(await panels.count() && !(await panels.evaluateAll(ps=>ps.every(p=>p.querySelector('[data-marketplace-plan-result]')?.textContent.includes('入力を確認')))))plannerErrors.push('invalid stock did not suppress result');
+                        }finally{
+                          await daily.fill(initial[0]); await days.fill(initial[1]); await stock.fill(initial[2]); await size.fill(initial[3]);
+                          await page.locator('.purchase-size summary').click();
+                        }
+                        issues.push(...plannerErrors);
+                        console.log('MARKETPLACE_PLANNER_BROWSER '+JSON.stringify({width,path:p,count:await panels.count(),errors:plannerErrors}));
+                      }
                     }
                     if(response.status()!==200)issues.push('HTTP '+response.status());
                     if(!data.title||!data.description||data.canonical!==url||data.h1!==1||!data.viewport.includes('width=device-width')||data.invalidSchemas||/noindex/i.test(data.robots))issues.push('SEO metadata or canonical inconsistent');
