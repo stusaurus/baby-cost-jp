@@ -716,3 +716,8 @@
 .journal-seasonal-art{margin:24px 0;border:1px solid #d4c6aa;background:#f8f3e8}
 .journal-seasonal-art img{display:block;width:100%;height:auto;aspect-ratio:640/380}
 .journal-seasonal-art figcaption{font-size:13px;padding:10px 14px;line-height:1.8;color:#52685d}
+
+.journal-seasonal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:clamp(14px,3vw,28px)}
+.journal-seasonal-thumb{display:block;width:100%;height:auto;aspect-ratio:640/380;border:1px solid #c5c9b8;box-sizing:border-box}
+.journal-seasonal-copy{min-width:0}
+@media(max-width:520px){.journal-seasonal{grid-template-columns:1fr;gap:12px}}
