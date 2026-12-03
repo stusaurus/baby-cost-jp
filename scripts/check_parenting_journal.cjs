@@ -109,7 +109,10 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
                 assert(info.alt.length>0);
                 assert(await panel.locator('figcaption').textContent());
               }
-              await page.locator('.journal-comic').screenshot({path:output+'/'+engine+'-'+width+'-comic.png'});
+              // Full page from the top: an element screenshot after scrolling
+              // can capture the sticky shop header over the first panel.
+              await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0)});
+              await page.screenshot({path:output+'/'+engine+'-'+width+'-comic.png',fullPage:true});
             }
             await page.screenshot({path:output+'/'+engine+'-'+width+'-'+slug+'.png',fullPage:true});
             await page.locator('.journal-back').click();
