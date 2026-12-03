@@ -114,7 +114,16 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
             await link.press('Enter');
             assert.equal(new URL(page.url()).pathname,prefix+'parenting/'+slug+'/');
             await verify();
-            assert.equal(await page.locator('.journal-related a').count(),4);
+            const related=page.locator('.journal-related a');
+            assert.equal(await related.count(),3);
+            const relatedHrefs=await related.evaluateAll(links=>links.map(el=>el.href));
+            assert.equal(new Set(relatedHrefs).size,3);
+            assert(!relatedHrefs.includes(page.url()));
+            assert.equal(await related.locator('strong').count(),3);
+            if(['why-babies-grasp','baby-color-perception','baby-visual-illusion'].includes(slug)){
+              assert.equal(await related.nth(0).locator('small').textContent(),'赤ちゃんの科学');
+              assert.equal(await related.nth(1).locator('small').textContent(),'赤ちゃんの科学');
+            }
             if(['baby-color-perception','baby-visual-illusion'].includes(slug)){
               const figure=page.locator('.journal-science-figure'),img=figure.locator('img');
               assert.equal(await figure.count(),1);
