@@ -706,3 +706,13 @@
 .journal-story .journal-story-thumb{display:block;width:120px;height:auto;object-fit:contain;border:1px solid #c9bca5;border-radius:4px;flex-shrink:0;background:#f8f3e8}
 @media(max-width:520px){.journal-story .journal-story-thumb{width:80px}}
 @media(max-width:350px){.journal-story .journal-story-thumb{width:64px}}
+
+/* Seasonal feature: concise editorial invitation, not a shopping banner. */
+.journal-seasonal{max-width:900px;margin:30px auto;padding:18px clamp(16px,4vw,26px);background:#edf1ed;border-block:1px solid #b8c9be;color:#294e50}
+.journal-seasonal h2{font:600 clamp(22px,3vw,28px)/1.6 var(--serif);margin:8px 0}
+.journal-seasonal p{font-size:14px;line-height:1.8;margin:8px 0}
+.journal-seasonal a{display:inline-flex;align-items:center;min-height:44px;color:#294e50;text-underline-offset:3px;font-weight:600}
+.journal-seasonal a:focus-visible{outline:2px solid #294e50;outline-offset:3px}
+.journal-seasonal-art{margin:24px 0;border:1px solid #d4c6aa;background:#f8f3e8}
+.journal-seasonal-art img{display:block;width:100%;height:auto;aspect-ratio:640/380}
+.journal-seasonal-art figcaption{font-size:13px;padding:10px 14px;line-height:1.8;color:#52685d}
