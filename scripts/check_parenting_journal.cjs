@@ -5,7 +5,7 @@ const http=require('node:http');
 const path=require('node:path');
 const {chromium,webkit}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const site=path.resolve('site'),prefix='/baby-cost-jp/',output='parenting-qa-evidence';
-const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','baby-color-perception','baby-visual-illusion'];
+const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','baby-color-perception','baby-visual-illusion','outing-slippers'];
 (async()=>{
   fs.mkdirSync(output,{recursive:true});
   let origin='';
@@ -48,7 +48,7 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
             assert.equal(await page.locator('[data-affiliate]').count(),0);
           };
           await verify();
-          assert.equal(await page.locator('.journal-story').count(),5);
+          assert.equal(await page.locator('.journal-story').count(),6);
           const cover=page.locator('.journal-cover-art');
           assert.equal(await cover.count(),1);
           await cover.evaluate(el=>el.decode());
@@ -72,7 +72,7 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
           }
           await page.evaluate(()=>{history.replaceState(null,'',location.pathname);document.documentElement.style.scrollBehavior='auto';document.body.style.scrollBehavior='auto';window.scrollTo(0,0)});
           assert.equal(await page.locator('#journal-science .journal-story').count(),3);
-          assert.equal(await page.locator('#journal-comics .journal-story').count(),1);
+          assert.equal(await page.locator('#journal-comics .journal-story').count(),2);
           assert.equal(await page.locator('#journal-care .journal-story').count(),1);
           assert.equal(await page.locator('#journal-tools .journal-tool-grid > aside').count(),2);
 
@@ -97,12 +97,12 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
           assert.equal(await thumb.count(),1);
           await checkComicImage(thumb,'thumbnail');
           const thumbnails=page.locator('.journal-story-thumb');
-          assert.equal(await thumbnails.count(),4);
-          for(let i=0;i<4;i++){
+          assert.equal(await thumbnails.count(),5);
+          for(let i=0;i<5;i++){
             const image=thumbnails.nth(i);await image.scrollIntoViewIfNeeded();await image.evaluate(el=>el.decode());
             assert(await image.evaluate(el=>{const r=el.getBoundingClientRect();const w=Number(el.getAttribute('width')),h=Number(el.getAttribute('height'));return el.complete&&el.naturalWidth>0&&el.naturalHeight>0&&r.width>0&&r.height>0&&Math.abs((r.width-2)/(r.height-2)-w/h)<0.12&&el.alt===''}));
           }
-          assert.equal(await page.locator('.journal-story img').count(),5);
+          assert.equal(await page.locator('.journal-story img').count(),6);
 
           const daily=page.locator('[data-journal-daily]');
           assert.equal(await daily.locator('[data-daily-card]').count(),3);
@@ -159,7 +159,7 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
               assert(await img.evaluate(el=>{const r=el.getBoundingClientRect();return el.complete&&el.naturalWidth>0&&el.naturalHeight>0&&el.alt.length>0&&Math.abs(r.width/r.height-960/420)<0.08}));
               assert.match(await figure.locator('figcaption').textContent(),/手順ではありません/);
             }
-            if(slug==='where-is-the-wipe'){
+            if(['where-is-the-wipe','outing-slippers'].includes(slug)){
               assert.match(await page.locator('.journal-disclosure').textContent(),/オリジナルの創作/);
               const panels=page.locator('.journal-comic-panel');
               assert.equal(await panels.count(),3);
@@ -173,7 +173,7 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
               // can capture the sticky shop header over the first panel.
               await page.evaluate(()=>{document.activeElement?.blur();document.documentElement.style.scrollBehavior='auto';document.body.style.scrollBehavior='auto';window.scrollTo({top:0,left:0,behavior:'instant'})});
               assert.equal(await page.evaluate(()=>window.scrollY),0);
-              await page.screenshot({path:output+'/'+engine+'-'+width+'-comic.png',fullPage:true});
+              await page.screenshot({path:output+'/'+engine+'-'+width+(slug==='outing-slippers'?'-comic-02.png':'-comic.png'),fullPage:true});
             }
             await page.screenshot({path:output+'/'+engine+'-'+width+'-'+slug+'.png',fullPage:true});
             await page.locator('.journal-back').click();
@@ -245,7 +245,7 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
           await page.locator('.journal-back').click();
           assert.equal(new URL(page.url()).pathname,prefix+'parenting/');
           assert.deepEqual(errors,[]);
-          results.push({engine,width,pages:8,daily:{cards:3,midnightJST:true,navigation:true},homeEntry:true,keyboard:true,source:true,fictionDisclosure:true,noAffiliate:true,overflow:false,outing:{items:12,persistence:true,reset:true,invalidStateSanitized:true},age:{calendar:true,invalidDates:true,noLocalStorage:true,clear:true},errors});
+          results.push({engine,width,pages:9,daily:{cards:3,midnightJST:true,navigation:true},homeEntry:true,keyboard:true,source:true,fictionDisclosure:true,noAffiliate:true,overflow:false,outing:{items:12,persistence:true,reset:true,invalidStateSanitized:true},age:{calendar:true,invalidDates:true,noLocalStorage:true,clear:true},errors});
           console.log('PARENTING_JOURNAL_QA '+JSON.stringify(results.at(-1)));
           await context.close();
         }
