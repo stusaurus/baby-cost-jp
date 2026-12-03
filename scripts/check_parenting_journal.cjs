@@ -5,7 +5,7 @@ const http=require('node:http');
 const path=require('node:path');
 const {chromium,webkit}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const site=path.resolve('site'),prefix='/baby-cost-jp/',output='parenting-qa-evidence';
-const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','baby-color-perception','baby-visual-illusion','outing-slippers'];
+const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','baby-color-perception','baby-visual-illusion','outing-slippers','winter-outing-preparation'];
 (async()=>{
   fs.mkdirSync(output,{recursive:true});
   let origin='';
@@ -48,7 +48,7 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
             assert.equal(await page.locator('[data-affiliate]').count(),0);
           };
           await verify();
-          assert.equal(await page.locator('.journal-story').count(),6);
+          assert.equal(await page.locator('.journal-story').count(),7);
           const cover=page.locator('.journal-cover-art');
           assert.equal(await cover.count(),1);
           await cover.evaluate(el=>el.decode());
@@ -73,7 +73,7 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
           await page.evaluate(()=>{history.replaceState(null,'',location.pathname);document.documentElement.style.scrollBehavior='auto';document.body.style.scrollBehavior='auto';window.scrollTo(0,0)});
           assert.equal(await page.locator('#journal-science .journal-story').count(),3);
           assert.equal(await page.locator('#journal-comics .journal-story').count(),2);
-          assert.equal(await page.locator('#journal-care .journal-story').count(),1);
+          assert.equal(await page.locator('#journal-care .journal-story').count(),2);
           assert.equal(await page.locator('#journal-tools .journal-tool-grid > aside').count(),2);
 
           const thumb=page.locator('.journal-comic-thumb');
@@ -97,12 +97,16 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
           assert.equal(await thumb.count(),1);
           await checkComicImage(thumb,'thumbnail');
           const thumbnails=page.locator('.journal-story-thumb');
-          assert.equal(await thumbnails.count(),5);
-          for(let i=0;i<5;i++){
+          assert.equal(await thumbnails.count(),6);
+          for(let i=0;i<6;i++){
             const image=thumbnails.nth(i);await image.scrollIntoViewIfNeeded();await image.evaluate(el=>el.decode());
             assert(await image.evaluate(el=>{const r=el.getBoundingClientRect();const w=Number(el.getAttribute('width')),h=Number(el.getAttribute('height'));return el.complete&&el.naturalWidth>0&&el.naturalHeight>0&&r.width>0&&r.height>0&&Math.abs((r.width-2)/(r.height-2)-w/h)<0.12&&el.alt===''}));
           }
-          assert.equal(await page.locator('.journal-story img').count(),6);
+          assert.equal(await page.locator('.journal-story img').count(),7);
+          const seasonal=page.locator('.journal-seasonal a');
+          assert.equal(await seasonal.count(),1);
+          assert.match(await seasonal.getAttribute('href'),/parenting\/winter-outing-preparation\/$/);
+          assert(await seasonal.evaluate(el=>el.getBoundingClientRect().height>=44));
 
           const daily=page.locator('[data-journal-daily]');
           assert.equal(await daily.locator('[data-daily-card]').count(),3);
@@ -149,6 +153,15 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
               await img.scrollIntoViewIfNeeded();await img.evaluate(el=>el.decode());
               assert(await img.evaluate(el=>{const r=el.getBoundingClientRect();return el.complete&&el.naturalWidth>0&&el.naturalHeight>0&&el.alt.length>0&&Math.abs(r.width/r.height-960/420)<0.08}));
               assert.match(await figure.locator('figcaption').textContent(),/判定/);
+            }
+            if(slug==='winter-outing-preparation'){
+              const img=page.locator('.journal-seasonal-art img');
+              assert.equal(await img.count(),1);
+              await img.scrollIntoViewIfNeeded();await img.evaluate(el=>el.decode());
+              assert(await img.evaluate(el=>el.complete&&el.naturalWidth>0&&el.naturalHeight>0&&el.alt.length>0));
+              assert.equal(await page.locator('.journal-policy a[href$="/outing-checklist/"]').count(),1);
+              assert.equal(await page.locator('.journal-source').count(),0);
+              assert.match(await page.locator('.journal-disclosure').textContent(),/医療・健康/);
             }
             if(slug==='why-babies-grasp'){
               assert.equal(await page.locator('.journal-source a').getAttribute('href'),'https://www.childneuro.jp/about/6438/');
@@ -245,7 +258,7 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
           await page.locator('.journal-back').click();
           assert.equal(new URL(page.url()).pathname,prefix+'parenting/');
           assert.deepEqual(errors,[]);
-          results.push({engine,width,pages:9,daily:{cards:3,midnightJST:true,navigation:true},homeEntry:true,keyboard:true,source:true,fictionDisclosure:true,noAffiliate:true,overflow:false,outing:{items:12,persistence:true,reset:true,invalidStateSanitized:true},age:{calendar:true,invalidDates:true,noLocalStorage:true,clear:true},errors});
+          results.push({engine,width,pages:10,daily:{cards:3,midnightJST:true,navigation:true},homeEntry:true,keyboard:true,source:true,fictionDisclosure:true,noAffiliate:true,overflow:false,outing:{items:12,persistence:true,reset:true,invalidStateSanitized:true},age:{calendar:true,invalidDates:true,noLocalStorage:true,clear:true},errors});
           console.log('PARENTING_JOURNAL_QA '+JSON.stringify(results.at(-1)));
           await context.close();
         }
