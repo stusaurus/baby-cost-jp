@@ -663,6 +663,22 @@
  .journal-department-number{font-size:28px;min-width:30px}
 }
 
+/* A calm illustrated editorial spread, without overlaying text or cropping the artwork. */
+.journal-magazine .journal-cover{padding:clamp(18px,4vw,42px);background:#fbf4e6}
+.journal-cover-spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:clamp(18px,3vw,36px);margin-top:18px}
+.journal-magazine .journal-cover-eyebrow{margin-top:0}
+.journal-cover-copy{min-width:0;padding-block:12px}
+.journal-magazine .journal-cover h1{font-size:clamp(30px,4.5vw,58px)}
+.journal-cover-art{display:block;width:100%;height:auto;aspect-ratio:640/520;border:1px solid #d6c7ad;box-sizing:border-box}
+.journal-cover-footer{margin-top:18px;border-top:1px solid #c6b99e;padding-top:11px}
+@media(max-width:680px){
+ .journal-cover-spread{grid-template-columns:1fr;gap:12px;margin-top:12px}
+ .journal-cover-copy{padding-block:2px}
+ .journal-magazine .journal-cover h1{font-size:clamp(30px,7vw,44px);margin:6px 0 10px}
+ .journal-magazine .journal-cover-lead{font-size:13px}
+ .journal-cover-footer{margin-top:12px}
+}
+
 .journal-science-figure{margin:28px 0;padding:clamp(12px,3vw,24px);background:#f8f3e8;border:1px solid #d4c6aa;border-radius:4px}
 .journal-science-figure h2{margin:6px 0 14px}
 .journal-science-figure img{display:block;width:100%;height:auto;aspect-ratio:960/420;border:1px solid #d4c6aa;box-sizing:border-box}
@@ -685,3 +701,8 @@
 .journal-related li a strong{font:600 17px/1.55 var(--serif);text-decoration:underline;text-underline-offset:3px}
 .journal-related li a span{font-size:13px;line-height:1.65}
 .journal-related li a:hover,.journal-related li a:focus-visible{background:#edf2e9}
+
+/* Keep all editorial thumbnails distinct and uncropped, with readable titles. */
+.journal-story .journal-story-thumb{display:block;width:120px;height:auto;object-fit:contain;border:1px solid #c9bca5;border-radius:4px;flex-shrink:0;background:#f8f3e8}
+@media(max-width:520px){.journal-story .journal-story-thumb{width:80px}}
+@media(max-width:350px){.journal-story .journal-story-thumb{width:64px}}

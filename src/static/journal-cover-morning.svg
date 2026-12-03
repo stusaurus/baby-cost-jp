@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="520" viewBox="0 0 640 520"><title>朝の光と親子の読みもの</title><defs>
+<linearGradient id="wall" x2=".7" y2="1"><stop stop-color="#fff5e3"/><stop offset="1" stop-color="#e5deca"/></linearGradient>
+<linearGradient id="wood" x2=".2" y2="1"><stop stop-color="#e7c79b"/><stop offset="1" stop-color="#c8a37c"/></linearGradient>
+<linearGradient id="cloth" x2="1" y2="1"><stop stop-color="#b6c5ae"/><stop offset=".6" stop-color="#94ab95"/><stop offset="1" stop-color="#748e7d"/></linearGradient>
+<linearGradient id="paper" x2=".3" y2="1"><stop stop-color="#fffbeb"/><stop offset="1" stop-color="#f0e5cb"/></linearGradient>
+<linearGradient id="pot" x2="1" y2=".5"><stop stop-color="#c99778"/><stop offset=".6" stop-color="#dfb499"/><stop offset="1" stop-color="#b58267"/></linearGradient>
+<radialGradient id="light"><stop stop-color="#fff7cf" stop-opacity=".8"/><stop offset="1" stop-color="#fff7cf" stop-opacity="0"/></radialGradient>
+<pattern id="grain" width="17" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".6" fill="#8b7158" opacity=".12"/><circle cx="12" cy="13" r=".5" fill="#8b7158" opacity=".1"/><path d="M6 16l4-1" stroke="#ac9678" opacity=".07"/></pattern>
+<pattern id="linen" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 2h8M3 0v8" stroke="#f9f3e2" stroke-width=".65" opacity=".23"/></pattern>
+<clipPath id="clothclip"><path d="M-12 383Q55 339 151 365L301 419Q319 436 280 460L-8 490Z"/></clipPath>
+</defs>
+<rect width="640" height="520" fill="url(#wall)"/>
+<!-- An original domestic still life: window, quiet sunlight, books, linen and wooden toy. -->
+<rect x="32" y="28" width="270" height="274" rx="132" fill="#c9b69b" opacity=".5"/>
+<rect x="44" y="22" width="254" height="264" rx="126" fill="#fff8e8" stroke="#a69c84" stroke-width="2"/>
+<path d="M56 274V151a115 115 0 0 1 230 0v123Z" fill="#dce8db"/>
+<path d="M56 220Q105 174 164 211Q223 156 286 205v69H56Z" fill="#b6c7ad"/>
+<path d="M56 241Q123 202 179 235Q226 211 286 230v44H56Z" fill="#9fb49c"/>
+<circle cx="217" cy="110" r="33" fill="#f4d79a"/>
+<path d="M171 36v238M56 165h230" stroke="#fffaf0" stroke-width="9"/>
+<path d="M44 279h254" stroke="#b6a387" stroke-width="6" stroke-linecap="round"/>
+<path d="M312 56Q355 104 320 276L291 292Q317 166 300 58Z" fill="#f9f1de" stroke="#d1c5ad" stroke-width="1.5"/>
+<path d="M309 60q12 110-6 214M321 60q18 111-2 205" stroke="#d7cbb5" fill="none" stroke-width="2"/>
+<ellipse cx="280" cy="230" rx="254" ry="220" fill="url(#light)"/>
+<!-- Deep wooden table and sunlit surface. -->
+<path d="M0 324L640 305V520H0Z" fill="url(#wood)"/>
+<path d="M0 344L640 327M0 456l640-18M0 489l640-19" fill="none" stroke="#a47f5e" stroke-width="2" opacity=".35"/>
+<path d="M43 369Q180 358 249 359M324 486Q463 471 612 477M370 347q110-10 236-9" fill="none" stroke="#b68d67" stroke-width="1.7" stroke-linecap="round" opacity=".45"/>
+<path d="M63 324l145-5 226 201H264Z" fill="#fff1c7" opacity=".2"/>
+<!-- Leafy sprig, placed on the far end of the table. -->
+<ellipse cx="519" cy="359" rx="80" ry="17" fill="#856e51" opacity=".16"/>
+<path d="M502 268Q487 208 472 169M522 268Q522 198 557 146M514 262Q497 212 526 166" fill="none" stroke="#6d8970" stroke-width="3" stroke-linecap="round"/>
+<g fill="#91a98c" stroke="#6d8970" stroke-width="1.5">
+<path d="M476 180Q439 173 445 142Q471 145 476 180Z"/><path d="M492 217Q461 221 450 193Q477 190 492 217Z"/>
+<path d="M550 158Q536 130 560 118Q574 144 550 158Z"/><path d="M531 201Q571 198 580 167Q545 167 531 201Z"/><path d="M519 185Q498 160 522 142Q539 162 519 185Z"/>
+<path d="M506 239Q470 232 468 208Q495 205 506 239Z"/><path d="M523 238Q557 241 572 213Q545 209 523 238Z"/>
+</g>
+<path d="M481 255Q521 244 561 255L552 341Q523 357 491 341Z" fill="url(#pot)" stroke="#aa7f65" stroke-width="2.2"/>
+<ellipse cx="521" cy="255" rx="40" ry="9" fill="#af866f" stroke="#976c55" stroke-width="2"/>
+<path d="M491 279l6 49M551 276l-6 53" stroke="#eed1b3" stroke-width="2" opacity=".6"/>
+<!-- Folded woven muslin in the foreground. -->
+<path d="M-12 383Q55 339 151 365L301 419Q319 436 280 460L-8 490Z" fill="url(#cloth)" stroke="#819684" stroke-width="2"/>
+<g clip-path="url(#clothclip)"><rect x="-12" y="340" width="330" height="160" fill="url(#linen)"/><path d="M-5 410Q68 370 151 385L282 432M-5 436Q86 402 157 414l112 33M-5 465q90-34 156-25" fill="none" stroke="#d8e0c7" stroke-width="2" opacity=".55"/><path d="M-4 405l138-42" stroke="#6b8876" stroke-width="2" opacity=".45"/></g>
+<!-- Open journal on the table; the pages contain illustration rather than fake readable writing. -->
+<ellipse cx="345" cy="432" rx="215" ry="43" fill="#80684d" opacity=".18"/>
+<g transform="translate(119 301) rotate(-7 202 75)">
+<path d="M6 38Q99 0 203 42Q298 0 397 35L402 168Q300 142 202 181Q104 140 0 170Z" fill="#6f8976" stroke="#617968" stroke-width="3"/>
+<path d="M9 26Q107-12 203 34Q301-10 394 22L393 155Q293 130 203 169Q104 129 11 158Z" fill="url(#paper)" stroke="#b6a78b" stroke-width="2"/>
+<path d="M203 34v135M196 36v129M210 37v125" stroke="#d5c7ac" fill="none" stroke-width="1.5"/>
+<path d="M31 132Q108 108 181 143M30 143Q108 119 181 153M225 143Q295 113 373 136M225 153Q295 123 373 146" fill="none" stroke="#cec0a7" stroke-width="1.5"/>
+<g transform="translate(47 42)"><rect width="124" height="63" rx="4" fill="#e4e9d9"/><path d="M12 51Q35 18 54 46Q76 5 108 51Z" fill="#a7baa1"/><circle cx="90" cy="18" r="10" fill="#e2bc7d"/><path d="M15 55h94" stroke="#839b82" stroke-width="2"/></g>
+<g transform="translate(236 38)" fill="none" stroke="#a49a84" stroke-width="2" stroke-linecap="round"><path d="M0 4q60-10 130 2M0 18q60-10 112 0M0 32q60-10 125 0M0 46q60-10 104 0"/></g>
+<path d="M264 117q8-14 17 0q-9 13-17 0Z" fill="#d4a98b"/>
+</g>
+<!-- Three tactile wooden stacking rings, a small echo of the baby shop. -->
+<g transform="translate(533 381)">
+<ellipse cx="0" cy="89" rx="66" ry="13" fill="#84694e" opacity=".18"/>
+<ellipse cx="0" cy="82" rx="51" ry="11" fill="#b88d65" stroke="#9b7554" stroke-width="2"/>
+<path d="M-51 69v12q51 23 102 0V69" fill="#c8a477" stroke="#9b7554" stroke-width="2"/><ellipse cx="0" cy="69" rx="51" ry="15" fill="#e6c394" stroke="#a98361" stroke-width="2"/>
+<path d="M-43 43v20q43 21 86 0V43" fill="#8fa68d" stroke="#718b75" stroke-width="2"/><ellipse cx="0" cy="43" rx="43" ry="14" fill="#b8c8ad" stroke="#718b75" stroke-width="2"/>
+<path d="M-32 21v17q32 17 64 0V21" fill="#d2a286" stroke="#ae8069" stroke-width="2"/><ellipse cx="0" cy="21" rx="32" ry="12" fill="#e4bda1" stroke="#ae8069" stroke-width="2"/>
+<rect x="-7" y="-9" width="14" height="31" rx="7" fill="#b58b63" stroke="#9a7653" stroke-width="1.5"/>
+</g>
+<rect width="640" height="520" fill="url(#grain)" pointer-events="none"/>
+</svg>

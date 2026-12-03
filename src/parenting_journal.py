@@ -105,9 +105,17 @@ def render_parenting_index():
 
     def story_link(item):
         thumbnail=""
-        if item["slug"]=="where-is-the-wipe":
-            filename="journal-comic-wipes-evening.svg"
-            thumbnail=f'<img class="journal-comic-thumb" src="{SITE_URL}static/{filename}?v={static_version(filename)}" width="640" height="380" loading="lazy" decoding="async" alt="">'
+        assets={
+            "why-babies-grasp":("journal-science-grasp.svg",960,420),
+            "baby-color-perception":("journal-science-color.svg",960,420),
+            "baby-visual-illusion":("journal-science-binding.svg",960,420),
+            "diaper-changing-station":("journal-care-station.svg",640,380),
+            "where-is-the-wipe":("journal-comic-wipes-evening.svg",640,380),
+        }
+        if item["slug"] in assets:
+            filename,width,height=assets[item["slug"]]
+            image_class="journal-comic-thumb" if item["slug"]=="where-is-the-wipe" else "journal-story-thumb"
+            thumbnail=f'<img class="{image_class}" src="{SITE_URL}static/{filename}?v={static_version(filename)}" width="{width}" height="{height}" loading="lazy" decoding="async" alt="">'
         return f'<a class="journal-story" href="{article_url(item)}" data-nav-source="parenting_index"><span class="journal-number">{item["number"]}</span><span><small>{esc(item["kind"])}</small><strong>{esc(item["title"])}</strong><span>{esc(item["lead"])}</span></span>{thumbnail}<span aria-hidden="true">→</span></a>'
 
     def department(section_id, number, title, subtitle, kind):
@@ -115,7 +123,7 @@ def render_parenting_index():
         return f'<section id="{section_id}" class="journal-contents journal-department" aria-labelledby="{section_id}-title"><header class="journal-department-head"><span class="journal-department-number">{number}</span><div><h2 id="{section_id}-title">{esc(title)}</h2><p>{esc(subtitle)}</p></div></header>{entries}</section>'
 
     body=f'''<div class="journal-magazine">
-    <header class="journal-hero journal-cover"><div class="journal-cover-edition"><span>LITTLE BABY JOURNAL</span><span>暮らしの読みもの</span></div><p class="journal-cover-eyebrow">知ること、笑うこと、暮らすこと。</p><h1>赤ちゃんと、<span>育つ毎日。</span></h1><p class="journal-cover-lead">小さな手の不思議から、家族の何気ない一日まで。<br>親子の日々に、小さな発見を。</p><div class="journal-cover-footer">科学 ／ 育児あるある ／ お世話 ／ 便利ツール</div></header>
+    <header class="journal-hero journal-cover"><div class="journal-cover-edition"><span>LITTLE BABY JOURNAL</span><span>暮らしの読みもの</span></div><div class="journal-cover-spread"><div class="journal-cover-copy"><p class="journal-cover-eyebrow">知ること、笑うこと、暮らすこと。</p><h1>赤ちゃんと、<span>育つ毎日。</span></h1><p class="journal-cover-lead">小さな手の不思議から、家族の何気ない一日まで。<br>親子の日々に、小さな発見を。</p></div><img class="journal-cover-art" src="{SITE_URL}static/journal-cover-morning.svg?v={static_version('journal-cover-morning.svg')}" width="640" height="520" alt="" fetchpriority="high" decoding="async"></div><div class="journal-cover-footer">科学 ／ 育児あるある ／ お世話 ／ 便利ツール</div></header>
     <nav class="journal-magazine-nav" aria-label="読みものの目次"><a href="#journal-science">科学の不思議</a><a href="#journal-comics">育児あるある</a><a href="#journal-care">お世話の工夫</a><a href="#journal-tools">便利ツール</a></nav>
     <div class="journal-magazine-daily">{daily_discovery()}</div>
     {department("journal-science","01","赤ちゃんの科学","小さな体と、見ている世界の不思議。","赤ちゃんの科学")}

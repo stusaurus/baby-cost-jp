@@ -49,6 +49,16 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
           };
           await verify();
           assert.equal(await page.locator('.journal-story').count(),5);
+          const cover=page.locator('.journal-cover-art');
+          assert.equal(await cover.count(),1);
+          await cover.evaluate(el=>el.decode());
+          const coverInfo=await cover.evaluate(el=>{const r=el.getBoundingClientRect(),copy=document.querySelector('.journal-cover-copy').getBoundingClientRect();return {complete:el.complete,natural:el.naturalWidth,width:r.width,height:r.height,below:r.top>=copy.bottom-1,beside:r.left>=copy.right-1};});
+          assert(coverInfo.complete&&coverInfo.natural>0&&coverInfo.width>0);
+          assert(Math.abs(coverInfo.width/coverInfo.height-640/520)<0.04);
+          assert(width<=680?coverInfo.below:coverInfo.beside);
+          assert.equal(await cover.getAttribute('alt'),'');
+          assert.equal(await page.locator('.journal-cover h1').count(),1);
+
           const nav=page.locator('.journal-magazine-nav a');
           assert.equal(await nav.count(),4);
           for(const id of ['journal-science','journal-comics','journal-care','journal-tools']){
@@ -86,6 +96,14 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
           }
           assert.equal(await thumb.count(),1);
           await checkComicImage(thumb,'thumbnail');
+          const thumbnails=page.locator('.journal-story-thumb');
+          assert.equal(await thumbnails.count(),4);
+          for(let i=0;i<4;i++){
+            const image=thumbnails.nth(i);await image.scrollIntoViewIfNeeded();await image.evaluate(el=>el.decode());
+            assert(await image.evaluate(el=>{const r=el.getBoundingClientRect();const w=Number(el.getAttribute('width')),h=Number(el.getAttribute('height'));return el.complete&&el.naturalWidth>0&&el.naturalHeight>0&&r.width>0&&r.height>0&&Math.abs((r.width-2)/(r.height-2)-w/h)<0.12&&el.alt===''}));
+          }
+          assert.equal(await page.locator('.journal-story img').count(),5);
+
           const daily=page.locator('[data-journal-daily]');
           assert.equal(await daily.locator('[data-daily-card]').count(),3);
           assert.equal(await daily.locator('[data-daily-card]:visible').count(),1);

@@ -190,6 +190,16 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(ET.parse(asset).getroot().attrib["viewBox"],"0 0 960 420")
             self.assertLess(asset.stat().st_size,20000)
 
+    def test_journal_cover_uses_original_local_illustration(self):
+        from xml.etree import ElementTree as ET
+        html=(ROOT/"site/parenting/index.html").read_text(encoding="utf-8")
+        self.assertIn('class="journal-cover-art"',html)
+        self.assertIn('journal-cover-morning.svg',html)
+        self.assertIn("赤ちゃんと、<span>育つ毎日。</span>",html)
+        asset=ROOT/"site/static/journal-cover-morning.svg"
+        self.assertEqual(ET.parse(asset).getroot().attrib["viewBox"],"0 0 640 520")
+        self.assertLess(asset.stat().st_size,20000)
+
     def test_core_pages_exist(self):
         expected = [
             "site/index.html",
