@@ -154,8 +154,18 @@ const server=http.createServer((req,res)=>{
                 assert.equal(await link.getAttribute('href'),'https://hb.afl.rakuten.co.jp/hgc/'+key+'-80');
               };
               await checkout(1,2800,10);
-              await p.locator('[data-purchase-days-choice="30"]').click();
-              await checkout(2,5600,10);
+              const preset=p.locator('[data-purchase-days-choice="30"]');
+              // The preset is below a sticky header; finish scrolling before the real pointer click.
+              await preset.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
+              await preset.click();
+              try{
+                await p.waitForFunction(()=>document.querySelector('[data-purchase-days]').value==='30'&&document.querySelector('[data-purchase-days-choice="30"]').getAttribute('aria-pressed')==='true',null,{timeout:3000});
+                await checkout(2,5600,10);
+              }catch(err){
+                console.error('HOME_DIAPER_PRESET_QA '+JSON.stringify({engine,width,kind,size,days:await p.locator('[data-purchase-days]').inputValue(),stock:await stock.inputValue(),sizeDays:await p.locator('[data-purchase-size-days]').inputValue(),pressed:await preset.getAttribute('aria-pressed'),sets:await card.locator('[data-plan-sets]').innerText(),errors}));
+                await p.screenshot({path:path.join(folder,engine+'-'+width+'-'+key+'-preset-failure.png'),fullPage:true});
+                throw err;
+              }
               await stock.fill('70');
               await checkout(1,2800,0);
               await stock.fill('150');
