@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" width="640" height="380"><title>朝、買い物メモ</title><defs>
+<linearGradient id="wall" x2="0" y2="1"><stop stop-color="#fff9ea"/><stop offset="1" stop-color="#eee3cf"/></linearGradient>
+<linearGradient id="wood" x2="0" y2="1"><stop stop-color="#e7c59d"/><stop offset="1" stop-color="#cfad85"/></linearGradient>
+<pattern id="grain" width="17" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="5" r=".7" fill="#8c7258" opacity=".11"/><circle cx="13" cy="14" r=".5" fill="#8c7258" opacity=".12"/></pattern>
+<g id="wipe"><rect width="82" height="39" rx="13" fill="#cfdfc9" stroke="#547364" stroke-width="2.5"/><path d="M5 11Q40 17 77 10M5 29Q40 23 77 30" fill="none" stroke="#8ca794" stroke-width="1.7"/><rect x="23" y="9" width="36" height="19" rx="7" fill="#fdf9ed" stroke="#547364" stroke-width="2"/><path d="M29 18h24" stroke="#b8c8b6" stroke-width="2"/></g>
+<g id="mother-head"><path d="M-48 16Q-57-48-18-61Q19-75 44-42Q59-12 48 30L35 42-45 40Z" fill="#493e3b" stroke="#453b36" stroke-width="3"/><path d="M-35-19Q-4-17 20-42Q24-18 37-8L35 21Q30 47 0 48Q-31 47-36 20Z" fill="#f2ceb3" stroke="#493e3b" stroke-width="2.5"/><path d="M-25-3q6-3 14 1M10-2q8-6 15-1" fill="none" stroke="#493e3b" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="-17" cy="8" rx="6" ry="7" fill="#fff7e7"/><ellipse cx="17" cy="8" rx="6" ry="7" fill="#fff7e7"/><ellipse cx="-20" cy="8" rx="3" ry="4" fill="#493e3b"/><ellipse cx="14" cy="8" rx="3" ry="4" fill="#493e3b"/><path d="M-7 29q7-4 14-1" fill="none" stroke="#975c53" stroke-width="2.5" stroke-linecap="round"/><path d="M-32-30Q-21-47-5-51M-36-17Q-28-37-15-42M28-39q13 15 15 31" fill="none" stroke="#79655c" stroke-width="2" stroke-linecap="round"/><ellipse cx="-23" cy="19" rx="8" ry="4" fill="#dd9d8c" opacity=".55"/><ellipse cx="23" cy="19" rx="8" ry="4" fill="#dd9d8c" opacity=".55"/></g>
+<g id="father-head"><path d="M-40 0Q-50-37-26-53Q-14-66 1-57Q37-69 46-31L42 9Z" fill="#493e3b" stroke="#453b36" stroke-width="3"/><path d="M-34-15Q-18-12-6-35Q15-17 37-17L35 18Q28 46 0 46Q-30 44-35 18Z" fill="#edc3a1" stroke="#493e3b" stroke-width="2.5"/><circle cx="-16" cy="5" r="3" fill="#493e3b"/><circle cx="17" cy="5" r="3" fill="#493e3b"/><path d="M-7 24q7 7 14 0" fill="none" stroke="#975c53" stroke-width="2.5" stroke-linecap="round"/><path d="M-21-4h9M12-4h9" stroke="#493e3b" stroke-width="2" stroke-linecap="round"/></g>
+<g id="spark"><path d="M0-13Q2-2 13 0Q2 2 0 13Q-2 2-13 0Q-2-2 0-13Z" fill="#dba45e" stroke="#bc884b" stroke-width="1"/></g>
+</defs>
+<rect width="640" height="380" fill="url(#wall)"/>
+<path d="M0 280H640V380H0Z" fill="#d7be9c"/>
+<path d="M0 304H640M90 280L35 380M300 280V380M480 280L533 380" fill="none" stroke="#b69a78" opacity=".5" stroke-width="2"/>
+<path d="M0 280h640" stroke="#b09b80" stroke-width="3"/>
+<rect x="24" y="16" width="251" height="333" rx="18" fill="#bdc8bd" stroke="#68766b" stroke-width="3"/>
+<rect x="34" y="20" width="233" height="321" rx="16" fill="#e5e9de" stroke="#a6b4a6" stroke-width="2"/>
+<path d="M35 111h230M237 64v31M237 132v40" stroke="#68766b" stroke-width="4" stroke-linecap="round"/>
+<path d="M44 34v58M44 127v190" stroke="#fffdf1" opacity=".8" stroke-width="6" stroke-linecap="round"/>
+<rect x="78" y="132" width="114" height="130" rx="4" fill="#b4bba9" opacity=".4" transform="rotate(-5 135 197)"/>
+<g transform="rotate(-5 135 194)">
+ <rect x="73" y="124" width="112" height="133" rx="3" fill="#fffbee" stroke="#bca78e" stroke-width="2"/>
+ <circle cx="130" cy="128" r="7" fill="#c89475"/>
+ <path d="M90 151h73M90 172h60M90 193h68M90 215h56" stroke="#b8aa98" stroke-width="3" stroke-linecap="round"/>
+ <path d="M92 151l4 5 10-12M92 173l4 5 10-12" fill="none" stroke="#687c67" stroke-width="2.5" stroke-linecap="round"/>
+ <path d="M114 215h51" stroke="#6e7e6d" stroke-width="3" stroke-linecap="round"/>
+</g>
+<rect x="486" y="21" width="137" height="112" rx="7" fill="#f8f4e9" stroke="#b8a58c" stroke-width="2"/>
+<rect x="496" y="32" width="117" height="91" fill="#f2dfad"/>
+<circle cx="567" cy="54" r="19" fill="#e5be7c"/>
+<path d="M496 113l29-26 21 18 25-29 42 31v16H496Z" fill="#b7c4ae"/>
+<path d="M553 32v91M496 75h117" stroke="#f9f3e4" stroke-width="4"/>
+<path d="M491 136L379 280H523L615 136Z" fill="#fff4ce" opacity=".4"/>
+<ellipse cx="394" cy="354" rx="120" ry="15" fill="#9e8265" opacity=".18"/>
+<g transform="translate(413 125) rotate(-7)">
+ <path d="M-15 39l-6 24h39l-4-24" fill="#f2ceb3" stroke="#493e3b" stroke-width="2.5"/>
+ <path d="M-63 151Q-65 60-28 54L-10 66H12L29 54Q65 59 76 153L70 271Q4 283-63 271Z" fill="#91aa97" stroke="#49665b" stroke-width="3"/>
+ <path d="M-23 70q22 8 44 0M-38 122l-8 49M42 116l11 63" stroke="#6e8a77" fill="none" stroke-width="2" stroke-linecap="round"/>
+ <path d="M-46 80Q-78 76-114 92L-176 58L-187 73L-126 116Q-103 132-49 112" fill="#91aa97" stroke="#49665b" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M-176 58l-13-10-11 2-6 7 9 7 8 10 10-3" fill="#f2ceb3" stroke="#493e3b" stroke-width="2.5" stroke-linejoin="round"/>
+ <path d="M-198 55l-41-15" stroke="#5c655d" stroke-width="5" stroke-linecap="round"/>
+ <path d="M-239 40l-7-2" stroke="#b18c58" stroke-width="3" stroke-linecap="round"/>
+ <path d="M45 78q27 21 22 52l-25 30-19-11 18-32" fill="#91aa97" stroke="#49665b" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M42 160l-15 13-10-6 6-18" fill="#f2ceb3" stroke="#493e3b" stroke-width="2"/>
+ <use href="#mother-head"/>
+</g>
+<path d="M334 77q-10-8-5-15q7-7 14 1q7-7 14 0q6 6-2 15l-9 5" fill="none" stroke="#b08b68" stroke-width="2.5" stroke-linecap="round"/>
+<!-- Small handwritten shopping-list gesture, without embedded text -->
+<path d="M177 190l13-7M183 205l15-1" stroke="#bb8a4c" stroke-width="2.5" stroke-linecap="round"/>
+<rect width="640" height="380" fill="url(#grain)" pointer-events="none"/></svg>

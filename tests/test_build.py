@@ -133,6 +133,28 @@ class BuildTests(unittest.TestCase):
         with patch.object(journal,"ARTICLES",tuple(science[:1])):
             self.assertEqual(daily_discovery(),"")
 
+    def test_journal_original_comic_has_three_local_panels_and_captions(self):
+        from src.parenting_journal import COMIC_WIPES_PANELS
+        from xml.etree import ElementTree as ET
+        html=(ROOT/"site/parenting/where-is-the-wipe/index.html").read_text(encoding="utf-8")
+        index=(ROOT/"site/parenting/index.html").read_text(encoding="utf-8")
+        self.assertEqual(html.count('class="journal-comic-panel"'),3)
+        self.assertEqual(html.count("<figcaption>"),3)
+        self.assertIn("オリジナルの創作",html)
+        self.assertIn('class="journal-comic-thumb"',index)
+        self.assertNotIn('data-affiliate=',html)
+        for key,title,alt in COMIC_WIPES_PANELS:
+            name=f"journal-comic-wipes-{key}.svg"
+            self.assertIn(name,html)
+            self.assertIn(title,html)
+            self.assertIn(alt,html)
+            asset=ROOT/"site/static"/name
+            root=ET.parse(asset).getroot()
+            self.assertEqual(root.attrib["viewBox"],"0 0 640 380")
+            self.assertEqual(root.attrib["width"],"640")
+            self.assertEqual(root.attrib["height"],"380")
+            self.assertLess(asset.stat().st_size,20000)
+
     def test_core_pages_exist(self):
         expected = [
             "site/index.html",

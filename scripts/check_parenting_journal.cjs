@@ -49,6 +49,26 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
           };
           await verify();
           assert.equal(await page.locator('.journal-story').count(),5);
+          const thumb=page.locator('.journal-comic-thumb');
+          async function checkComicImage(img, label){
+            await img.scrollIntoViewIfNeeded();
+            await img.evaluate(el=>el.decode());
+            const info=await img.evaluate(el=>{
+              const rect=el.getBoundingClientRect();
+              return {complete:el.complete,naturalWidth:el.naturalWidth,naturalHeight:el.naturalHeight,width:rect.width,height:rect.height,declaredWidth:el.getAttribute('width'),declaredHeight:el.getAttribute('height'),alt:el.alt};
+            });
+            console.log('JOURNAL_COMIC_IMAGE_QA '+JSON.stringify({engine,width,label,...info}));
+            // SVG intrinsic pixel reporting can differ between browser engines.
+            // The static asset test separately enforces the exact viewBox.
+            assert(info.complete&&info.naturalWidth>0&&info.naturalHeight>0,label+' must decode to a nonempty image');
+            assert.equal(info.declaredWidth,'640');
+            assert.equal(info.declaredHeight,'380');
+            assert(info.width>0&&info.height>0,label+' must occupy visible space');
+            assert(Math.abs(info.width/info.height-640/380)<0.08,label+' must preserve aspect ratio');
+            return info;
+          }
+          assert.equal(await thumb.count(),1);
+          await checkComicImage(thumb,'thumbnail');
           const daily=page.locator('[data-journal-daily]');
           assert.equal(await daily.locator('[data-daily-card]').count(),3);
           assert.equal(await daily.locator('[data-daily-card]:visible').count(),1);
@@ -79,7 +99,22 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
             await verify();
             assert.equal(await page.locator('.journal-related a').count(),4);
             if(slug==='why-babies-grasp')assert.equal(await page.locator('.journal-source a').getAttribute('href'),'https://www.childneuro.jp/about/6438/');
-            if(slug==='where-is-the-wipe')assert.match(await page.locator('.journal-disclosure').textContent(),/オリジナルの創作/);
+            if(slug==='where-is-the-wipe'){
+              assert.match(await page.locator('.journal-disclosure').textContent(),/オリジナルの創作/);
+              const panels=page.locator('.journal-comic-panel');
+              assert.equal(await panels.count(),3);
+              for(let i=0;i<3;i++){
+                const panel=panels.nth(i),img=panel.locator('img');
+                const info=await checkComicImage(img,'panel-'+(i+1));
+                assert(info.alt.length>0);
+                assert(await panel.locator('figcaption').textContent());
+              }
+              // Full page from the top: an element screenshot after scrolling
+              // can capture the sticky shop header over the first panel.
+              await page.evaluate(()=>{document.activeElement?.blur();document.documentElement.style.scrollBehavior='auto';document.body.style.scrollBehavior='auto';window.scrollTo({top:0,left:0,behavior:'instant'})});
+              assert.equal(await page.evaluate(()=>window.scrollY),0);
+              await page.screenshot({path:output+'/'+engine+'-'+width+'-comic.png',fullPage:true});
+            }
             await page.screenshot({path:output+'/'+engine+'-'+width+'-'+slug+'.png',fullPage:true});
             await page.locator('.journal-back').click();
             assert.equal(new URL(page.url()).pathname,prefix+'parenting/');
