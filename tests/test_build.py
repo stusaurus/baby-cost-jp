@@ -151,6 +151,8 @@ class BuildTests(unittest.TestCase):
             asset=ROOT/"site/static"/name
             root=ET.parse(asset).getroot()
             self.assertEqual(root.attrib["viewBox"],"0 0 640 380")
+            self.assertEqual(root.attrib["width"],"640")
+            self.assertEqual(root.attrib["height"],"380")
             self.assertLess(asset.stat().st_size,20000)
 
     def test_core_pages_exist(self):
