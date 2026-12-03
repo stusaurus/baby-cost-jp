@@ -36,7 +36,7 @@
 <ellipse cx="172" cy="352" rx="110" ry="14" fill="#8b6e53" opacity=".14"/>
 <g transform="translate(174 143) rotate(9)">
  <path d="M-16 39l-5 24h38l-4-24" fill="#f2ceb3" stroke="#493e3b" stroke-width="2.5"/>
- <path d="M-63 149Q-65 60-28 54L-10 66H12L29 54Q65 59 76 153L70 193H-63Z" fill="#91aa97" stroke="#49665b" stroke-width="3"/>
+ <path d="M-63 149Q-65 60-28 54L-10 66H12L29 54Q65 59 76 153L70 269Q4 280-63 269Z" fill="#91aa97" stroke="#49665b" stroke-width="3"/>
  <path d="M-23 69q22 8 44 0M-40 120l-6 38M43 115l13 44" stroke="#6e8a77" fill="none" stroke-width="2" stroke-linecap="round"/>
  <path d="M39 76Q64 71 82 84L141 33L154 49L102 108Q80 132 50 108" fill="#91aa97" stroke="#49665b" stroke-width="3" stroke-linejoin="round"/>
  <path d="M141 33l15-13 13 1 8-4 4 5-14 11-4 12-9 4" fill="#f2ceb3" stroke="#493e3b" stroke-width="2.5" stroke-linejoin="round"/>
