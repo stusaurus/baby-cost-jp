@@ -111,7 +111,8 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
               }
               // Full page from the top: an element screenshot after scrolling
               // can capture the sticky shop header over the first panel.
-              await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0)});
+              await page.evaluate(()=>{document.activeElement?.blur();document.documentElement.style.scrollBehavior='auto';document.body.style.scrollBehavior='auto';window.scrollTo({top:0,left:0,behavior:'instant'})});
+              assert.equal(await page.evaluate(()=>window.scrollY),0);
               await page.screenshot({path:output+'/'+engine+'-'+width+'-comic.png',fullPage:true});
             }
             await page.screenshot({path:output+'/'+engine+'-'+width+'-'+slug+'.png',fullPage:true});
