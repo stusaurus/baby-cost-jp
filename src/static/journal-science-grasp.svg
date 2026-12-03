@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420">
+<title>手掌把握反射の概念図</title>
+<defs>
+ <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fffaf0"/><stop offset="1" stop-color="#f1eadb"/></linearGradient>
+ <linearGradient id="skin" x1="0" x2=".9" y1="0" y2="1"><stop stop-color="#f8deca"/><stop offset="1" stop-color="#e8b89f"/></linearGradient>
+ <pattern id="grain" width="19" height="23" patternUnits="userSpaceOnUse"><circle cx="5" cy="8" r=".7" fill="#816c56" opacity=".1"/><circle cx="14" cy="17" r=".5" fill="#816c56" opacity=".12"/></pattern>
+ <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#6d8b77" stroke-width="1.5" stroke-linecap="round"/></marker>
+</defs>
+<rect width="960" height="420" fill="url(#paper)"/>
+<path d="M320 32v356M640 32v356" stroke="#c6bda9" stroke-dasharray="3 7" stroke-width="1.6"/>
+<!-- Open palm: four fingers and a separate thumb, no adult performing a test. -->
+<g transform="translate(28 13)">
+ <ellipse cx="132" cy="221" rx="117" ry="148" fill="#e5eade"/>
+ <g transform="translate(5 12)" stroke="#a77460" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M94 358L93 309Q78 289 73 263L48 218Q37 195 51 187Q63 178 77 196L94 218L84 109Q82 90 96 87Q112 85 116 104L127 174L123 66Q123 47 139 48Q155 49 155 67L161 172L167 80Q169 61 184 63Q200 65 197 85L193 185L207 118Q212 102 225 107Q238 111 234 128L220 242Q217 291 187 310L185 358Z" fill="url(#skin)"/>
+  <path d="M110 234Q132 205 163 219M116 263Q141 242 178 258M99 287Q126 304 159 299" fill="none" stroke="#bc8973" stroke-width="2.4"/>
+  <path d="M130 190l19-7M169 189l16 0M105 177l13-3" fill="none" stroke="#c9927c" stroke-width="2"/>
+  <ellipse cx="149" cy="237" rx="34" ry="27" fill="#f0cb8d" opacity=".42" stroke="none"/>
+  <circle cx="149" cy="237" r="22" stroke="#a67c4c" stroke-dasharray="3 5" fill="none"/>
+ </g>
+ <circle cx="35" cy="30" r="22" fill="#6e8b75"/><text x="35" y="38" text-anchor="middle" font-size="24" fill="#fffaf0" font-family="Georgia,serif">1</text>
+</g>
+<!-- Conceptual signal transmission, not an anatomical map. -->
+<g transform="translate(320 0)">
+ <ellipse cx="160" cy="221" rx="115" ry="148" fill="#e4eade"/>
+ <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M70 263Q50 218 86 183Q105 168 127 181Q146 194 160 163Q178 128 204 140Q237 158 232 194Q229 226 208 247" stroke="#d2b17d" stroke-width="24" opacity=".35"/>
+  <path d="M70 263Q50 218 86 183Q105 168 127 181Q146 194 160 163Q178 128 204 140Q237 158 232 194Q229 226 208 247" stroke="#6f8b76" stroke-width="4" stroke-dasharray="6 8" marker-end="url(#arrow)"/>
+  <path d="M208 247Q184 285 147 284Q108 286 90 307" stroke="#6f8b76" stroke-width="4" stroke-dasharray="6 8" marker-end="url(#arrow)"/>
+  <circle cx="70" cy="263" r="17" fill="#fff9eb" stroke="#a67c4c" stroke-width="2.5"/>
+  <circle cx="190" cy="158" r="27" fill="#f9f0dc" stroke="#839780" stroke-width="2.5"/>
+  <path d="M190 144l-9 15h9l-3 13 13-17h-9Z" fill="#c5a06d" stroke="#a67c4c" stroke-width="1.6"/>
+  <circle cx="90" cy="307" r="17" fill="#fff9eb" stroke="#a67c4c" stroke-width="2.5"/>
+  <path d="M62 263h16M90 299v16M82 307h16" stroke="#a67c4c" stroke-width="2.5"/>
+ </g>
+ <circle cx="63" cy="43" r="22" fill="#6e8b75"/><text x="63" y="51" text-anchor="middle" font-size="24" fill="#fffaf0" font-family="Georgia,serif">2</text>
+</g>
+<!-- Fingers curled toward the palm: no lifting or handling instruction. -->
+<g transform="translate(640 0)">
+ <ellipse cx="160" cy="221" rx="115" ry="148" fill="#e5eade"/>
+ <g transform="translate(24 20)" stroke="#a77460" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M95 357L95 300Q72 287 66 255L55 224Q49 205 64 197Q79 189 89 211L101 231L94 163Q91 133 116 130Q135 129 141 150Q144 122 166 124Q188 125 188 149Q199 134 217 141Q235 148 228 175Q244 173 247 192Q250 208 236 233L220 273Q211 300 186 314L185 357Z" fill="url(#skin)"/>
+  <path d="M112 162Q101 185 116 205Q133 218 145 200L148 167M149 155Q137 178 150 197Q169 211 181 194L189 164M189 163Q176 183 188 202Q203 216 218 196L226 176M224 196Q213 213 220 226" fill="none" stroke="#a77460" stroke-width="3"/>
+  <path d="M98 230Q126 210 149 233Q155 244 143 257L116 271M149 270Q174 255 197 267" fill="none" stroke="#bc8973" stroke-width="2.8"/>
+  <path d="M109 125Q103 108 112 99M157 112Q156 96 166 91M206 123Q213 107 224 109" stroke="#c2a16c" stroke-width="2.5" fill="none"/>
+ </g>
+ <circle cx="63" cy="43" r="22" fill="#6e8b75"/><text x="63" y="51" text-anchor="middle" font-size="24" fill="#fffaf0" font-family="Georgia,serif">3</text>
+</g>
+<rect width="960" height="420" fill="url(#grain)" pointer-events="none"/>
+</svg>

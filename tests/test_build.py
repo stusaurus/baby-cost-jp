@@ -166,6 +166,30 @@ class BuildTests(unittest.TestCase):
         self.assertIn('class="journal-tool-grid"',html)
         self.assertNotIn('data-affiliate=',html)
 
+    def test_grasp_science_figure_has_accessible_local_artwork(self):
+        from xml.etree import ElementTree as ET
+        html=(ROOT/"site/parenting/why-babies-grasp/index.html").read_text(encoding="utf-8")
+        self.assertIn('class="journal-science-figure"',html)
+        self.assertIn('journal-science-grasp.svg',html)
+        self.assertIn("家庭で反射を誘発して調べるための手順ではありません",html)
+        self.assertIn("https://www.childneuro.jp/about/6438/",html)
+        asset=ROOT/"site/static/journal-science-grasp.svg"
+        root=ET.parse(asset).getroot()
+        self.assertEqual(root.attrib["viewBox"],"0 0 960 420")
+        self.assertLess(asset.stat().st_size,20000)
+
+    def test_vision_science_figures_are_local_and_non_diagnostic(self):
+        from xml.etree import ElementTree as ET
+        for slug,key in (("baby-color-perception","color"),("baby-visual-illusion","binding")):
+            html=(ROOT/"site/parenting"/slug/"index.html").read_text(encoding="utf-8")
+            name=f"journal-science-{key}.svg"
+            self.assertIn(name,html)
+            self.assertIn('class="journal-science-figure"',html)
+            self.assertIn("判定",html)
+            asset=ROOT/"site/static"/name
+            self.assertEqual(ET.parse(asset).getroot().attrib["viewBox"],"0 0 960 420")
+            self.assertLess(asset.stat().st_size,20000)
+
     def test_journal_cover_uses_original_local_illustration(self):
         from xml.etree import ElementTree as ET
         html=(ROOT/"site/parenting/index.html").read_text(encoding="utf-8")
