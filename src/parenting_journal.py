@@ -102,13 +102,27 @@ def daily_discovery():
 def render_parenting_index():
     from .parenting_tools import outing_entry, age_entry
     from .render import static_version
-    def story_thumbnail(item):
-        if item["slug"]!="where-is-the-wipe":
-            return ""
-        filename="journal-comic-wipes-evening.svg"
-        return f'<img class="journal-comic-thumb" src="{SITE_URL}static/{filename}?v={static_version(filename)}" width="640" height="380" loading="lazy" decoding="async" alt="">'
-    entries=''.join(f'<a class="journal-story" href="{article_url(item)}" data-nav-source="parenting_index"><span class="journal-number">{item["number"]}</span><span><small>{esc(item["kind"])}</small><strong>{esc(item["title"])}</strong><span>{esc(item["lead"])}</span></span>{story_thumbnail(item)}<span aria-hidden="true">→</span></a>' for item in ARTICLES)
-    body=f'''<section class="journal-hero"><div class="section-kicker">LITTLE BABY JOURNAL</div><h1>赤ちゃんと、育つ毎日。</h1><p>知る、楽しむ、暮らしを整える。親子の日々に、小さな発見を。</p></section>{daily_discovery()}<section class="journal-contents" aria-labelledby="journal-list-title"><h2 id="journal-list-title">子育て読みもの</h2>{entries}</section>{outing_entry()}{age_entry()}<aside class="journal-policy"><h2>読みものについて</h2><p>科学の記事は根拠を確認し、創作は創作と明記します。医療監修を装わず、健康・発達の診断は行いません。商品比較は別の売り場から利用できます。</p><a href="{SITE_URL}diapers/" data-nav-source="journal_diaper_index" data-category-id="diapers">必要な用品を探す →</a></aside>'''
+
+    def story_link(item):
+        thumbnail=""
+        if item["slug"]=="where-is-the-wipe":
+            filename="journal-comic-wipes-evening.svg"
+            thumbnail=f'<img class="journal-comic-thumb" src="{SITE_URL}static/{filename}?v={static_version(filename)}" width="640" height="380" loading="lazy" decoding="async" alt="">'
+        return f'<a class="journal-story" href="{article_url(item)}" data-nav-source="parenting_index"><span class="journal-number">{item["number"]}</span><span><small>{esc(item["kind"])}</small><strong>{esc(item["title"])}</strong><span>{esc(item["lead"])}</span></span>{thumbnail}<span aria-hidden="true">→</span></a>'
+
+    def department(section_id, number, title, subtitle, kind):
+        entries="".join(story_link(item) for item in ARTICLES if item["kind"]==kind)
+        return f'<section id="{section_id}" class="journal-contents journal-department" aria-labelledby="{section_id}-title"><header class="journal-department-head"><span class="journal-department-number">{number}</span><div><h2 id="{section_id}-title">{esc(title)}</h2><p>{esc(subtitle)}</p></div></header>{entries}</section>'
+
+    body=f'''<div class="journal-magazine">
+    <header class="journal-hero journal-cover"><div class="journal-cover-edition"><span>LITTLE BABY JOURNAL</span><span>暮らしの読みもの</span></div><p class="journal-cover-eyebrow">知ること、笑うこと、暮らすこと。</p><h1>赤ちゃんと、<span>育つ毎日。</span></h1><p class="journal-cover-lead">小さな手の不思議から、家族の何気ない一日まで。<br>親子の日々に、小さな発見を。</p><div class="journal-cover-footer">科学 ／ 育児あるある ／ お世話 ／ 便利ツール</div></header>
+    <nav class="journal-magazine-nav" aria-label="読みものの目次"><a href="#journal-science">科学の不思議</a><a href="#journal-comics">育児あるある</a><a href="#journal-care">お世話の工夫</a><a href="#journal-tools">便利ツール</a></nav>
+    <div class="journal-magazine-daily">{daily_discovery()}</div>
+    {department("journal-science","01","赤ちゃんの科学","小さな体と、見ている世界の不思議。","赤ちゃんの科学")}
+    {department("journal-comics","02","育児あるある","家族の日常を、ちょっと笑える読みものに。","育児あるある")}
+    {department("journal-care","03","お世話の工夫","家族で使える、毎日の暮らしのヒント。","お世話ガイド")}
+    <section id="journal-tools" class="journal-contents journal-department journal-tool-department" aria-labelledby="journal-tools-title"><header class="journal-department-head"><span class="journal-department-number">04</span><div><h2 id="journal-tools-title">便利ツール</h2><p>おでかけの準備も、成長の記録も。</p></div></header><div class="journal-tool-grid">{outing_entry()}{age_entry()}</div></section>
+    <aside class="journal-policy"><h2>読みものについて</h2><p>科学の記事は根拠を確認し、創作は創作と明記します。医療監修を装わず、健康・発達の診断は行いません。商品比較は別の売り場から利用できます。</p><a href="{SITE_URL}diapers/" data-nav-source="journal_diaper_index" data-category-id="diapers">必要な用品を探す →</a></aside></div>'''
     return shell("赤ちゃんと、育つ毎日。｜育児の読みもの・赤ちゃんの科学","赤ちゃんの科学、育児の準備、日常の創作あるある。買い物以外でも楽しめる子育て読みもの。",body,SITE_URL+"parenting/")
 
 COMIC_WIPES_PANELS = (
