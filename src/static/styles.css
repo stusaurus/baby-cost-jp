@@ -673,3 +673,5 @@
 .journal-science-steps span{font-size:13px;line-height:1.65}
 .journal-science-figure figcaption{border-top:1px solid #d4c6aa;padding-top:12px;font-size:12px;line-height:1.8;color:#52685d}
 @media(max-width:350px){.journal-science-steps{gap:6px}.journal-science-steps span{font-size:12px}}
+
+.journal-science-steps-two{grid-template-columns:repeat(2,minmax(0,1fr))}
