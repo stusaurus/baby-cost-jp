@@ -94,6 +94,23 @@ ARTICLES = (
         "note": "これは日常を題材にしたオリジナルの創作です。実際の利用者の投稿・体験談ではありません。",
         "date": "2026-12-03",
     },
+    {
+        "slug": "winter-outing-preparation",
+        "kind": "お世話ガイド",
+        "number": "07",
+        "title": "冬のおでかけ、玄関で迷わない支度",
+        "lead": "前日のひと工夫で、朝の持ち物確認を短く。",
+        "intro": "寒い季節は、いつもの荷物に上着や季節の持ち物が加わります。家族で同じ準備の流れを共有して、出発直前の探し物を減らしてみませんか。",
+        "sections": (
+            ("前日：行き先と予定を確認", "移動時間、屋内で過ごす時間、立ち寄る場所を確認します。天気予報も見て、必要な着替えや雨具などを考えます。予定が変わったら持ち物リストも見直しましょう。"),
+            ("玄関：いつもの荷物と当日の荷物を分ける", "おむつやおしりふきなど、いつも持っていくものは外出用バッグへ。洗濯中の着替えや、その日に追加するものは別のメモにします。準備したバッグは赤ちゃんの手の届かない場所で管理します。"),
+            ("出発前：赤ちゃんと大人の持ち物を確認", "赤ちゃんの荷物だけでなく、鍵、財布、スマートフォン、交通系ICカードなども確認。家族で一緒にチェックしてから出発します。すべて買い足す必要はなく、まず家にあるものを使います。"),
+            ("帰宅後：次の外出のために", "使ったおむつや着替えを補充し、濡れたり汚れたりした物を取り出します。次に出かけるときのため、バッグに何が残っているか確認しておきます。"),
+        ),
+        "source": None,
+        "note": "編集部の持ち物整理・家事の工夫です。衣服の適正な枚数や温度、医療・健康上の判断を示す記事ではありません。",
+        "date": "2026-12-03",
+    },
 )
 CHECKED = "2026-12-02"
 
@@ -128,6 +145,7 @@ def render_parenting_index():
             "diaper-changing-station":("journal-care-station.svg",640,380),
             "where-is-the-wipe":("journal-comic-wipes-evening.svg",640,380),
             "outing-slippers":("journal-comic-outing-ready.svg",640,380),
+            "winter-outing-preparation":("journal-winter-outing.svg",640,380),
         }
         if item["slug"] in assets:
             filename,width,height=assets[item["slug"]]
@@ -143,6 +161,7 @@ def render_parenting_index():
     <header class="journal-hero journal-cover"><div class="journal-cover-edition"><span>LITTLE BABY JOURNAL</span><span>暮らしの読みもの</span></div><div class="journal-cover-spread"><div class="journal-cover-copy"><p class="journal-cover-eyebrow">知ること、笑うこと、暮らすこと。</p><h1>赤ちゃんと、<span>育つ毎日。</span></h1><p class="journal-cover-lead">小さな手の不思議から、家族の何気ない一日まで。<br>親子の日々に、小さな発見を。</p></div><img class="journal-cover-art" src="{SITE_URL}static/journal-cover-morning.svg?v={static_version('journal-cover-morning.svg')}" width="640" height="520" alt="" fetchpriority="high" decoding="async"></div><div class="journal-cover-footer">科学 ／ 育児あるある ／ お世話 ／ 便利ツール</div></header>
     <nav class="journal-magazine-nav" aria-label="読みものの目次"><a href="#journal-science">科学の不思議</a><a href="#journal-comics">育児あるある</a><a href="#journal-care">お世話の工夫</a><a href="#journal-tools">便利ツール</a></nav>
     <div class="journal-magazine-daily">{daily_discovery()}</div>
+    <aside class="journal-seasonal" aria-labelledby="journal-seasonal-title"><div class="section-kicker">SEASONAL NOTE / WINTER</div><div class="journal-seasonal-copy"><h2 id="journal-seasonal-title">冬のおでかけ支度</h2><p>いつものバッグに、冬のひと工夫。前日の準備から帰宅後の補充まで。</p><a href="{SITE_URL}parenting/winter-outing-preparation/" data-nav-source="journal_seasonal">冬の暮らしを読む →</a></div></aside>
     {department("journal-science","01","赤ちゃんの科学","小さな体と、見ている世界の不思議。","赤ちゃんの科学")}
     {department("journal-comics","02","育児あるある","家族の日常を、ちょっと笑える読みものに。","育児あるある")}
     {department("journal-care","03","お世話の工夫","家族で使える、毎日の暮らしのヒント。","お世話ガイド")}
@@ -209,10 +228,17 @@ def render_parenting_article(item):
         sections=grasp_illustration()+sections
     if item["slug"] in ("baby-color-perception","baby-visual-illusion"):
         sections=vision_illustration(item["slug"])+sections
+    if item["slug"]=="winter-outing-preparation":
+        from .render import static_version
+        name="journal-winter-outing.svg"
+        sections=f'<figure class="journal-seasonal-art"><img src="{SITE_URL}static/{name}?v={static_version(name)}" width="640" height="380" alt="玄関の棚に外出用バッグ、マフラー、手袋、持ち物メモが並ぶ。" decoding="async"><figcaption>家族で確認しやすい置き場所を決めておく、冬の支度のイメージ。</figcaption></figure>'+sections
     source=item["source"]
     references=f'<aside class="journal-source"><h2>参考資料</h2><p><a href="{esc(source[1])}" rel="noopener noreferrer">{esc(source[0])}</a></p><small>資料確認日：{CHECKED}</small></aside>' if source else ""
     related_items=sorted((other for other in ARTICLES if other["slug"]!=item["slug"]),key=lambda other:other["kind"]!=item["kind"])[:3]
     related=''.join(f'<li><a href="{article_url(other)}" data-nav-source="journal_related"><small>{esc(other["kind"])}</small><strong>{esc(other["title"])}</strong><span>{esc(other["lead"])}</span></a></li>' for other in related_items)
-    optional_tools=f'<aside class="journal-policy"><h2>必要な枚数を計算する</h2><p>手持ちと使用予定期間から、買い足す量を確認できます。</p><a href="{SITE_URL}diapers/" data-nav-source="journal_care_tools" data-category-id="diapers">おむつの条件別比較・計算へ →</a></aside>' if item["kind"]=="お世話ガイド" else ""
+    optional_tools=f'<aside class="journal-policy"><h2>必要な枚数を計算する</h2><p>手持ちと使用予定期間から、買い足す量を確認できます。</p><a href="{SITE_URL}diapers/" data-nav-source="journal_care_tools" data-category-id="diapers">おむつの条件別比較・計算へ →</a></aside>' if item["slug"]=="diaper-changing-station" else ""
+    if item["slug"]=="winter-outing-preparation":
+        from .parenting_tools import outing_entry
+        optional_tools=outing_entry()
     body=f'''<article class="journal-article"><a class="journal-back" href="{SITE_URL}parenting/">← 子育て読みもの</a><div class="section-kicker">{esc(item["kind"])}</div><h1>{esc(item["title"])}</h1><p class="journal-byline">ベビー用品比較 編集部 ｜ {item.get("date",CHECKED)}</p><p class="journal-lead">{esc(item["lead"])}</p><p>{esc(item["intro"])}</p>{sections}<p class="journal-disclosure">{esc(item["note"])}</p>{references}</article>{optional_tools}<nav class="journal-related" aria-label="関連記事"><h2>ほかの読みもの</h2><ul>{related}</ul></nav>'''
     return shell(item["title"]+"｜赤ちゃんと、育つ毎日。",item["lead"]+" "+item["intro"],body,article_url(item))
