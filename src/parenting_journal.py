@@ -105,9 +105,17 @@ def render_parenting_index():
 
     def story_link(item):
         thumbnail=""
-        if item["slug"]=="where-is-the-wipe":
-            filename="journal-comic-wipes-evening.svg"
-            thumbnail=f'<img class="journal-comic-thumb" src="{SITE_URL}static/{filename}?v={static_version(filename)}" width="640" height="380" loading="lazy" decoding="async" alt="">'
+        assets={
+            "why-babies-grasp":("journal-science-grasp.svg",960,420),
+            "baby-color-perception":("journal-science-color.svg",960,420),
+            "baby-visual-illusion":("journal-science-binding.svg",960,420),
+            "diaper-changing-station":("journal-care-station.svg",640,380),
+            "where-is-the-wipe":("journal-comic-wipes-evening.svg",640,380),
+        }
+        if item["slug"] in assets:
+            filename,width,height=assets[item["slug"]]
+            image_class="journal-comic-thumb" if item["slug"]=="where-is-the-wipe" else "journal-story-thumb"
+            thumbnail=f'<img class="{image_class}" src="{SITE_URL}static/{filename}?v={static_version(filename)}" width="{width}" height="{height}" loading="lazy" decoding="async" alt="">'
         return f'<a class="journal-story" href="{article_url(item)}" data-nav-source="parenting_index"><span class="journal-number">{item["number"]}</span><span><small>{esc(item["kind"])}</small><strong>{esc(item["title"])}</strong><span>{esc(item["lead"])}</span></span>{thumbnail}<span aria-hidden="true">→</span></a>'
 
     def department(section_id, number, title, subtitle, kind):
