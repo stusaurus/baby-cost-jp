@@ -161,7 +161,7 @@ class BuildTests(unittest.TestCase):
         for section in ("journal-science","journal-comics","journal-care","journal-tools"):
             self.assertEqual(html.count(f'id="{section}"'),1)
             self.assertIn(f'href="#{section}"',html)
-        self.assertEqual(html.count('class="journal-story"'),5)
+        self.assertEqual(html.count('class="journal-story"'),6)
         self.assertEqual(html.count('class="journal-comic-thumb"'),1)
         self.assertIn('class="journal-tool-grid"',html)
         self.assertNotIn('data-affiliate=',html)
@@ -199,6 +199,23 @@ class BuildTests(unittest.TestCase):
         asset=ROOT/"site/static/journal-cover-morning.svg"
         self.assertEqual(ET.parse(asset).getroot().attrib["viewBox"],"0 0 640 520")
         self.assertLess(asset.stat().st_size,20000)
+
+    def test_second_comic_has_three_original_panels_and_same_series(self):
+        from xml.etree import ElementTree as ET
+        html=(ROOT/"site/parenting/outing-slippers/index.html").read_text(encoding="utf-8")
+        index=(ROOT/"site/parenting/index.html").read_text(encoding="utf-8")
+        self.assertIn("LITTLE BABY COMICS / 02",html)
+        self.assertEqual(html.count('class="journal-comic-panel"'),3)
+        self.assertIn("実際の利用者の投稿・体験談ではありません",html)
+        self.assertIn("where-is-the-wipe/",html)
+        self.assertIn("outing-slippers/",index)
+        self.assertIn("journal-comic-outing-ready.svg",index)
+        for key in ("ready","door","slippers"):
+            name=f"journal-comic-outing-{key}.svg"
+            self.assertIn(name,html)
+            asset=ROOT/"site/static"/name
+            self.assertEqual(ET.parse(asset).getroot().attrib["viewBox"],"0 0 640 380")
+            self.assertLess(asset.stat().st_size,20000)
 
     def test_core_pages_exist(self):
         expected = [
