@@ -175,7 +175,8 @@ def render_parenting_article(item):
         sections=vision_illustration(item["slug"])+sections
     source=item["source"]
     references=f'<aside class="journal-source"><h2>参考資料</h2><p><a href="{esc(source[1])}" rel="noopener noreferrer">{esc(source[0])}</a></p><small>資料確認日：{CHECKED}</small></aside>' if source else ""
-    related=''.join(f'<li><a href="{article_url(other)}" data-nav-source="journal_related">{esc(other["title"])}</a></li>' for other in ARTICLES if other["slug"]!=item["slug"])
+    related_items=sorted((other for other in ARTICLES if other["slug"]!=item["slug"]),key=lambda other:other["kind"]!=item["kind"])[:3]
+    related=''.join(f'<li><a href="{article_url(other)}" data-nav-source="journal_related"><small>{esc(other["kind"])}</small><strong>{esc(other["title"])}</strong><span>{esc(other["lead"])}</span></a></li>' for other in related_items)
     optional_tools=f'<aside class="journal-policy"><h2>必要な枚数を計算する</h2><p>手持ちと使用予定期間から、買い足す量を確認できます。</p><a href="{SITE_URL}diapers/" data-nav-source="journal_care_tools" data-category-id="diapers">おむつの条件別比較・計算へ →</a></aside>' if item["kind"]=="お世話ガイド" else ""
     body=f'''<article class="journal-article"><a class="journal-back" href="{SITE_URL}parenting/">← 子育て読みもの</a><div class="section-kicker">{esc(item["kind"])}</div><h1>{esc(item["title"])}</h1><p class="journal-byline">ベビー用品比較 編集部 ｜ {CHECKED}</p><p class="journal-lead">{esc(item["lead"])}</p><p>{esc(item["intro"])}</p>{sections}<p class="journal-disclosure">{esc(item["note"])}</p>{references}</article>{optional_tools}<nav class="journal-related" aria-label="関連記事"><h2>ほかの読みもの</h2><ul>{related}</ul></nav>'''
     return shell(item["title"]+"｜赤ちゃんと、育つ毎日。",item["lead"]+" "+item["intro"],body,article_url(item))
