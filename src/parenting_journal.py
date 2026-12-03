@@ -78,6 +78,22 @@ ARTICLES = (
         "source": ("中央大学・生後半年未満の乳児における特徴統合能力（2023年12月6日、DOI: 10.1098/rspb.2023.2134）", "https://www.chuo-u.ac.jp/aboutus/communication/press/2023/12/68957/"),
         "note": "大学の研究発表を基にした一般的な科学の読み物です。医療監修・発達判定ではありません。",
     },
+    {
+        "slug": "outing-slippers",
+        "kind": "育児あるある",
+        "number": "06",
+        "title": "おでかけ前、最後のひとつ。",
+        "lead": "赤ちゃんの持ち物は、全部そろったはず。",
+        "intro": "今日は家族でおでかけ。忘れ物がないように、二人で持ち物を確認した。",
+        "sections": (
+            ("準備完了", "おむつ、おしりふき、着替え。よし、全部入れた！"),
+            ("いざ玄関へ", "「忘れ物なし！ 行こう！」二人で顔を見合わせ、玄関へ。"),
+            ("忘れていたもの", "……あれ？ 自分の足元、まだスリッパだった。赤ちゃんの準備は完璧。大人の準備は、あと一つ。"),
+        ),
+        "source": None,
+        "note": "これは日常を題材にしたオリジナルの創作です。実際の利用者の投稿・体験談ではありません。",
+        "date": "2026-12-03",
+    },
 )
 CHECKED = "2026-12-02"
 
@@ -111,6 +127,7 @@ def render_parenting_index():
             "baby-visual-illusion":("journal-science-binding.svg",960,420),
             "diaper-changing-station":("journal-care-station.svg",640,380),
             "where-is-the-wipe":("journal-comic-wipes-evening.svg",640,380),
+            "outing-slippers":("journal-comic-outing-ready.svg",640,380),
         }
         if item["slug"] in assets:
             filename,width,height=assets[item["slug"]]
@@ -139,13 +156,24 @@ COMIC_WIPES_PANELS = (
     ("evening", "夕方、バッグにも発見", "家族が外出用バッグにもう一袋のおしりふきを見つけ、買い物メモの項目を消す。"),
 )
 
+COMIC_OUTING_PANELS = (
+    ("ready", "準備完了", "緑の服と黄土色の服の親がバッグとチェックリストを確認する。"),
+    ("door", "いざ玄関へ", "二人がバッグを用意して玄関に向かう。"),
+    ("slippers", "忘れていたもの", "足元には室内用スリッパ。横には外出用の靴が置いてある。"),
+)
+
 def comic_wipes(item):
     from .render import static_version
+    outing=item["slug"]=="outing-slippers"
+    spec=COMIC_OUTING_PANELS if outing else COMIC_WIPES_PANELS
+    series="outing" if outing else "wipes"
+    episode="02" if outing else "01"
+    intro="完璧な準備、のはずが。" if outing else "今日も、家のどこかに一袋。"
     panels=[]
-    for i,((key,title,alt),(_,caption)) in enumerate(zip(COMIC_WIPES_PANELS,item["sections"],strict=True),1):
-        filename=f"journal-comic-wipes-{key}.svg"
+    for i,((key,title,alt),(_,caption)) in enumerate(zip(spec,item["sections"],strict=True),1):
+        filename=f"journal-comic-{series}-{key}.svg"
         panels.append(f'<figure class="journal-comic-panel" data-comic-panel="{key}"><div class="journal-comic-chapter"><span>0{i}</span><h3>{esc(title)}</h3></div><img src="{SITE_URL}static/{filename}?v={static_version(filename)}" width="640" height="380" alt="{esc(alt)}" {"fetchpriority=high" if i==1 else "loading=lazy"} decoding="async"><figcaption>{esc(caption)}</figcaption></figure>')
-    return f'<section class="journal-comic" aria-labelledby="comic-title"><div class="section-kicker">LITTLE BABY COMICS / 01</div><h2 id="comic-title">3コマで読む、育児あるある</h2><p class="journal-comic-intro">今日も、家のどこかに一袋。</p>{"".join(panels)}<p class="journal-comic-end">おしまい。</p><p class="journal-comic-credit">オリジナル創作・イラスト｜Little Baby Journal</p></section>'
+    return f'<section class="journal-comic" aria-labelledby="comic-title"><div class="section-kicker">LITTLE BABY COMICS / {episode}</div><h2 id="comic-title">3コマで読む、育児あるある</h2><p class="journal-comic-intro">{intro}</p>{"".join(panels)}<p class="journal-comic-end">おしまい。</p><p class="journal-comic-credit">オリジナル創作・イラスト｜Little Baby Journal</p></section>'
 
 def grasp_illustration():
     from .render import static_version
@@ -175,7 +203,7 @@ def vision_illustration(slug):
 
 def render_parenting_article(item):
     sections=''.join(f'<section><h2>{esc(title)}</h2><p>{esc(text)}</p></section>' for title,text in item["sections"])
-    if item["slug"]=="where-is-the-wipe":
+    if item["slug"] in ("where-is-the-wipe","outing-slippers"):
         sections=comic_wipes(item)
     if item["slug"]=="why-babies-grasp":
         sections=grasp_illustration()+sections
@@ -186,5 +214,5 @@ def render_parenting_article(item):
     related_items=sorted((other for other in ARTICLES if other["slug"]!=item["slug"]),key=lambda other:other["kind"]!=item["kind"])[:3]
     related=''.join(f'<li><a href="{article_url(other)}" data-nav-source="journal_related"><small>{esc(other["kind"])}</small><strong>{esc(other["title"])}</strong><span>{esc(other["lead"])}</span></a></li>' for other in related_items)
     optional_tools=f'<aside class="journal-policy"><h2>必要な枚数を計算する</h2><p>手持ちと使用予定期間から、買い足す量を確認できます。</p><a href="{SITE_URL}diapers/" data-nav-source="journal_care_tools" data-category-id="diapers">おむつの条件別比較・計算へ →</a></aside>' if item["kind"]=="お世話ガイド" else ""
-    body=f'''<article class="journal-article"><a class="journal-back" href="{SITE_URL}parenting/">← 子育て読みもの</a><div class="section-kicker">{esc(item["kind"])}</div><h1>{esc(item["title"])}</h1><p class="journal-byline">ベビー用品比較 編集部 ｜ {CHECKED}</p><p class="journal-lead">{esc(item["lead"])}</p><p>{esc(item["intro"])}</p>{sections}<p class="journal-disclosure">{esc(item["note"])}</p>{references}</article>{optional_tools}<nav class="journal-related" aria-label="関連記事"><h2>ほかの読みもの</h2><ul>{related}</ul></nav>'''
+    body=f'''<article class="journal-article"><a class="journal-back" href="{SITE_URL}parenting/">← 子育て読みもの</a><div class="section-kicker">{esc(item["kind"])}</div><h1>{esc(item["title"])}</h1><p class="journal-byline">ベビー用品比較 編集部 ｜ {item.get("date",CHECKED)}</p><p class="journal-lead">{esc(item["lead"])}</p><p>{esc(item["intro"])}</p>{sections}<p class="journal-disclosure">{esc(item["note"])}</p>{references}</article>{optional_tools}<nav class="journal-related" aria-label="関連記事"><h2>ほかの読みもの</h2><ul>{related}</ul></nav>'''
     return shell(item["title"]+"｜赤ちゃんと、育つ毎日。",item["lead"]+" "+item["intro"],body,article_url(item))
