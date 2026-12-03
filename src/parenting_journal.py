@@ -144,15 +144,39 @@ def grasp_illustration():
     filename="journal-science-grasp.svg"
     return f'''<figure class="journal-science-figure"><div class="section-kicker">SCIENCE NOTE / 01</div><h2>反射って、どんな仕組み？</h2><img src="{SITE_URL}static/{filename}?v={static_version(filename)}" width="960" height="420" alt="手のひらへの刺激、神経系の働き、指が曲がる反応を表す3つの概念図。" decoding="async"><ol class="journal-science-steps"><li><strong>刺激</strong><span>手のひらに刺激が加わる。</span></li><li><strong>神経系</strong><span>刺激に対する反応が生じる。</span></li><li><strong>反応</strong><span>指が曲がる。</span></li></ol><figcaption>手掌把握反射を理解するための編集部の模式図。神経経路や手の形を厳密に再現したものではありません。家庭で反射を誘発して調べるための手順ではありません。</figcaption></figure>'''
 
+def vision_illustration(slug):
+    from .render import static_version
+    figures={
+        "baby-color-perception": (
+            "color", "02", "色の変化を比べてみる",
+            "連続的な緑から青の色帯と、緑から別の緑への変化、緑から青への変化の2条件を示す。",
+            (("同じ色のまとまり","緑から別の緑への変化。"),("異なる色のまとまり","緑から青への変化。")),
+            "研究では2条件の色変化を見た乳児の脳血流反応を比較しました。図の色は説明用の例で、実験刺激・色差・測定値を再現していません。画面の色で発達を判定することはできません。",
+        ),
+        "baby-visual-illusion": (
+            "binding", "03", "色と動きが一つの知覚になるまで",
+            "赤と青の丸、左右方向の矢印、それらを対応づけた例を示す。",
+            (("色","色の情報を捉える。"),("動き","動く方向の情報を捉える。"),("組み合わせ","色と動きが一つの知覚にまとまる。")),
+            "特徴統合の意味を伝える編集部の概念図です。実験映像や錯視の再現ではありません。研究では色と運動方向の誤った組み合わせに関する反応が調べられました。個人の見え方や発達を判定する図ではありません。",
+        ),
+    }
+    key,number,title,alt,steps,note=figures[slug]
+    filename=f"journal-science-{key}.svg"
+    items="".join(f'<li><strong>{esc(label)}</strong><span>{esc(detail)}</span></li>' for label,detail in steps)
+    return f'<figure class="journal-science-figure"><div class="section-kicker">SCIENCE NOTE / {number}</div><h2>{esc(title)}</h2><img src="{SITE_URL}static/{filename}?v={static_version(filename)}" width="960" height="420" alt="{esc(alt)}" decoding="async"><ol class="journal-science-steps{" journal-science-steps-two" if len(steps)==2 else ""}">{items}</ol><figcaption>{esc(note)}</figcaption></figure>'
+
 def render_parenting_article(item):
     sections=''.join(f'<section><h2>{esc(title)}</h2><p>{esc(text)}</p></section>' for title,text in item["sections"])
     if item["slug"]=="where-is-the-wipe":
         sections=comic_wipes(item)
     if item["slug"]=="why-babies-grasp":
         sections=grasp_illustration()+sections
+    if item["slug"] in ("baby-color-perception","baby-visual-illusion"):
+        sections=vision_illustration(item["slug"])+sections
     source=item["source"]
     references=f'<aside class="journal-source"><h2>参考資料</h2><p><a href="{esc(source[1])}" rel="noopener noreferrer">{esc(source[0])}</a></p><small>資料確認日：{CHECKED}</small></aside>' if source else ""
-    related=''.join(f'<li><a href="{article_url(other)}" data-nav-source="journal_related">{esc(other["title"])}</a></li>' for other in ARTICLES if other["slug"]!=item["slug"])
+    related_items=sorted((other for other in ARTICLES if other["slug"]!=item["slug"]),key=lambda other:other["kind"]!=item["kind"])[:3]
+    related=''.join(f'<li><a href="{article_url(other)}" data-nav-source="journal_related"><small>{esc(other["kind"])}</small><strong>{esc(other["title"])}</strong><span>{esc(other["lead"])}</span></a></li>' for other in related_items)
     optional_tools=f'<aside class="journal-policy"><h2>必要な枚数を計算する</h2><p>手持ちと使用予定期間から、買い足す量を確認できます。</p><a href="{SITE_URL}diapers/" data-nav-source="journal_care_tools" data-category-id="diapers">おむつの条件別比較・計算へ →</a></aside>' if item["kind"]=="お世話ガイド" else ""
     body=f'''<article class="journal-article"><a class="journal-back" href="{SITE_URL}parenting/">← 子育て読みもの</a><div class="section-kicker">{esc(item["kind"])}</div><h1>{esc(item["title"])}</h1><p class="journal-byline">ベビー用品比較 編集部 ｜ {CHECKED}</p><p class="journal-lead">{esc(item["lead"])}</p><p>{esc(item["intro"])}</p>{sections}<p class="journal-disclosure">{esc(item["note"])}</p>{references}</article>{optional_tools}<nav class="journal-related" aria-label="関連記事"><h2>ほかの読みもの</h2><ul>{related}</ul></nav>'''
     return shell(item["title"]+"｜赤ちゃんと、育つ毎日。",item["lead"]+" "+item["intro"],body,article_url(item))

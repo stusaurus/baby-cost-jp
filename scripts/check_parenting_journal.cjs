@@ -114,7 +114,24 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
             await link.press('Enter');
             assert.equal(new URL(page.url()).pathname,prefix+'parenting/'+slug+'/');
             await verify();
-            assert.equal(await page.locator('.journal-related a').count(),4);
+            const related=page.locator('.journal-related a');
+            assert.equal(await related.count(),3);
+            const relatedHrefs=await related.evaluateAll(links=>links.map(el=>el.href));
+            assert.equal(new Set(relatedHrefs).size,3);
+            assert(!relatedHrefs.includes(page.url()));
+            assert.equal(await related.locator('strong').count(),3);
+            if(['why-babies-grasp','baby-color-perception','baby-visual-illusion'].includes(slug)){
+              assert.equal(await related.nth(0).locator('small').textContent(),'赤ちゃんの科学');
+              assert.equal(await related.nth(1).locator('small').textContent(),'赤ちゃんの科学');
+            }
+            if(['baby-color-perception','baby-visual-illusion'].includes(slug)){
+              const figure=page.locator('.journal-science-figure'),img=figure.locator('img');
+              assert.equal(await figure.count(),1);
+              assert.equal(await figure.locator('.journal-science-steps li').count(),slug==='baby-color-perception'?2:3);
+              await img.scrollIntoViewIfNeeded();await img.evaluate(el=>el.decode());
+              assert(await img.evaluate(el=>{const r=el.getBoundingClientRect();return el.complete&&el.naturalWidth>0&&el.naturalHeight>0&&el.alt.length>0&&Math.abs(r.width/r.height-960/420)<0.08}));
+              assert.match(await figure.locator('figcaption').textContent(),/判定/);
+            }
             if(slug==='why-babies-grasp'){
               assert.equal(await page.locator('.journal-source a').getAttribute('href'),'https://www.childneuro.jp/about/6438/');
               const figure=page.locator('.journal-science-figure'),img=figure.locator('img');
