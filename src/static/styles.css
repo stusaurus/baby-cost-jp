@@ -662,3 +662,14 @@
  .journal-department-head{gap:10px}
  .journal-department-number{font-size:28px;min-width:30px}
 }
+
+.journal-science-figure{margin:28px 0;padding:clamp(12px,3vw,24px);background:#f8f3e8;border:1px solid #d4c6aa;border-radius:4px}
+.journal-science-figure h2{margin:6px 0 14px}
+.journal-science-figure img{display:block;width:100%;height:auto;aspect-ratio:960/420;border:1px solid #d4c6aa;box-sizing:border-box}
+.journal-science-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0;margin:14px 0;list-style:none;counter-reset:science-step}
+.journal-science-steps li{min-width:0;display:grid;gap:4px;align-content:start;counter-increment:science-step}
+.journal-science-steps strong{font-size:15px;color:#294e50}
+.journal-science-steps strong::before{content:counter(science-step) ". ";font-family:Georgia,serif;color:#647e6b}
+.journal-science-steps span{font-size:13px;line-height:1.65}
+.journal-science-figure figcaption{border-top:1px solid #d4c6aa;padding-top:12px;font-size:12px;line-height:1.8;color:#52685d}
+@media(max-width:350px){.journal-science-steps{gap:6px}.journal-science-steps span{font-size:12px}}
