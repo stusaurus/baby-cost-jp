@@ -23,7 +23,7 @@
 <!-- Mother leaning toward the discovery -->
 <g transform="translate(132 171) rotate(8)">
  <path d="M-15 38l-4 25h37l-4-25" fill="#f2ceb3" stroke="#493e3b" stroke-width="2.5"/>
- <path d="M-64 149Q-65 60-28 54L-10 66H12L29 54Q65 59 76 153L68 193H-63Z" fill="#91aa97" stroke="#49665b" stroke-width="3"/>
+ <path d="M-64 149Q-65 60-28 54L-10 66H12L29 54Q65 59 76 153L68 252Q1 263-63 252Z" fill="#91aa97" stroke="#49665b" stroke-width="3"/>
  <path d="M-46 93q-8 35 6 75M40 112l13 43M-23 69q22 8 44 0" fill="none" stroke="#6e8a77" stroke-width="2" stroke-linecap="round"/>
  <path d="M48 79Q70 97 47 124L20 88L28 77L51 100" fill="#91aa97" stroke="#49665b" stroke-width="3" stroke-linejoin="round"/>
  <path d="M20 88L7 72Q2 63 8 61l7 8-1-12q4-4 6 4l4 11 8-4 3 5-7 9" fill="#f2ceb3" stroke="#493e3b" stroke-width="2" stroke-linejoin="round"/>
