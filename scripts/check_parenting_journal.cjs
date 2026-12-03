@@ -107,6 +107,14 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
           assert.equal(await seasonal.count(),1);
           assert.match(await seasonal.getAttribute('href'),/parenting\/winter-outing-preparation\/$/);
           assert(await seasonal.evaluate(el=>el.getBoundingClientRect().height>=44));
+          const winterThumb=page.locator('.journal-seasonal-thumb');
+          assert.equal(await winterThumb.count(),1);
+          await winterThumb.scrollIntoViewIfNeeded();await winterThumb.evaluate(el=>el.decode());
+          assert(await winterThumb.evaluate(el=>el.complete&&el.naturalWidth>0&&el.naturalHeight>0));
+          await seasonal.focus();await seasonal.press('Enter');
+          assert.equal(new URL(page.url()).pathname,prefix+'parenting/winter-outing-preparation/');
+          await page.locator('.journal-back').click();
+          assert.equal(new URL(page.url()).pathname,prefix+'parenting/');
 
           const daily=page.locator('[data-journal-daily]');
           assert.equal(await daily.locator('[data-daily-card]').count(),3);
@@ -154,7 +162,11 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
               assert(await img.evaluate(el=>{const r=el.getBoundingClientRect();return el.complete&&el.naturalWidth>0&&el.naturalHeight>0&&el.alt.length>0&&Math.abs(r.width/r.height-960/420)<0.08}));
               assert.match(await figure.locator('figcaption').textContent(),/判定/);
             }
+            if(slug==='outing-slippers'){
+              assert.equal(await related.locator('xpath=self::a[contains(@href,"winter-outing-preparation/")]').count(),1);
+            }
             if(slug==='winter-outing-preparation'){
+              assert.equal(await related.locator('xpath=self::a[contains(@href,"outing-slippers/")]').count(),1);
               const img=page.locator('.journal-seasonal-art img');
               assert.equal(await img.count(),1);
               await img.scrollIntoViewIfNeeded();await img.evaluate(el=>el.decode());
