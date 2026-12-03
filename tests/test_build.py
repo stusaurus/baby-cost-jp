@@ -166,6 +166,18 @@ class BuildTests(unittest.TestCase):
         self.assertIn('class="journal-tool-grid"',html)
         self.assertNotIn('data-affiliate=',html)
 
+    def test_grasp_science_figure_has_accessible_local_artwork(self):
+        from xml.etree import ElementTree as ET
+        html=(ROOT/"site/parenting/why-babies-grasp/index.html").read_text(encoding="utf-8")
+        self.assertIn('class="journal-science-figure"',html)
+        self.assertIn('journal-science-grasp.svg',html)
+        self.assertIn("家庭で反射を誘発して調べるための手順ではありません",html)
+        self.assertIn("https://www.childneuro.jp/about/6438/",html)
+        asset=ROOT/"site/static/journal-science-grasp.svg"
+        root=ET.parse(asset).getroot()
+        self.assertEqual(root.attrib["viewBox"],"0 0 960 420")
+        self.assertLess(asset.stat().st_size,20000)
+
     def test_core_pages_exist(self):
         expected = [
             "site/index.html",
