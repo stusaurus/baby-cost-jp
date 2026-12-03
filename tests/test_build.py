@@ -161,7 +161,7 @@ class BuildTests(unittest.TestCase):
         for section in ("journal-science","journal-comics","journal-care","journal-tools"):
             self.assertEqual(html.count(f'id="{section}"'),1)
             self.assertIn(f'href="#{section}"',html)
-        self.assertEqual(html.count('class="journal-story"'),6)
+        self.assertEqual(html.count('class="journal-story"'),7)
         self.assertEqual(html.count('class="journal-comic-thumb"'),1)
         self.assertIn('class="journal-tool-grid"',html)
         self.assertNotIn('data-affiliate=',html)
@@ -216,6 +216,20 @@ class BuildTests(unittest.TestCase):
             asset=ROOT/"site/static"/name
             self.assertEqual(ET.parse(asset).getroot().attrib["viewBox"],"0 0 640 380")
             self.assertLess(asset.stat().st_size,20000)
+
+    def test_winter_editorial_has_local_art_and_outing_tool(self):
+        from xml.etree import ElementTree as ET
+        html=(ROOT/"site/parenting/winter-outing-preparation/index.html").read_text(encoding="utf-8")
+        index=(ROOT/"site/parenting/index.html").read_text(encoding="utf-8")
+        self.assertIn('class="journal-seasonal"',index)
+        self.assertIn("winter-outing-preparation/",index)
+        self.assertIn("journal-winter-outing.svg",html)
+        self.assertIn("outing-checklist/",html)
+        self.assertIn("医療・健康上の判断を示す記事ではありません",html)
+        self.assertNotIn('class="journal-source"',html)
+        asset=ROOT/"site/static/journal-winter-outing.svg"
+        self.assertEqual(ET.parse(asset).getroot().attrib["viewBox"],"0 0 640 380")
+        self.assertLess(asset.stat().st_size,20000)
 
     def test_core_pages_exist(self):
         expected = [
