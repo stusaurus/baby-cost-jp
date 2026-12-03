@@ -701,3 +701,8 @@
 .journal-related li a strong{font:600 17px/1.55 var(--serif);text-decoration:underline;text-underline-offset:3px}
 .journal-related li a span{font-size:13px;line-height:1.65}
 .journal-related li a:hover,.journal-related li a:focus-visible{background:#edf2e9}
+
+/* Keep all editorial thumbnails distinct and uncropped, with readable titles. */
+.journal-story .journal-story-thumb{display:block;width:120px;height:auto;object-fit:contain;border:1px solid #c9bca5;border-radius:4px;flex-shrink:0;background:#f8f3e8}
+@media(max-width:520px){.journal-story .journal-story-thumb{width:80px}}
+@media(max-width:350px){.journal-story .journal-story-thumb{width:64px}}
