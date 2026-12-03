@@ -139,10 +139,17 @@ def comic_wipes(item):
         panels.append(f'<figure class="journal-comic-panel" data-comic-panel="{key}"><div class="journal-comic-chapter"><span>0{i}</span><h3>{esc(title)}</h3></div><img src="{SITE_URL}static/{filename}?v={static_version(filename)}" width="640" height="380" alt="{esc(alt)}" {"fetchpriority=high" if i==1 else "loading=lazy"} decoding="async"><figcaption>{esc(caption)}</figcaption></figure>')
     return f'<section class="journal-comic" aria-labelledby="comic-title"><div class="section-kicker">LITTLE BABY COMICS / 01</div><h2 id="comic-title">3コマで読む、育児あるある</h2><p class="journal-comic-intro">今日も、家のどこかに一袋。</p>{"".join(panels)}<p class="journal-comic-end">おしまい。</p><p class="journal-comic-credit">オリジナル創作・イラスト｜Little Baby Journal</p></section>'
 
+def grasp_illustration():
+    from .render import static_version
+    filename="journal-science-grasp.svg"
+    return f'''<figure class="journal-science-figure"><div class="section-kicker">SCIENCE NOTE / 01</div><h2>反射って、どんな仕組み？</h2><img src="{SITE_URL}static/{filename}?v={static_version(filename)}" width="960" height="420" alt="手のひらへの刺激、神経系の働き、指が曲がる反応を表す3つの概念図。" decoding="async"><ol class="journal-science-steps"><li><strong>刺激</strong><span>手のひらに刺激が加わる。</span></li><li><strong>神経系</strong><span>刺激に対する反応が生じる。</span></li><li><strong>反応</strong><span>指が曲がる。</span></li></ol><figcaption>手掌把握反射を理解するための編集部の模式図。神経経路や手の形を厳密に再現したものではありません。家庭で反射を誘発して調べるための手順ではありません。</figcaption></figure>'''
+
 def render_parenting_article(item):
     sections=''.join(f'<section><h2>{esc(title)}</h2><p>{esc(text)}</p></section>' for title,text in item["sections"])
     if item["slug"]=="where-is-the-wipe":
         sections=comic_wipes(item)
+    if item["slug"]=="why-babies-grasp":
+        sections=grasp_illustration()+sections
     source=item["source"]
     references=f'<aside class="journal-source"><h2>参考資料</h2><p><a href="{esc(source[1])}" rel="noopener noreferrer">{esc(source[0])}</a></p><small>資料確認日：{CHECKED}</small></aside>' if source else ""
     related=''.join(f'<li><a href="{article_url(other)}" data-nav-source="journal_related">{esc(other["title"])}</a></li>' for other in ARTICLES if other["slug"]!=item["slug"])
