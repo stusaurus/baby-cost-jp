@@ -52,7 +52,7 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
           const nav=page.locator('.journal-magazine-nav a');
           assert.equal(await nav.count(),4);
           for(const id of ['journal-science','journal-comics','journal-care','journal-tools']){
-            const link=nav.locator('xpath=self::a[@href="#'+id+'"]');
+            const link=page.locator('.journal-magazine-nav a[href="#'+id+'"]');
             const target=page.locator('#'+id);
             assert.equal(await target.count(),1);
             assert.equal(await link.count(),1);
