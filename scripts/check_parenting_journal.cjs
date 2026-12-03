@@ -49,6 +49,16 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
           };
           await verify();
           assert.equal(await page.locator('.journal-story').count(),5);
+          const cover=page.locator('.journal-cover-art');
+          assert.equal(await cover.count(),1);
+          await cover.evaluate(el=>el.decode());
+          const coverInfo=await cover.evaluate(el=>{const r=el.getBoundingClientRect(),copy=document.querySelector('.journal-cover-copy').getBoundingClientRect();return {complete:el.complete,natural:el.naturalWidth,width:r.width,height:r.height,below:r.top>=copy.bottom-1,beside:r.left>=copy.right-1};});
+          assert(coverInfo.complete&&coverInfo.natural>0&&coverInfo.width>0);
+          assert(Math.abs(coverInfo.width/coverInfo.height-640/520)<0.04);
+          assert(width<=680?coverInfo.below:coverInfo.beside);
+          assert.equal(await cover.getAttribute('alt'),'');
+          assert.equal(await page.locator('.journal-cover h1').count(),1);
+
           const nav=page.locator('.journal-magazine-nav a');
           assert.equal(await nav.count(),4);
           for(const id of ['journal-science','journal-comics','journal-care','journal-tools']){
