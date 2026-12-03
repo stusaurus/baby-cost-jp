@@ -155,6 +155,17 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(root.attrib["height"],"380")
             self.assertLess(asset.stat().st_size,20000)
 
+    def test_journal_magazine_contents_and_departments(self):
+        html=(ROOT/"site/parenting/index.html").read_text(encoding="utf-8")
+        self.assertIn('class="journal-magazine-nav"',html)
+        for section in ("journal-science","journal-comics","journal-care","journal-tools"):
+            self.assertEqual(html.count(f'id="{section}"'),1)
+            self.assertIn(f'href="#{section}"',html)
+        self.assertEqual(html.count('class="journal-story"'),5)
+        self.assertEqual(html.count('class="journal-comic-thumb"'),1)
+        self.assertIn('class="journal-tool-grid"',html)
+        self.assertNotIn('data-affiliate=',html)
+
     def test_core_pages_exist(self):
         expected = [
             "site/index.html",

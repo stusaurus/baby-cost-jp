@@ -49,6 +49,23 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
           };
           await verify();
           assert.equal(await page.locator('.journal-story').count(),5);
+          const nav=page.locator('.journal-magazine-nav a');
+          assert.equal(await nav.count(),4);
+          for(const id of ['journal-science','journal-comics','journal-care','journal-tools']){
+            const link=page.locator('.journal-magazine-nav a[href="#'+id+'"]');
+            const target=page.locator('#'+id);
+            assert.equal(await target.count(),1);
+            assert.equal(await link.count(),1);
+            assert(await link.evaluate(el=>el.getBoundingClientRect().height>=44));
+            await link.focus();await link.press('Enter');
+            assert.equal(new URL(page.url()).hash,'#'+id);
+          }
+          await page.evaluate(()=>{history.replaceState(null,'',location.pathname);document.documentElement.style.scrollBehavior='auto';document.body.style.scrollBehavior='auto';window.scrollTo(0,0)});
+          assert.equal(await page.locator('#journal-science .journal-story').count(),3);
+          assert.equal(await page.locator('#journal-comics .journal-story').count(),1);
+          assert.equal(await page.locator('#journal-care .journal-story').count(),1);
+          assert.equal(await page.locator('#journal-tools .journal-tool-grid > aside').count(),2);
+
           const thumb=page.locator('.journal-comic-thumb');
           async function checkComicImage(img, label){
             await img.scrollIntoViewIfNeeded();
