@@ -39,6 +39,18 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
           await page.locator('.editorial-entry').screenshot({path:output+'/'+engine+'-'+width+'-home-entry.png'});
           await entry.click();
           assert.equal(new URL(page.url()).pathname,prefix+'parenting/');
+          // WebKit can abort decode() if a lazy image's source is initialized by scroll.
+          // Wait for actual image load first, then require successful decode and geometry.
+          const decodeVisible=async img=>{
+            await img.scrollIntoViewIfNeeded();
+            await img.evaluate(el=>new Promise((resolve,reject)=>{
+              if(el.complete&&el.naturalWidth>0){resolve();return;}
+              const timer=setTimeout(()=>reject(new Error("Image did not load after scroll")),10000);
+              el.addEventListener("load",()=>{clearTimeout(timer);resolve()},{once:true});
+              el.addEventListener("error",()=>{clearTimeout(timer);reject(new Error("Image load failed"))},{once:true});
+            }));
+            await img.evaluate(el=>el.decode());
+          };
           const verify=async()=>{
             assert.equal(await page.locator('h1').count(),1);
             assert.equal(await page.locator('meta[name=robots]').getAttribute('content'),'index,follow');
@@ -51,7 +63,7 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
           assert.equal(await page.locator('.journal-story').count(),7);
           const cover=page.locator('.journal-cover-art');
           assert.equal(await cover.count(),1);
-          await cover.evaluate(el=>el.decode());
+          await decodeVisible(cover);
           const coverInfo=await cover.evaluate(el=>{const r=el.getBoundingClientRect(),copy=document.querySelector('.journal-cover-copy').getBoundingClientRect();return {complete:el.complete,natural:el.naturalWidth,width:r.width,height:r.height,below:r.top>=copy.bottom-1,beside:r.left>=copy.right-1};});
           assert(coverInfo.complete&&coverInfo.natural>0&&coverInfo.width>0);
           assert(Math.abs(coverInfo.width/coverInfo.height-640/520)<0.04);
@@ -78,8 +90,7 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
 
           const thumb=page.locator('.journal-comic-thumb');
           async function checkComicImage(img, label){
-            await img.scrollIntoViewIfNeeded();
-            await img.evaluate(el=>el.decode());
+            await decodeVisible(img);
             const info=await img.evaluate(el=>{
               const rect=el.getBoundingClientRect();
               return {complete:el.complete,naturalWidth:el.naturalWidth,naturalHeight:el.naturalHeight,width:rect.width,height:rect.height,declaredWidth:el.getAttribute('width'),declaredHeight:el.getAttribute('height'),alt:el.alt};
@@ -99,7 +110,7 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
           const thumbnails=page.locator('.journal-story-thumb');
           assert.equal(await thumbnails.count(),6);
           for(let i=0;i<6;i++){
-            const image=thumbnails.nth(i);await image.scrollIntoViewIfNeeded();await image.evaluate(el=>el.decode());
+            const image=thumbnails.nth(i);await decodeVisible(image);
             assert(await image.evaluate(el=>{const r=el.getBoundingClientRect();const w=Number(el.getAttribute('width')),h=Number(el.getAttribute('height'));return el.complete&&el.naturalWidth>0&&el.naturalHeight>0&&r.width>0&&r.height>0&&Math.abs((r.width-2)/(r.height-2)-w/h)<0.12&&el.alt===''}));
           }
           assert.equal(await page.locator('.journal-story img').count(),7);
@@ -109,7 +120,7 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
           assert(await seasonal.evaluate(el=>el.getBoundingClientRect().height>=44));
           const winterThumb=page.locator('.journal-seasonal-thumb');
           assert.equal(await winterThumb.count(),1);
-          await winterThumb.scrollIntoViewIfNeeded();await winterThumb.evaluate(el=>el.decode());
+          await decodeVisible(winterThumb);
           assert(await winterThumb.evaluate(el=>el.complete&&el.naturalWidth>0&&el.naturalHeight>0));
           await seasonal.focus();await seasonal.press('Enter');
           assert.equal(new URL(page.url()).pathname,prefix+'parenting/winter-outing-preparation/');
@@ -117,6 +128,7 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
           assert.equal(new URL(page.url()).pathname,prefix+'parenting/');
 
           const daily=page.locator('[data-journal-daily]');
+          await page.locator('[data-journal-daily][data-daily-ready="true"]').waitFor();
           assert.equal(await daily.locator('[data-daily-card]').count(),3);
           assert.equal(await daily.locator('[data-daily-card]:visible').count(),1);
           assert.equal(await daily.getAttribute('data-daily-ready'),'true');
@@ -135,6 +147,7 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
           await verify();
           await page.locator('.journal-back').click();
           assert.equal(new URL(page.url()).pathname,prefix+'parenting/');
+          await page.locator('[data-journal-daily][data-daily-ready="true"]').waitFor();
           assert.equal(await daily.locator('[data-daily-card]:visible a').getAttribute('href'),after);
           await page.screenshot({path:output+'/'+engine+'-'+width+'-index.png',fullPage:true});
           for(const slug of slugs){
@@ -158,7 +171,7 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
               const figure=page.locator('.journal-science-figure'),img=figure.locator('img');
               assert.equal(await figure.count(),1);
               assert.equal(await figure.locator('.journal-science-steps li').count(),slug==='baby-color-perception'?2:3);
-              await img.scrollIntoViewIfNeeded();await img.evaluate(el=>el.decode());
+              await decodeVisible(img);
               assert(await img.evaluate(el=>{const r=el.getBoundingClientRect();return el.complete&&el.naturalWidth>0&&el.naturalHeight>0&&el.alt.length>0&&Math.abs(r.width/r.height-960/420)<0.08}));
               assert.match(await figure.locator('figcaption').textContent(),/判定/);
             }
@@ -169,7 +182,7 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
               assert.equal(await related.locator('xpath=self::a[contains(@href,"outing-slippers/")]').count(),1);
               const img=page.locator('.journal-seasonal-art img');
               assert.equal(await img.count(),1);
-              await img.scrollIntoViewIfNeeded();await img.evaluate(el=>el.decode());
+              await decodeVisible(img);
               assert(await img.evaluate(el=>el.complete&&el.naturalWidth>0&&el.naturalHeight>0&&el.alt.length>0));
               assert.equal(await page.locator('.journal-policy a[href$="/outing-checklist/"]').count(),1);
               assert.equal(await page.locator('.journal-source').count(),0);
@@ -180,7 +193,7 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
               const figure=page.locator('.journal-science-figure'),img=figure.locator('img');
               assert.equal(await figure.count(),1);
               assert.equal(await figure.locator('.journal-science-steps li').count(),3);
-              await img.scrollIntoViewIfNeeded();await img.evaluate(el=>el.decode());
+              await decodeVisible(img);
               assert(await img.evaluate(el=>{const r=el.getBoundingClientRect();return el.complete&&el.naturalWidth>0&&el.naturalHeight>0&&el.alt.length>0&&Math.abs(r.width/r.height-960/420)<0.08}));
               assert.match(await figure.locator('figcaption').textContent(),/手順ではありません/);
             }
