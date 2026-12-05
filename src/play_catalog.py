@@ -9,7 +9,7 @@ URL = SITE_URL + BASE
 HARVARD = "https://developingchild.harvard.edu/key-concept/serve-and-return/"
 SAFETY = "https://www.cfa.go.jp/policies/child-safety-actions/handbook"
 AGES = {s[0]: s[1] for s in STAGES}
-PLAYS = tuple(dict(zip(("id","title","minutes","materials","steps","science","safety","motif"), row), stage=s[0], number=i+1)
+PLAYS = tuple(dict(zip(("id","title","minutes","materials","steps","science","safety","motif"), row), stage=s[0], number=i+1, place="indoor")
               for s, group in zip(STAGES, GROUPS) for i,row in enumerate(group))
 
 def page_url(stage):
@@ -36,7 +36,7 @@ def save(p):
     return f'<button class="play-save" type="button" data-play-save="{p["id"]}" aria-pressed="false" hidden>♡ 保存</button>'
 
 def grid_card(p):
-    return f'<article class="play-tile" data-play-id="{p["id"]}" data-stage="{p["stage"]}" data-minutes="{p["minutes"]}" data-tools="{int(bool(p["materials"]))}" data-place="indoor"><a href="{play_url(p)}">{art(p)}<div class="play-tile-copy">{badges(p)}<h3>{esc(p["title"])}</h3><p>{esc(p["steps"][1])}</p><span class="play-read">遊び方を見る →</span></div></a>{save(p)}</article>'
+    return f'<article class="play-tile" data-play-id="{p["id"]}" data-stage="{p["stage"]}" data-minutes="{p["minutes"]}" data-tools="{int(bool(p["materials"]))}" data-place="{p["place"]}"><a href="{play_url(p)}">{art(p)}<div class="play-tile-copy">{badges(p)}<h3>{esc(p["title"])}</h3><p>{esc(p["steps"][1])}</p><span class="play-read">遊び方を見る →</span></div></a>{save(p)}</article>'
 
 def age_links():
     return '<nav class="play-age-links" aria-label="月齢別の遊び">'+''.join(f'<a href="{page_url(s[0])}">{s[1]} <span>6つ →</span></a>' for s in STAGES)+'</nav>'
@@ -51,11 +51,11 @@ def render_index():
     options = '<option value="">すべての時期</option>'+''.join(f'<option value="{s[0]}">{s[1]}</option>' for s in STAGES)
     cards = ''.join(grid_card(p) for p in PLAYS)
     body=f'''<div class="play-book" data-play-catalog><a class="journal-back" href="{SITE_URL}parenting/">← 子育て読みもの</a>
-    <header class="play-hero"><div><p class="section-kicker">LITTLE PLAY BOOK / 01—30</p><h1>きょうは、<br>なにして遊ぼう？</h1><p>親子の遊び図鑑<br>小さな発見を、ふたりのペースで。</p><a href="#play-finder">遊びを探す ↓</a></div>{art(PLAYS[0])}</header>
+    <header class="play-hero"><div><p class="section-kicker">LITTLE PLAY BOOK / 01—30</p><h1><span>きょうは、</span><br><span>なにして遊ぼう？</span></h1><p>親子の遊び図鑑<br>小さな発見を、ふたりのペースで。</p><a href="#play-finder">遊びを探す ↓</a></div>{art(PLAYS[0])}</header>
     <section class="play-today" aria-labelledby="play-today-title"><p class="section-kicker">A LITTLE MOMENT</p><h2 id="play-today-title">今日のおすすめの遊び</h2><p data-play-today-note>月齢を選ぶと、この端末に保存された時期に合わせた遊びを紹介します。</p><div data-play-today-card></div><a href="{SITE_URL}parenting/age/">時期を保存・変更する →</a></section>
     <section><h2>月齢別の6つの遊び</h2>{age_links()}</section>
     <aside class="play-safety"><strong>はじめに、大切なこと</strong><p>{NOTE}</p><p>{COMMON}</p><a href="{SAFETY}">こども家庭庁・事故防止ハンドブック</a></aside>
-    <section id="play-finder"><h2>遊びを探す</h2><div class="play-filter" hidden data-play-controls><label for="play-age">対象月齢</label><select id="play-age">{options}</select><div class="play-checks"><label><input type="checkbox" id="play-no-tools"> 道具なし</label><label><input type="checkbox" id="play-short"> 3分以内</label><label><input type="checkbox" id="play-indoor"> 室内</label><label><input type="checkbox" id="play-saved"> 保存した遊び</label></div><button type="button" data-play-reset>条件を解除</button></div><p role="status" data-play-count>30種類の遊び</p><p role="status" data-play-status></p><p hidden data-play-empty>条件に合う遊びがありません。条件を変更してみてください。</p><div class="play-grid">{cards}</div></section>{related()}</div>{script()}'''
+    <section id="play-finder"><h2>遊びを探す</h2><div class="play-filter" hidden data-play-controls><label for="play-age">対象月齢</label><select id="play-age">{options}</select><div class="play-checks"><label><input type="checkbox" id="play-no-tools"> 道具なし</label><label><input type="checkbox" id="play-short"> 3分以内</label><label><input type="checkbox" id="play-indoor"> 室内（全30件対応）</label><label><input type="checkbox" id="play-saved"> 保存した遊び</label></div><button type="button" data-play-reset>条件を解除</button></div><p role="status" data-play-count>30種類の遊び</p><p role="status" data-play-status></p><p hidden data-play-empty>条件に合う遊びがありません。条件を変更してみてください。</p><div class="play-grid">{cards}</div></section>{related()}</div>{script()}'''
     return shell("赤ちゃんと親子の遊び図鑑｜月齢別30種類・道具なし・室内", "0か月〜2歳の親子の遊び30種類。月齢や道具なし、3分以内で探せる、遊び方と科学・安全のヒント付き図鑑。",body,URL)
 
 def render_stage(s):

@@ -836,3 +836,8 @@
 .play-today [data-play-today-card]>a{grid-template-columns:1fr}
 .play-today img{max-width:240px}
 }
+
+.play-hero h1 span{white-space:nowrap}
+@media(max-width:600px){.play-hero h1{font-size:clamp(24px,7.5vw,36px);letter-spacing:0}}
+@media(min-width:601px) and (max-width:950px){.play-hero{grid-template-columns:1fr}.play-hero img{max-width:440px}.play-hero h1{font-size:clamp(32px,5vw,48px)}}
+.play-chapter{scroll-margin-top:88px}

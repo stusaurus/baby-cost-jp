@@ -43,7 +43,7 @@ const key='baby_cost_age_navigation_v1';
         await page.goto(base+'parenting/play/'+stage+'/');
         assert.equal(await page.locator('.play-chapter').count(),6);
         assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-        for(const img of await page.locator('.play-chapter img').all()){await img.evaluate(e=>e.decode());assert(await img.evaluate(e=>e.naturalWidth>0));}
+        for(const img of await page.locator('.play-chapter img').all()){await img.evaluate(e=>{e.loading="eager";return e.decode()});assert(await img.evaluate(e=>e.naturalWidth>0));}
         await page.locator('.play-chapter').first().scroll_into_view_if_needed();
         await page.screenshot({path:path.join(evidence,name+'-'+width+'-'+stage+'.png')});
       }
