@@ -62,6 +62,7 @@ jobs:
           node scripts/check_nursery_guide.cjs
           node scripts/check_wipes_planner.cjs
           node scripts/check_parenting_journal.cjs
+          node scripts/check_age_navigation.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -80,4 +81,5 @@ jobs:
             nursery-qa-evidence
             wipes-qa-evidence
             parenting-qa-evidence
+            age-navigation-evidence
           if-no-files-found: error
