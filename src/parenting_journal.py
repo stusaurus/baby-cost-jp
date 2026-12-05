@@ -134,6 +134,7 @@ def daily_discovery():
 
 def render_parenting_index():
     from .parenting_tools import outing_entry, age_entry
+    from .age_navigation import entry
     from .render import static_version
 
     def story_link(item):
@@ -160,7 +161,8 @@ def render_parenting_index():
     body=f'''<div class="journal-magazine">
     <header class="journal-hero journal-cover"><div class="journal-cover-edition"><span>LITTLE BABY JOURNAL</span><span>暮らしの読みもの</span></div><div class="journal-cover-spread"><div class="journal-cover-copy"><p class="journal-cover-eyebrow">知ること、笑うこと、暮らすこと。</p><h1>赤ちゃんと、<span>育つ毎日。</span></h1><p class="journal-cover-lead">小さな手の不思議から、家族の何気ない一日まで。<br>親子の日々に、小さな発見を。</p></div><img class="journal-cover-art" src="{SITE_URL}static/journal-cover-morning.svg?v={static_version('journal-cover-morning.svg')}" width="640" height="520" alt="" fetchpriority="high" decoding="async"></div><div class="journal-cover-footer">科学 ／ 育児あるある ／ お世話 ／ 便利ツール</div></header>
     <nav class="journal-magazine-nav" aria-label="読みものの目次"><a href="#journal-science">科学の不思議</a><a href="#journal-comics">育児あるある</a><a href="#journal-care">お世話の工夫</a><a href="#journal-tools">便利ツール</a></nav>
-    <div class="journal-magazine-daily">{daily_discovery()}</div>
+    {entry()}
+    <div class="journal-magazine-daily" id="journal-daily">{daily_discovery()}</div>
     <aside class="journal-seasonal" aria-labelledby="journal-seasonal-title"><img class="journal-seasonal-thumb" src="{SITE_URL}static/journal-winter-outing.svg?v={static_version('journal-winter-outing.svg')}" width="640" height="380" loading="lazy" decoding="async" alt=""><div class="journal-seasonal-copy"><div class="section-kicker">SEASONAL NOTE / WINTER</div><h2 id="journal-seasonal-title">冬のおでかけ支度</h2><p>いつものバッグに、冬のひと工夫。前日の準備から帰宅後の補充まで。</p><a href="{SITE_URL}parenting/winter-outing-preparation/" data-nav-source="journal_seasonal">冬の暮らしを読む →</a></div></aside>
     {department("journal-science","01","赤ちゃんの科学","小さな体と、見ている世界の不思議。","赤ちゃんの科学")}
     {department("journal-comics","02","育児あるある","家族の日常を、ちょっと笑える読みものに。","育児あるある")}

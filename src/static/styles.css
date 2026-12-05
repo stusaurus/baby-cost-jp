@@ -721,3 +721,53 @@
 .journal-seasonal-thumb{display:block;width:100%;height:auto;aspect-ratio:640/380;border:1px solid #c5c9b8;box-sizing:border-box}
 .journal-seasonal-copy{min-width:0}
 @media(max-width:520px){.journal-seasonal{grid-template-columns:1fr;gap:12px}}
+
+/* Little Baby Journal: monthly reading guide, intentionally separate from the shop. */
+.age-entry,.age-journal{color:#294e50}
+.age-entry{max-width:900px;margin:28px auto;padding:24px;background:#f2eadb;border:1px solid #d7c8af;display:grid;gap:16px;grid-template-columns:1fr}
+.age-entry h2{font:600 clamp(23px,4vw,34px)/1.45 var(--serif);margin:5px 0}
+.age-entry p{margin:6px 0 12px;line-height:1.75}
+.age-primary,.age-save button,.age-resume button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:3px;background:#315a52;color:#fff;text-decoration:none;font-weight:650;border:1px solid #315a52;cursor:pointer;font:inherit}
+.age-primary{font-weight:650;gap:12px}
+.age-resume{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:16px;background:#e4ede4;border:1px solid #b8cdbd;margin:12px 0}
+.age-resume span{font-weight:650}
+.age-resume a{display:inline-flex;align-items:center;min-height:44px}
+.age-resume button,.age-save button[data-age-clear]{background:transparent;color:#315a52;border-color:#829a89}
+.age-journal{max-width:950px;margin:0 auto 44px}
+.age-journal .journal-back{display:inline-flex;align-items:center;min-height:44px}
+.age-index-hero{padding:clamp(24px,5vw,60px);background:#f3e9d8;border:1px solid #d7c8af;margin:12px 0 26px;position:relative}
+.age-index-hero h1,.age-stage-hero h1{font:600 clamp(31px,5vw,58px)/1.3 var(--serif);letter-spacing:.025em;margin:10px 0}
+.age-index-hero p,.age-stage-hero p{line-height:1.8}
+.age-index-hero .section-kicker{letter-spacing:.12em}
+.age-journal h2{font:600 clamp(21px,3vw,29px)/1.5 var(--serif);margin:12px 0}
+.age-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 28px}
+.age-card{display:flex;flex-direction:column;border:1px solid #d6cdc1;background:#fffaf2;color:#294e50;text-decoration:none;min-width:0;box-shadow:0 2px 0 #e5dfd4}
+.age-card img,.age-stage-hero img{width:100%;height:auto;aspect-ratio:16/9;display:block}
+.age-card>div{padding:12px;display:grid;grid-template-columns:1fr auto;gap:3px 6px;align-items:center}
+.age-card-label{font-size:18px;font-weight:750;grid-column:1}
+.age-card strong{font-size:13px;line-height:1.6;grid-column:1}
+.age-card-arrow{grid-column:2;grid-row:1 / span 2;font-size:20px}
+.age-card:hover,.age-card:focus-visible,.age-reading-link:hover{border-color:#557c69;background:#eaf1e7}
+.age-stage-hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:24px;padding:clamp(16px,4vw,36px);background:#f5ecdf;border:1px solid #d7c8af}
+.age-stage-hero img{border:1px solid #d7c8af}
+.age-stage-subtitle{font-size:clamp(19px,3vw,27px);font-family:var(--serif);font-weight:600;margin:12px 0}
+.age-stage-nav{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}
+.age-stage-nav a{display:flex;min-height:44px;align-items:center;justify-content:center;flex:1 1 90px;max-width:190px;padding:4px 9px;color:#315a52;border:1px solid #b6c9ba;text-decoration:none;font-size:14px;font-weight:650}
+.age-stage-nav a[aria-current="page"]{background:#315a52;color:#fff;border-color:#315a52}
+.age-save{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:16px 0}
+.age-save button:disabled{opacity:.75;cursor:default}
+.age-save span{font-size:13px;line-height:1.6}
+.age-note{padding:15px 18px;background:#e8eee6;border-left:4px solid #9ab49f;line-height:1.8;font-size:14px;margin:16px 0}
+.age-chapter{margin:28px 0;padding:24px 0 0;border-top:1px solid #c8d4c8;line-height:1.8}
+.age-chapter p{margin:8px 0 14px}
+.age-chapter details{font-size:14px;background:#f2ece0;padding:10px 14px}
+.age-chapter summary{min-height:34px;cursor:pointer;font-weight:650}
+.age-reading-link{display:grid;grid-template-columns:1fr auto;gap:1px 10px;min-height:60px;padding:12px 14px;border:1px solid #c8d4c8;color:#294e50;background:#fbfaf5;text-decoration:none;margin:8px 0}
+.age-reading-link small{grid-column:1;color:#58756b;font-size:12px}
+.age-reading-link strong{grid-column:1;line-height:1.6}
+.age-reading-link span{grid-column:2;grid-row:1 / span 2;align-self:center}
+.age-shopping{background:#f2eadb;border:1px solid #d7c8af;padding:20px}
+.age-journal a:focus-visible,.age-journal button:focus-visible,.age-entry a:focus-visible,.age-entry button:focus-visible{outline:3px solid #5b7968;outline-offset:3px}
+.age-journal [hidden],.age-entry [hidden]{display:none!important}
+@media(max-width:600px){.age-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.age-card:last-child{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;align-items:center}.age-card>div{padding:10px 8px}.age-card-label{font-size:16px}.age-card strong{font-size:12px}.age-stage-hero{grid-template-columns:1fr;gap:8px}.age-stage-hero img{max-height:260px;object-fit:contain}.age-entry{padding:18px}.age-chapter{margin:24px 0}.age-shopping{padding:15px}}
+@media(max-width:600px){.age-index-hero{padding:20px;margin:6px 0 18px}.age-index-hero h1{margin:6px 0}.age-index-hero p:last-child{margin-bottom:6px}.age-journal .age-card-grid{margin-top:12px}}

@@ -36,6 +36,7 @@ from src.render import (  # noqa: E402
     write_page,
 )
 from src.parenting_tools import OUTING_URL, render_outing_checklist, AGE_URL, render_baby_age
+from src.age_navigation import BASE as AGE_NAV_BASE, STAGES, stage_url, render_age_index, render_age_stage
 from src.parenting_journal import ARTICLES, article_url, render_parenting_index, render_parenting_article  # noqa: E402
 from src.nursery_guide import render_nursery_diaper_guide  # noqa: E402
 from src.type_guide import guide_available, render_m_diaper_type_guide  # noqa: E402
@@ -613,6 +614,11 @@ def main(fixture: bool = False, pages: int = 2):
     write_page(SITE_DIR / "index.html", home_html)
     write_page(SITE_DIR / "parenting" / "index.html", render_parenting_index())
     sitemap_urls.append(SITE_URL+"parenting/")
+    write_page(SITE_DIR / AGE_NAV_BASE / "index.html", render_age_index())
+    sitemap_urls.append(SITE_URL+AGE_NAV_BASE)
+    for stage in STAGES:
+        write_page(SITE_DIR / AGE_NAV_BASE / stage[0] / "index.html", render_age_stage(stage))
+        sitemap_urls.append(stage_url(stage))
     write_page(SITE_DIR / "parenting" / "outing-checklist" / "index.html", render_outing_checklist())
     sitemap_urls.append(OUTING_URL)
     write_page(SITE_DIR / "parenting" / "baby-age" / "index.html", render_baby_age())
