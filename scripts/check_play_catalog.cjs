@@ -20,12 +20,12 @@ const key='baby_cost_age_navigation_v1';
             if(fs.existsSync(file))await route.fulfill({path:file});else await route.abort();
           });
           await page.goto(base+'parenting/play/');
-          assert.equal(await page.locator('.play-tile:visible').count(),35);
+          assert.equal(await page.locator('.play-tile:visible').count(),45);
           assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-          await page.screenshot({path:path.join(evidence,name+'-'+width+'-cover.png')});
+          await page.screenshot({path:path.join(evidence,name+'-'+width+'-cover.jpg')});
           await page.evaluate(k=>localStorage.setItem(k,'6-8-months'),key);
           await page.reload();
-          assert.equal(await page.locator('.play-tile:visible').count(),7);
+          assert.equal(await page.locator('.play-tile:visible').count(),9);
           assert((await page.locator('[data-play-today-card] a').getAttribute('href')).includes('/6-8-months/'));
           await page.locator('#play-no-tools').check();await page.locator('#play-short').check();
           const first=page.locator('.play-tile:visible').first();
@@ -34,25 +34,38 @@ const key='baby_cost_age_navigation_v1';
           assert.equal(await page.locator('.play-tile:visible').count(),1);
           await first.locator('a').click();
           assert(page.url().endsWith('#'+id));
-          assert.equal(await page.locator('#'+id+' button').getAttribute('aria-pressed'),'true');
+          assert.equal(await page.locator('#'+id+' button[aria-pressed="true"]').getAttribute('aria-pressed'),'true');
           await page.locator('#'+id+' button').click();
           await page.goto(base+'parenting/play/');
           await page.locator('#play-saved').check();
           assert(await page.locator('[data-play-empty]').isVisible());
           await page.locator('[data-play-reset]').click();
-          assert.equal(await page.locator('.play-tile:visible').count(),35);
+          assert.equal(await page.locator('.play-tile:visible').count(),45);
+          for (const stage of stages) {
+            const cards=page.locator('.play-tile[data-stage="'+stage+'"]');
+            assert.equal(await cards.count(),9);
+            for (const card of await cards.all()) {
+              const id=await card.getAttribute('data-play-id');
+              assert.equal(await card.locator('a').getAttribute('href'),base+'parenting/play/'+stage+'/#'+id);
+            }
+          }
           for(const stage of stages){
             await page.goto(base+'parenting/play/'+stage+'/');
-            assert.equal(await page.locator('.play-chapter').count(),7);
+            assert.equal(await page.locator('.play-chapter').count(),9);
             assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
             for(const img of await page.locator('.play-chapter img').all()){await img.evaluate(e=>{e.loading="eager";return e.decode()});assert(await img.evaluate(e=>e.naturalWidth>0));}
-            await page.locator('.play-chapter').first().scrollIntoViewIfNeeded();
-            await page.screenshot({path:path.join(evidence,name+'-'+width+'-'+stage+'.png')});
+            const added=await page.locator('.play-chapter').all();
+            for (const chapter of added.slice(-2)) {
+              await chapter.scrollIntoViewIfNeeded();
+              assert(await chapter.getByRole('heading',{name:'安全のポイント'}).isVisible());
+              assert.equal(await chapter.locator('ol li').count(),3);
+            }
+            await page.screenshot({path:path.join(evidence,name+'-'+width+'-'+stage+'.jpg')});
           }
           assert.deepEqual(errors,[]);
         } finally { await page.close(); }
       }
     } finally { await browser.close(); }
   }
-  console.log('Play catalog: 30 chapter/browser/width checks plus filters and persistence passed');
+  console.log('Play catalog: 36 pages (index + 5 stages × 6 browser-width combinations), filters and persistence passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

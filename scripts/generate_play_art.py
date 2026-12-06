@@ -2,6 +2,7 @@
 from pathlib import Path
 import random
 from src.play_catalog_data import GROUPS
+from scripts.play_art_wave45 import expanded_vignette
 
 OUT=Path(__file__).resolve().parents[1]/"src/static"
 INK="#694e42"
@@ -71,6 +72,9 @@ def main():
     for i,group in enumerate(GROUPS):
         for j,row in enumerate(group):
             motif=row[-1]
+            if (original := expanded_vignette(motif)) is not None:
+                (OUT/f"play-{motif}.svg").write_text(original,encoding="utf-8")
+                continue
             rng=random.Random(i*6+j if j<6 else 1000+i*100+j)
             speck=''.join(f'<circle cx="{rng.randrange(18,462)}" cy="{rng.randrange(18,262)}" r="{rng.choice([1,1,2])}" fill="#bfa58b" opacity=".23"/>' for _ in range(70))
             svg=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280"><rect width="480" height="280" rx="24" fill="{palette[i]}"/><path d="M24 215Q100 190 186 213T456 206V256H24Z" fill="#e2d7bf" opacity=".48"/>{speck}<ellipse cx="240" cy="145" rx="155" ry="104" fill="#fffdf7" opacity=".56"/>{scene(motif)}<path d="M37 44q9 -8 18 0q-9 8 -18 0M432 237q9 -8 18 0q-9 8 -18 0" stroke="#bba78b" fill="none" stroke-width="2"/></svg>'

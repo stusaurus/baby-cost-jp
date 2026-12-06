@@ -8,10 +8,10 @@ from xml.etree import ElementTree as ET
 
 class PlayCatalogTests(unittest.TestCase):
     def test_data(self):
-        self.assertEqual(len(PLAYS),35)
-        self.assertEqual(len({p["id"] for p in PLAYS}),35)
-        self.assertEqual(Counter(p["stage"] for p in PLAYS),{s[0]:7 for s in STAGES})
-        self.assertEqual(len({p["motif"] for p in PLAYS}),35)
+        self.assertEqual(len(PLAYS),45)
+        self.assertEqual(len({p["id"] for p in PLAYS}),45)
+        self.assertEqual(Counter(p["stage"] for p in PLAYS),{s[0]:9 for s in STAGES})
+        self.assertEqual(len({p["motif"] for p in PLAYS}),45)
         for p in PLAYS:
             self.assertEqual(len(p["steps"]),3)
             self.assertTrue(p["science"] and p["safety"] and p["minutes"]>0)
@@ -22,7 +22,7 @@ class PlayCatalogTests(unittest.TestCase):
         for s in STAGES:
             stage=render_stage(s)
             self.assertIn(page_url(s[0]),render_age_stage(s))
-            self.assertEqual(stage.count('class="play-chapter"'),7)
+            self.assertEqual(stage.count('class="play-chapter"'),9)
             self.assertIn('rel="canonical" href="'+page_url(s[0])+'"',stage)
             self.assertIn('こども家庭庁',stage)
             self.assertNotIn('data-affiliate',stage)

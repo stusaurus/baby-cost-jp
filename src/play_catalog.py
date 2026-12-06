@@ -71,6 +71,8 @@ def render_stage(s):
     guidance=f'<a href="https://www.cdc.gov/act-early/milestones/{s[6]}.html">米国CDC：{s[1]}の目安に関連する発達と遊びの資料（英語）</a>'
     if s[0]=="1-2-years":
         guidance += ' ／ <a href="https://www.cdc.gov/act-early/milestones/15-months.html">15か月の資料</a>'
+    if s[0]=="3-5-months":
+        guidance += ' ／ <a href="https://www.healthychildren.org/English/ages-stages/baby/sleep/Pages/Back-to-Sleep-Tummy-to-Play.aspx">米国小児科学会：起きているときのうつぶせ遊び（英語）</a>'
     body=f'''<div class="play-book" data-play-catalog><a class="journal-back" href="{URL}">← 親子の遊び図鑑</a><header class="play-hero"><div><p class="section-kicker">LITTLE PLAY BOOK / {s[1]}</p><h1>{s[1]}の<br>親子の遊び</h1><p>今のわが子と楽しむ{len(plays)}つのアイデア。</p></div>{art(plays[0])}</header><aside class="play-safety"><strong>月齢は目安です</strong><p>{NOTE}</p><p>{COMMON}</p></aside><section class="play-toc"><h2>今日のひとつを選ぶ</h2><ol>{toc}</ol></section><p role="status" data-play-status></p>{''.join(chapter(p) for p in plays)}
-    <aside id="play-sources" class="play-sources"><h2>参考資料</h2><ul><li>{guidance}：遊びと発達の観察</li><li><a href="{HARVARD}">ハーバード大学 Center on the Developing Child：応答的なやりとり（英語）</a>：声・表情・共同の関心</li><li><a href="{SAFETY}">こども家庭庁：こどもの事故防止ハンドブック</a>：窒息・誤飲・転落の予防</li></ul><p>2026年12月5日資料確認。遊びは編集部による独自の提案で、発達効果を保証するものではありません。医療監修・発達検査ではありません。</p></aside>{age_links()}{related(s[0])}</div>{script()}'''
+    <aside id="play-sources" class="play-sources"><h2>参考資料</h2><ul><li>{guidance}：遊びと発達の観察</li><li><a href="{HARVARD}">ハーバード大学 Center on the Developing Child：応答的なやりとり（英語）</a>：声・表情・共同の関心</li><li><a href="{SAFETY}">こども家庭庁：こどもの事故防止ハンドブック</a>：窒息・誤飲・転落の予防</li></ul><p>2026年12月6日資料確認。遊びは編集部による独自の提案で、発達効果を保証するものではありません。医療監修・発達検査ではありません。</p></aside>{age_links()}{related(s[0])}</div>{script()}'''
     return shell(f"{s[1]}の赤ちゃんとの遊び{len(plays)}選｜親子の遊び図鑑", f"{s[1]}に合わせた親子の室内遊び{len(plays)}種類。"+ "、".join(p["title"] for p in plays)+"など、遊び方と安全のポイントを紹介。",body,page_url(s[0]))
