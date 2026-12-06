@@ -20,12 +20,12 @@ const key='baby_cost_age_navigation_v1';
             if(fs.existsSync(file))await route.fulfill({path:file});else await route.abort();
           });
           await page.goto(base+'parenting/play/');
-          assert.equal(await page.locator('.play-tile:visible').count(),45);
+          assert.equal(await page.locator('.play-tile:visible').count(),55);
           assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
           await page.screenshot({path:path.join(evidence,name+'-'+width+'-cover.jpg')});
           await page.evaluate(k=>localStorage.setItem(k,'6-8-months'),key);
           await page.reload();
-          assert.equal(await page.locator('.play-tile:visible').count(),9);
+          assert.equal(await page.locator('.play-tile:visible').count(),11);
           assert((await page.locator('[data-play-today-card] a').getAttribute('href')).includes('/6-8-months/'));
           await page.locator('#play-no-tools').check();await page.locator('#play-short').check();
           const first=page.locator('.play-tile:visible').first();
@@ -40,10 +40,10 @@ const key='baby_cost_age_navigation_v1';
           await page.locator('#play-saved').check();
           assert(await page.locator('[data-play-empty]').isVisible());
           await page.locator('[data-play-reset]').click();
-          assert.equal(await page.locator('.play-tile:visible').count(),45);
+          assert.equal(await page.locator('.play-tile:visible').count(),55);
           for (const stage of stages) {
             const cards=page.locator('.play-tile[data-stage="'+stage+'"]');
-            assert.equal(await cards.count(),9);
+            assert.equal(await cards.count(),11);
             for (const card of await cards.all()) {
               const id=await card.getAttribute('data-play-id');
               assert.equal(await card.locator('a').getAttribute('href'),base+'parenting/play/'+stage+'/#'+id);
@@ -51,7 +51,7 @@ const key='baby_cost_age_navigation_v1';
           }
           for(const stage of stages){
             await page.goto(base+'parenting/play/'+stage+'/');
-            assert.equal(await page.locator('.play-chapter').count(),9);
+            assert.equal(await page.locator('.play-chapter').count(),11);
             assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
             for(const img of await page.locator('.play-chapter img').all()){await img.evaluate(e=>{e.loading="eager";return e.decode()});assert(await img.evaluate(e=>e.naturalWidth>0));}
             const added=await page.locator('.play-chapter').all();
