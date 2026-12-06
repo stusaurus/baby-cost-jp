@@ -1,5 +1,6 @@
 """Original editorial play ideas. Times are optional browsing estimates, not targets."""
 # id, title, minutes, materials (empty = no tools), steps, science, safety, motif
+# Keep activity IDs and illustration motifs unique across all age groups.
 GROUPS = (
 (
 ("hello-face","こんにちは、にっこり",2,"",("起きている赤ちゃんを安全な床にあおむけに寝かせ、大人はそばで顔を見せる。","穏やかな声であいさつし、表情をゆっくり変える。","目をそらしたら待ち、また見てくれたら笑顔を返す。"),"顔や声は身近な人とのやりとりの手がかり。表情を返してもらうことがうれしい赤ちゃんもいます。","顔を近づけすぎず、鼻や口を覆わない。反応がなくても続ける必要はありません。","smile"),
