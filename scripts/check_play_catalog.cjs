@@ -20,12 +20,12 @@ const key='baby_cost_age_navigation_v1';
             if(fs.existsSync(file))await route.fulfill({path:file});else await route.abort();
           });
           await page.goto(base+'parenting/play/');
-          assert.equal(await page.locator('.play-tile:visible').count(),30);
+          assert.equal(await page.locator('.play-tile:visible').count(),35);
           assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
           await page.screenshot({path:path.join(evidence,name+'-'+width+'-cover.png')});
           await page.evaluate(k=>localStorage.setItem(k,'6-8-months'),key);
           await page.reload();
-          assert.equal(await page.locator('.play-tile:visible').count(),6);
+          assert.equal(await page.locator('.play-tile:visible').count(),7);
           assert((await page.locator('[data-play-today-card] a').getAttribute('href')).includes('/6-8-months/'));
           await page.locator('#play-no-tools').check();await page.locator('#play-short').check();
           const first=page.locator('.play-tile:visible').first();
@@ -40,10 +40,10 @@ const key='baby_cost_age_navigation_v1';
           await page.locator('#play-saved').check();
           assert(await page.locator('[data-play-empty]').isVisible());
           await page.locator('[data-play-reset]').click();
-          assert.equal(await page.locator('.play-tile:visible').count(),30);
+          assert.equal(await page.locator('.play-tile:visible').count(),35);
           for(const stage of stages){
             await page.goto(base+'parenting/play/'+stage+'/');
-            assert.equal(await page.locator('.play-chapter').count(),6);
+            assert.equal(await page.locator('.play-chapter').count(),7);
             assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
             for(const img of await page.locator('.play-chapter img').all()){await img.evaluate(e=>{e.loading="eager";return e.decode()});assert(await img.evaluate(e=>e.naturalWidth>0));}
             await page.locator('.play-chapter').first().scrollIntoViewIfNeeded();
