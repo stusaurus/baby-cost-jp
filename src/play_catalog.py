@@ -31,7 +31,7 @@ def script():
 
 def entry(stage=None):
     href=page_url(stage) if stage else URL
-    return f'<aside class="play-entry"><div><span class="section-kicker">LITTLE PLAY BOOK</span><h2>今日は、なにして遊ぼう？</h2><p>道具がなくても、ほんの数分でも。親子の遊び図鑑から、今日のひとつを見つけよう。</p><a href="{href}">{f"この時期の{COUNTS[stage]}つの遊び" if stage else f"{TOTAL}の遊びを探す"} →</a></div>{art(PLAYS[1])}</aside>'
+    return f'<aside class="play-entry"><div><span class="section-kicker">LITTLE PLAY BOOK</span><h2>今日は、なにして遊ぼう？</h2><p>道具がなくても、ほんの数分でも。親子の遊び図鑑から、今日のひとつを見つけよう。</p><a href="{href}">{f"この時期の遊び{COUNTS[stage]}選" if stage else f"{TOTAL}の遊びを探す"} →</a></div>{art(PLAYS[1])}</aside>'
 
 def badges(p):
     return f'<p class="play-tags"><span>{esc(AGES[p["stage"]])}目安</span><span>約{p["minutes"]}分</span><span>{"道具なし" if not p["materials"] else "身近な道具"}</span><span>室内</span></p>'

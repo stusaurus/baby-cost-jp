@@ -10,7 +10,7 @@ test('filters, age-aware daily, persistence and empty states',()=>{
   w.localStorage.setItem('baby_cost_age_navigation_v1','6-8-months');
   w.eval(js);
   const visible=()=>[...d.querySelectorAll('[data-play-id]')].filter(c=>!c.hidden);
-  assert.equal(visible().length,11);
+  assert.equal(visible().length,13);
   assert(d.querySelector('[data-play-today-card] a').href.includes('/6-8-months/'));
   d.querySelector('#play-no-tools').click();
   assert(visible().length>0&&visible().every(c=>c.dataset.tools==='0'));
@@ -24,6 +24,6 @@ test('filters, age-aware daily, persistence and empty states',()=>{
   assert.equal(visible().length,0);
   assert.equal(d.querySelector('[data-play-empty]').hidden,false);
   d.querySelector('[data-play-reset]').click();
-  assert.equal(visible().length,55);
+  assert.equal(visible().length,65);
   dom.window.close();
 });
