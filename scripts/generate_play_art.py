@@ -4,6 +4,7 @@ import random
 from src.play_catalog_data import GROUPS
 from scripts.play_art_wave45 import expanded_vignette
 from scripts.play_art_wave55 import wave55
+from scripts.play_art_wave75 import wave75
 from scripts.play_art_wave65 import wave65
 
 OUT=Path(__file__).resolve().parents[1]/"src/static"
@@ -74,7 +75,7 @@ def main():
     for i,group in enumerate(GROUPS):
         for j,row in enumerate(group):
             motif=row[-1]
-            if (original := wave65(motif) or wave55(motif) or expanded_vignette(motif)) is not None:
+            if (original := wave75(motif) or wave65(motif) or wave55(motif) or expanded_vignette(motif)) is not None:
                 (OUT/f"play-{motif}.svg").write_text(original,encoding="utf-8")
                 continue
             rng=random.Random(i*6+j if j<6 else 1000+i*100+j)

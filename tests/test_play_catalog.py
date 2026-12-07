@@ -8,10 +8,10 @@ from xml.etree import ElementTree as ET
 
 class PlayCatalogTests(unittest.TestCase):
     def test_data(self):
-        self.assertEqual(len(PLAYS),65)
-        self.assertEqual(len({p["id"] for p in PLAYS}),65)
-        self.assertEqual(Counter(p["stage"] for p in PLAYS),{s[0]:13 for s in STAGES})
-        self.assertEqual(len({p["motif"] for p in PLAYS}),65)
+        self.assertEqual(len(PLAYS),75)
+        self.assertEqual(len({p["id"] for p in PLAYS}),75)
+        self.assertEqual(Counter(p["stage"] for p in PLAYS),{s[0]:15 for s in STAGES})
+        self.assertEqual(len({p["motif"] for p in PLAYS}),75)
         for p in PLAYS:
             self.assertEqual(len(p["steps"]),3)
             self.assertTrue(p["science"] and p["safety"] and p["minutes"]>0)
@@ -30,8 +30,8 @@ class PlayCatalogTests(unittest.TestCase):
             "wipe-a-floor-circle": "洗剤、水、除菌シートは使わない",
             "first-crayon-different-lines": "表示の対象年齢を守り",
         }
-        self.assertTrue(all(len(g) == 13 for g in GROUPS))
-        added = [p for group in GROUPS for p in group[-2:]]
+        self.assertTrue(all(len(g) == 15 for g in GROUPS))
+        added = [p for group in GROUPS for p in group[11:13]]
         self.assertEqual(set(wanted), {p[0] for p in added})
         figs = set()
         for slug, title, minutes, materials, steps, background, safety, motif in added:
@@ -43,13 +43,26 @@ class PlayCatalogTests(unittest.TestCase):
             figs.add(art.read_bytes())
         self.assertEqual(len(figs), 10)
 
+    def test_wave75_distinction_and_safe_materials(self):
+        from src.play_catalog_data import GROUPS
+        passgates = {'quiet-rain-together': '雷', 'same-face-turned-side': '頭を回さない', 'my-fingers-open-close': '手を開かせたり', 'soft-toy-touchdown-sound': '投げたり落としたり', 'toy-top-and-shallow-dip': '抜けなくなる穴', 'look-under-your-hand': '視界や口を覆わない', 'soft-ball-between-big-blocks': '重ねない', 'page-trace-big-shape': '鋭い角', 'block-as-boat-pretend': '本物の水', 'long-short-air-lines': '腕を引いたり'}
+        assert all(len(row) == 15 for row in GROUPS)
+        self.assertEqual(set(passgates), {r[0] for g in GROUPS for r in g[-2:]})
+        for g in GROUPS:
+            for slug,title,n,things,steps,science,safety,motif in g[-2:]:
+                self.assertIn(passgates[slug],safety)
+                self.assertTrue(all(steps) and not any(x in science for x in ("効果があります","できるはず")))
+                self.assertEqual(slug,motif)
+                t=(ROOT/"src"/"static"/f"play-{slug}.svg").read_text()
+                self.assertTrue(t.startswith("<svg") and "<script" not in t and "href=" not in t)
+
     def test_crosslinks(self):
         index=render_index()
         self.assertIn(URL,render_age_index())
         for s in STAGES:
             stage=render_stage(s)
             self.assertIn(page_url(s[0]),render_age_stage(s))
-            self.assertEqual(stage.count('class="play-chapter"'),13)
+            self.assertEqual(stage.count('class="play-chapter"'),15)
             self.assertIn('rel="canonical" href="'+page_url(s[0])+'"',stage)
             self.assertIn('こども家庭庁',stage)
             self.assertNotIn('data-affiliate',stage)
