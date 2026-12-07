@@ -1,6 +1,6 @@
 """Editorial content: independent from product data and affiliate ranking."""
 from .config import SITE_URL
-from .render import shell, esc
+from .render import shell, esc, static_version
 
 ARTICLES = (
     {
@@ -226,28 +226,31 @@ def vision_illustration(slug):
 
 def render_parenting_article(item):
     sections=''.join(f'<section><h2>{esc(title)}</h2><p>{esc(text)}</p></section>' for title,text in item["sections"])
+    opening = ""
     if item["slug"] in ("where-is-the-wipe","outing-slippers"):
         sections=comic_wipes(item)
     if item["slug"]=="why-babies-grasp":
-        sections=grasp_illustration()+sections
+        opening=grasp_illustration()
     if item["slug"] in ("baby-color-perception","baby-visual-illusion"):
-        sections=vision_illustration(item["slug"])+sections
+        opening=vision_illustration(item["slug"])
+    if item["slug"]=="diaper-changing-station":
+        name="journal-care-station.svg"
+        opening=f'<figure class="journal-seasonal-art"><img src="{SITE_URL}static/{name}?v={static_version(name)}" width="640" height="380" alt="おむつとおしりふきを一か所にまとめた、お世話の準備のイラスト。" decoding="async"></figure>'
     if item["slug"]=="winter-outing-preparation":
-        from .render import static_version
         name="journal-winter-outing.svg"
-        sections=f'<figure class="journal-seasonal-art"><img src="{SITE_URL}static/{name}?v={static_version(name)}" width="640" height="380" alt="玄関の棚に外出用バッグ、マフラー、手袋、持ち物メモが並ぶ。" decoding="async"><figcaption>家族で確認しやすい置き場所を決めておく、冬の支度のイメージ。</figcaption></figure>'+sections
+        opening=f'<figure class="journal-seasonal-art"><img src="{SITE_URL}static/{name}?v={static_version(name)}" width="640" height="380" alt="玄関の棚に外出用バッグ、マフラー、手袋、持ち物メモが並ぶ。" decoding="async"><figcaption>家族で確認しやすい置き場所を決めておく、冬の支度のイメージ。</figcaption></figure>'
     source=item["source"]
     references=f'<aside class="journal-source"><h2>参考資料</h2><p><a href="{esc(source[1])}" rel="noopener noreferrer">{esc(source[0])}</a></p><small>資料確認日：{CHECKED}</small></aside>' if source else ""
     related_pair={"outing-slippers":"winter-outing-preparation","winter-outing-preparation":"outing-slippers"}
     preferred=related_pair.get(item["slug"])
     related_items=sorted((other for other in ARTICLES if other["slug"]!=item["slug"]),key=lambda other:(other["kind"]!=item["kind"],other["slug"]!=preferred))[:3]
     related=''.join(f'<li><a href="{article_url(other)}" data-nav-source="journal_related"><small>{esc(other["kind"])}</small><strong>{esc(other["title"])}</strong><span>{esc(other["lead"])}</span></a></li>' for other in related_items)
-    optional_tools=f'<aside class="journal-policy"><h2>必要な枚数を計算する</h2><p>手持ちと使用予定期間から、買い足す量を確認できます。</p><a href="{SITE_URL}diapers/" data-nav-source="journal_care_tools" data-category-id="diapers">おむつの条件別比較・計算へ →</a></aside>' if item["slug"]=="diaper-changing-station" else ""
+    optional_tools=f'<aside class="journal-policy"><h2>必要な枚数を計算する</h2><p>手持ちと使用予定期間から、買い足す量を確認できます。</p><a href="{SITE_URL}diapers/" data-nav-source="journal_care_tools" data-category-id="diapers">おむつの条件別比較・計算へ →</a><a href="{SITE_URL}wipes/#wipes-plan" data-nav-source="journal_care_tools" data-category-id="wipes">おしりふきの買い足し枚数を計算 →</a></aside>' if item["slug"]=="diaper-changing-station" else ""
     if item["slug"]=="winter-outing-preparation":
         from .parenting_tools import outing_entry
         optional_tools=outing_entry()
     from .play_catalog import entry as play_entry
     if item["kind"] in ("赤ちゃんの科学", "育児あるある"):
         optional_tools += play_entry()
-    body=f'''<article class="journal-article"><a class="journal-back" href="{SITE_URL}parenting/">← 子育て読みもの</a><div class="section-kicker">{esc(item["kind"])}</div><h1>{esc(item["title"])}</h1><p class="journal-byline">ベビー用品比較 編集部 ｜ {item.get("date",CHECKED)}</p><p class="journal-lead">{esc(item["lead"])}</p><p>{esc(item["intro"])}</p>{sections}<p class="journal-disclosure">{esc(item["note"])}</p>{references}</article>{optional_tools}<nav class="journal-related" aria-label="関連記事"><h2>ほかの読みもの</h2><ul>{related}</ul></nav>'''
+    body=f'''<article class="journal-article"><header class="story-heading"><a class="journal-back" href="{SITE_URL}parenting/">子育て読みもの</a><span class="story-kind">{esc(item["kind"])}</span><h1>{esc(item["title"])}</h1><p class="journal-lead">{esc(item["lead"])}</p><p class="journal-byline">ベビー用品比較 編集部 ｜ {item.get("date",CHECKED)}</p></header>{opening}<p>{esc(item["intro"])}</p>{sections}<p class="journal-disclosure">{esc(item["note"])}</p>{references}</article>{optional_tools}<nav class="journal-related" aria-label="関連記事"><h2>ほかの読みもの</h2><ul>{related}</ul></nav>'''
     return shell(item["title"]+"｜赤ちゃんと、育つ毎日。",item["lead"]+" "+item["intro"],body,article_url(item))
