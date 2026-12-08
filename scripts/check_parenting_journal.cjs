@@ -5,7 +5,7 @@ const http=require('node:http');
 const path=require('node:path');
 const {chromium,webkit}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const site=path.resolve('site'),prefix='/baby-cost-jp/',output='parenting-qa-evidence';
-const scienceSlugs=['why-babies-grasp','baby-color-perception','baby-visual-illusion','baby-hears-vowel-sounds','baby-searches-hidden-toys','baby-crawling-to-walking'];
+const scienceSlugs=['why-babies-grasp','baby-color-perception','baby-visual-illusion','baby-hears-vowel-sounds','baby-searches-hidden-toys','baby-crawling-to-walking','baby-taking-turns-with-voices'];
 const comicSlugs=['where-is-the-wipe','outing-slippers'];
 const careSlugs=['diaper-changing-station','winter-outing-preparation'];
 const slugs=[...scienceSlugs,...comicSlugs,...careSlugs];
@@ -187,6 +187,17 @@ const slugs=[...scienceSlugs,...comicSlugs,...careSlugs];
               assert.equal(await page.locator('.journal-source a').count(),4);
               assert.match(await page.locator('.journal-disclosure').innerText(),/段差.*勧めたりするものではありません/);
               assert.equal(await page.locator('.play-entry a[href$="/parenting/play/"]').count(),1);
+            }
+            if(slug==='baby-taking-turns-with-voices'){
+              const figure=page.locator('.journal-science-figure'),img=figure.locator('img');
+              await decodeVisible(img);
+              assert.match(await img.getAttribute('alt'),/赤ちゃんの声、大人の声、また赤ちゃんの声/);
+              assert.equal(await figure.locator('.journal-science-steps-two li').count(),2);
+              assert(await img.evaluate(el=>{const r=el.getBoundingClientRect();return el.naturalWidth>0&&el.getAttribute('width')==='960'&&el.getAttribute('height')==='420'&&Math.abs(r.width/r.height-960/420)<0.08}));
+              assert.equal(await page.locator('.journal-source a').count(),3);
+              assert.match(await figure.locator('figcaption').textContent(),/秒数の目安ではありません/);
+              assert.equal(await page.locator('.play-entry a[href$="/parenting/play/"]').count(),1);
+              if(width===390)await figure.screenshot({path:output+'/'+engine+'-390-voice-turns.png'});
             }
             if(slug==='outing-slippers'){
               assert.equal(await related.locator('xpath=self::a[contains(@href,"winter-outing-preparation/")]').count(),1);

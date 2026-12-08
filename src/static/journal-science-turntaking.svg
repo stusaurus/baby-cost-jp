@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" role="img" aria-labelledby="title desc">
+<title id="title">ふたりの声が交代する</title>
+<desc id="desc">同じ床で向き合う赤ちゃんと大人。赤ちゃん、大人、赤ちゃんと、声が短い間をはさんで交代する一例を、下の二つの帯に示しています。</desc>
+<defs>
+ <linearGradient id="room" x2=".9" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f1e9d6"/><stop offset="1" stop-color="#e7d7bd"/></linearGradient>
+ <linearGradient id="skin" x2=".75" y2="1"><stop stop-color="#ffe0bb"/><stop offset="1" stop-color="#dc9476"/></linearGradient>
+ <linearGradient id="ocean" x2=".65" y2="1"><stop stop-color="#71a4a0"/><stop offset="1" stop-color="#356f6d"/></linearGradient>
+ <linearGradient id="clay" x2=".55" y2="1"><stop stop-color="#cb8573"/><stop offset="1" stop-color="#a55753"/></linearGradient>
+ <linearGradient id="day" x2="0" y2="1"><stop stop-color="#fff4d0"/><stop offset="1" stop-color="#fff1cc" stop-opacity="0"/></linearGradient>
+ <pattern id="cloth" patternUnits="userSpaceOnUse" width="8" height="7"><path d="M1 0 2 3M6 3l1 2" stroke="#f6e6c7" stroke-opacity=".3" stroke-width=".8"/></pattern>
+</defs>
+<rect width="960" height="420" rx="22" fill="#f9f3e8"/>
+<rect x="18" y="18" width="924" height="275" rx="18" fill="url(#room)"/>
+<path d="M30 236H930V274Q929 282 921 282H38Q30 280 30 274Z" fill="#dfc5a5"/>
+<rect x="385" y="35" width="192" height="142" rx="68" fill="url(#day)"/>
+<path d="M481 39v111m-83-36h170" stroke="#fff8df" stroke-opacity=".65" stroke-width="4"/>
+<path d="m376 156-84 81h381l-83-81Z" fill="#fff4d0" opacity=".32"/>
+<g fill="none" stroke="#f2dcc0" stroke-width="2"><path d="m59 252 189 0m473 0h182m-809 21h153m480 1h114"/></g>
+<ellipse cx="473" cy="250" rx="313" ry="24" fill="#bd9979" opacity=".27"/>
+<path d="M186 249c73-22 468-22 575 0 33 7 20 16-4 19-119 15-469 15-568 0-31-5-35-12-3-19Z" fill="#eee2bd"/>
+<path d="M186 249c73-22 468-22 575 0 33 7 20 16-4 19-119 15-469 15-568 0-31-5-35-12-3-19Z" fill="url(#cloth)"/>
+<!-- Baby on the left, balanced and seated, with the adult within reach. -->
+<ellipse cx="308" cy="257" rx="91" ry="11" fill="#9c765a" opacity=".24"/>
+<path d="M272 177q14-28 56-20 20 7 32 25l-5 45q-50 19-82-5-12-15-1-45Z" fill="url(#ocean)" stroke="#315b57" stroke-width="2.7"/>
+<path d="M274 194q13 21 34 24m24-39 9 31" stroke="#a5c3b1" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M304 220q-36-7-52 13l-10 14q12 15 45 5l31-16 21 9 31 3q13-6 7-14-20-19-52-19" fill="#598887" stroke="#315b57" stroke-width="2.7" stroke-linejoin="round"/>
+<path d="M246 239q-15 1-23 10-4 9 10 12 16 4 29-12" fill="url(#skin)" stroke="#a76459" stroke-width="2.4"/>
+<path d="M357 240q16-4 25 4 2 9-12 13-18 3-25-9" fill="url(#skin)" stroke="#a76459" stroke-width="2.4"/>
+<path d="M344 184q10 13 28 12l17-5q14-1 13 7-4 11-26 16-25 6-42-10" fill="url(#skin)" stroke="#a76459" stroke-width="2.3" stroke-linecap="round"/>
+<path d="M277 122q9-33 39-38 28-4 44 15 15 15 8 35l9 9q4 6-7 8-1 20-17 23l-30 2q-31-8-42-29Z" fill="url(#skin)" stroke="#9d6154" stroke-width="2.8" stroke-linejoin="round"/>
+<path d="M281 137q-7-4-8-19 2-22 19-32 25-14 50-6l15 10q-10 6-20 6-24 1-29-4-5 17-23 30Z" fill="#5e4137"/>
+<path d="M292 90q17-10 36-7m-33 12q10-6 20-6" stroke="#a66f51" fill="none" stroke-linecap="round" stroke-width="2"/>
+<path d="M295 132q-16-10-17 4 2 15 14 15" fill="url(#skin)" stroke="#a76459" stroke-width="2.1"/>
+<path d="M346 129q5-4 10 0" stroke="#3a3331" fill="none" stroke-width="3" stroke-linecap="round"/>
+<path d="M357 150q9-4 12 1-4 9-11 4" fill="#a95955"/>
+<circle cx="346" cy="146" r="7" fill="#d8776d" opacity=".38"/>
+<!-- Adult, seated at the child's level. No props, restraints or tutorial cues. -->
+<ellipse cx="674" cy="260" rx="103" ry="11" fill="#9c765a" opacity=".23"/>
+<path d="M632 203q25-25 64-12l37 22 34 33q9 13-19 16l-97-6-74-5q-22-3-15-13 10-18 64-33Z" fill="#55594e" stroke="#3f4943" stroke-width="3"/>
+<path d="M597 237q31-13 63-9l47 15m-9-22 31 25" fill="none" stroke="#8b8f78" stroke-width="3" stroke-linecap="round"/>
+<path d="M646 127q17-8 43 5 34 11 34 38l-7 48q-36 13-81 1l-28-54q18-30 39-38Z" fill="url(#clay)" stroke="#89504c" stroke-width="3"/>
+<path d="M647 150q17 22 32 8m13 15 7 31m-64-17 8 15" stroke="#edaf95" fill="none" stroke-width="2.7" stroke-linecap="round"/>
+<path d="M619 178q-21 26-50 35-19 5-27 14-3 4 4 9 10 3 31-2 49-15 66-44" fill="url(#skin)" stroke="#a76459" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M646 125l-11 22q4 11 22 11l15-17-1-20" fill="url(#skin)" stroke="#a76459" stroke-width="2"/>
+<path d="M641 65q-34 4-42 26-4 9-4 21l-8 10q-2 6 9 7l5 13q11 12 36 5 26-11 30-27 15-16 12-32-6-20-38-23Z" fill="url(#skin)" stroke="#9d6154" stroke-width="2.9" stroke-linejoin="round"/>
+<path d="M597 106q-9-13-4-24 11-25 42-31 31-6 43 13 21 6 16 31-3 15-16 27l-14 20-9-12q5-16 8-23-14-9-19-25-21 18-47 24Z" fill="#514037"/>
+<path d="M605 82q20-20 45-20m-22 18q18-11 31-9" fill="none" stroke="#7b6051" stroke-linecap="round" stroke-width="2"/>
+<path d="M661 119q9-12 14-4 3 8-8 15" fill="url(#skin)" stroke="#a76459" stroke-width="2"/>
+<path d="M602 105q6-4 11 0m-13 25q6 3 11-1" fill="none" stroke="#413635" stroke-width="2.8" stroke-linecap="round"/>
+<circle cx="614" cy="122" r="7" fill="#d8776d" opacity=".30"/>
+<!-- Symbols of voices: same stroke weight at article and card sizes. -->
+<g stroke="#367775" fill="none" stroke-width="5" stroke-linecap="round"><path d="M390 136q9 4 15 0t15 0t15 0"/><path d="M394 148q13 4 24-2" opacity=".50"/></g>
+<g stroke="#ae5a56" fill="none" stroke-width="5" stroke-linecap="round"><path d="M525 112q7-3 14 1t15 0t13 0"/><path d="M535 124q12 4 23 0" opacity=".53"/></g>
+<g fill="#fff5d6" stroke="#bb9670" stroke-width="1.6"><circle cx="467" cy="131" r="3.2"/><circle cx="483" cy="131" r="3.2"/><circle cx="499" cy="131" r="3.2"/></g>
+<rect x="18" y="305" width="924" height="98" rx="17" fill="#f3e9d9" stroke="#dfceb8"/>
+<g font-family="sans-serif" font-size="20" font-weight="700"><text x="45" y="346" fill="#2e655f">赤ちゃん</text><text x="45" y="379" fill="#8d4644">大人</text></g>
+<g stroke="#d7c6b3" stroke-width="3" stroke-linecap="round"><path d="M156 339h740m-740 33h740"/></g>
+<g stroke="#dfcebb" stroke-width="2" stroke-dasharray="3 6"><path d="M365 322v66m74-66v66m196-66v66m57-66v66"/></g>
+<g fill="#4d8c87" stroke="#316964" stroke-width="2"><rect x="190" y="328" width="175" height="22" rx="11"/><rect x="693" y="328" width="167" height="22" rx="11"/></g>
+<rect x="439" y="361" width="196" height="22" rx="11" fill="#bb7366" stroke="#9a514b" stroke-width="2"/>
+<g fill="none" stroke="#fff8e5" stroke-width="2" opacity=".75" stroke-linecap="round"><path d="M264 339l5-4 5 6 5-3 5 2 5-3 6 2m461 0 5-4 5 6 5-3 5 2 5-3 6 2m-266 33 5-4 5 6 5-3 5 2 5-3 6 2"/></g>
+</svg>

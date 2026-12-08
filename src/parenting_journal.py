@@ -182,6 +182,28 @@ ARTICLES = (
         "checked": "2026-12-08",
         "daily": False,
     },
+    {
+        "slug": "baby-taking-turns-with-voices",
+        "kind": "赤ちゃんの科学",
+        "number": "11",
+        "title": "「あー」のあとに、もうひと声。赤ちゃんとの声のやりとり",
+        "lead": "言葉になる前から続く、声と声のあいだの小さなやりとり。",
+        "intro": "赤ちゃんが「あー」と声を出し、大人が「あー」と返す。少し静かになってから、赤ちゃんがまた声を出す。言葉の意味を伝える前にも、声が重なったり、間があいたりしながら、二人のやりとりが続きます。",
+        "sections": (
+            ("声が重なるときも、間があくときも", "12組の母子が遊ぶ様子を、生後3〜18か月の6時点で追った研究があります。声が重なる場面と、一方の声が終わってから相手が声を出すまでの間を分けて調べました。この研究では、生後9・12か月の赤ちゃんの間は生後5か月のときより長めでした。月齢が上がるほどすぐ返すようになる、という単純な変化ではなかったのです。家庭で測る目安ではありません。"),
+            ("声に続けて返すと、声の形が変わることも", "別の実験では、生後9か月半ごろの乳児60人を対象に、母親が赤ちゃんの声の直後に返す条件と、別の親子のやりとりで記録されたタイミングに沿って返す条件を比べました。直後に返した条件では、聞いた声と似た音の組み立て方が、その場の喃語（「ばば」など、言葉になる前の声）に現れました。同じ声をそのまままねたという結果ではなく、長期的に言葉の発達が早まるかを調べた実験でもありません。"),
+            ("返事がなくても、やりとりは続く", "顔が合ったときに短く声を返す。静かになったら少し待ってみる。それだけでも普段のやりとりになります。赤ちゃんが声を返すとは限らず、表情が変わることも、視線をそらすこともあります。毎回返事をする必要も、間の長さを測ったり、声を出すよう促し続けたりする必要もありません。発達や聞こえ方が気になるときは、家で確かめようとせず、乳幼児健診や小児科で相談してください。"),
+        ),
+        "source": ("Hilbrink・Gattis・Levinson｜母子の声の交代を追った縦断研究（2015年、本文・図4）", "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2015.01492/full"),
+        "additional_sources": (
+            ("Goldstein・Schwade｜返すタイミングと喃語の変化（2008年、著者所属大学掲載の原著PDF）", "https://bpb-us-e1.wpmucdn.com/blogs.cornell.edu/dist/0/5427/files/2022/01/2008-Goldstein-Schwade-Psych_Sci.pdf"),
+            ("米国国立聴覚・伝達障害研究所（NIDCD）｜ことばの発達と個人差", "https://www.nidcd.nih.gov/health/speech-and-language"),
+        ),
+        "note": "一般向けの研究紹介です。返事の回数や速さを試験・訓練・発達判定に使うものではありません。",
+        "date": "2026-12-09",
+        "checked": "2026-12-09",
+        "daily": False,
+    },
 )
 CHECKED = "2026-12-02"
 
@@ -218,6 +240,7 @@ def render_parenting_index():
             "baby-hears-vowel-sounds":("journal-science-listening.svg",960,420),
             "baby-searches-hidden-toys":("journal-science-hidden.svg",960,420),
             "baby-crawling-to-walking":("journal-science-movement.svg",960,420),
+            "baby-taking-turns-with-voices":("journal-science-turntaking.svg",960,420),
             "diaper-changing-station":("journal-care-station.svg",640,380),
             "where-is-the-wipe":("journal-comic-wipes-evening.svg",640,380),
             "outing-slippers":("journal-comic-outing-ready.svg",640,380),
@@ -310,6 +333,12 @@ def science_illustration(slug):
             (("手と膝で支える", "目が床に近く、手と膝が床に触れる。"), ("足で支える", "目の位置が高くなり、体を支えるのは足。")),
             "二つの姿勢を比べた編集部の概念図です。試験の坂や測定値、生後の順番を表した図ではありません。",
         ),
+        "baby-taking-turns-with-voices": (
+            "turntaking", "07", "声が行き来する",
+            "向き合う赤ちゃんと大人。下には、赤ちゃんの声、大人の声、また赤ちゃんの声が間を挟んで続く一例が、二段の帯で描かれています。",
+            (("交代する声", "赤ちゃん、大人、また赤ちゃんと、声が続く。"), ("声のあいだ", "静かになることも、声が重なることも。")),
+            "あるやりとりを模式化した編集部のイラストです。帯の長さは録音、測定値、返事を待つ秒数の目安ではありません。",
+        ),
     }
     key,number,title,alt,steps,note=figures[slug]
     filename=f"journal-science-{key}.svg"
@@ -322,7 +351,7 @@ def render_parenting_article(item):
         sections=comic_wipes(item)
     if item["slug"]=="why-babies-grasp":
         sections=grasp_illustration()+sections
-    if item["slug"] in ("baby-color-perception","baby-visual-illusion","baby-hears-vowel-sounds","baby-searches-hidden-toys","baby-crawling-to-walking"):
+    if item["slug"] in ("baby-color-perception","baby-visual-illusion","baby-hears-vowel-sounds","baby-searches-hidden-toys","baby-crawling-to-walking","baby-taking-turns-with-voices"):
         sections=science_illustration(item["slug"])+sections
     if item["slug"]=="winter-outing-preparation":
         from .render import static_version
