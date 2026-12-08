@@ -120,7 +120,7 @@ class BuildTests(unittest.TestCase):
         from src.parenting_journal import ARTICLES, article_url, daily_discovery
         from unittest.mock import patch
         import src.parenting_journal as journal
-        science=[item for item in ARTICLES if item["kind"]=="赤ちゃんの科学" and item["source"]]
+        science=[item for item in ARTICLES if item["kind"]=="赤ちゃんの科学" and item["source"] and item.get("daily",True)]
         self.assertEqual(len(science),3)
         html=daily_discovery()
         self.assertEqual(html.count("data-daily-card"),3)
@@ -161,7 +161,7 @@ class BuildTests(unittest.TestCase):
         for section in ("journal-science","journal-comics","journal-care","journal-tools"):
             self.assertEqual(html.count(f'id="{section}"'),1)
             self.assertIn(f'href="#{section}"',html)
-        self.assertEqual(html.count('class="journal-story"'),7)
+        self.assertEqual(html.count('class="journal-story"'),8)
         self.assertEqual(html.count('class="journal-comic-thumb"'),1)
         self.assertIn('class="journal-tool-grid"',html)
         self.assertNotIn('data-affiliate=',html)

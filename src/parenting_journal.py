@@ -111,6 +111,29 @@ ARTICLES = (
         "note": "編集部の持ち物整理・家事の工夫です。衣服の適正な枚数や温度、医療・健康上の判断を示す記事ではありません。",
         "date": "2026-12-03",
     },
+    {
+        "slug": "baby-hears-vowel-sounds",
+        "kind": "赤ちゃんの科学",
+        "number": "08",
+        "title": "赤ちゃんは、ことばの音をどう聞き分ける？",
+        "lead": "聞き慣れた言語では、似た母音はどう聞こえるのでしょう。",
+        "intro": "同じ「い」でも、人や話す場面によって響きは少しずつ違います。まだおしゃべりをしない赤ちゃんは、その小さな音の違いをどう聞き取っているのでしょう。",
+        "sections": (
+            ("同じ「い」でも、響きは少しずつ違う", "声の高さや口の形が少し違っても、大人は「同じ母音だ」と聞くことがあります。反対に、ある言語では少しの響きの違いで別の母音になることも。音が聞こえることと、二つの音を別の音として聞き分けることは、同じではありません。"),
+            ("研究では、音が変わったときの反応を見た", "米国とスウェーデンで、生後6か月の乳児を各32人、計64人調べた研究があります。合成した母音を繰り返し、似た音に変わる試行と変わらない試行を用意しました。研究者は、音が変わったことを振り向きで知らせる手続きを使い、両方の試行の反応を比べました。"),
+            ("よく耳にする言語の母音は、似た音がまとまりやすい", "この実験では、日ごろ聞いている言語の代表的な母音に近い音どうしを、別の音として区別した反応が少なくなる傾向がありました。扱ったのは米国英語とスウェーデン語の特定の母音です。すべての音の聞こえ方や、この変化が始まる月齢、ことばを話し始める時期までを測った研究ではありません。"),
+            ("家庭で聞こえを調べる必要はありません", "声に反応しないことが一度あっても、この研究のように判断することはできません。反応を試すために大きな音を出す必要もありません。聞こえやことばの発達で気になることは、乳幼児健診や小児科で相談してください。"),
+        ),
+        "source": ("Kuhl ほか『Science』255巻、606–608頁（1992年、DOI: 10.1126/science.1736364）", "https://people.uleth.ca/~fangfang.li/Psychology3850/readings/Kuhl1992_speechPerception.pdf"),
+        "additional_sources": (
+            ("米国国立難聴・コミュニケーション障害研究所（NIDCD）｜聞こえとことばの発達", "https://www.nidcd.nih.gov/health/speech-and-language"),
+            ("こども家庭庁｜乳幼児健診に関する取組み", "https://www.cfa.go.jp/policies/boshihoken/nyuyojikenshin/"),
+        ),
+        "note": "発達には個人差があります。一般向けの研究紹介であり、診断・家庭での検査・訓練を勧めるものではありません。",
+        "date": "2026-12-08",
+        "checked": "2026-12-08",
+        "daily": False,
+    },
 )
 CHECKED = "2026-12-02"
 
@@ -123,7 +146,7 @@ def editorial_entry():
 def daily_discovery():
     """Only rotate already published, reviewed science stories."""
     from .render import static_version
-    items=[item for item in ARTICLES if item["kind"]=="赤ちゃんの科学" and item["source"]]
+    items=[item for item in ARTICLES if item["kind"]=="赤ちゃんの科学" and item["source"] and item.get("daily", True)]
     if len(items)<2:
         return ""
     cards="".join(
@@ -144,6 +167,7 @@ def render_parenting_index():
             "why-babies-grasp":("journal-science-grasp.svg",960,420),
             "baby-color-perception":("journal-science-color.svg",960,420),
             "baby-visual-illusion":("journal-science-binding.svg",960,420),
+            "baby-hears-vowel-sounds":("journal-science-listening.svg",960,420),
             "diaper-changing-station":("journal-care-station.svg",640,380),
             "where-is-the-wipe":("journal-comic-wipes-evening.svg",640,380),
             "outing-slippers":("journal-comic-outing-ready.svg",640,380),
@@ -203,7 +227,7 @@ def grasp_illustration():
     filename="journal-science-grasp.svg"
     return f'''<figure class="journal-science-figure"><div class="section-kicker">SCIENCE NOTE / 01</div><h2>反射って、どんな仕組み？</h2><img src="{SITE_URL}static/{filename}?v={static_version(filename)}" width="960" height="420" alt="手のひらへの刺激、神経系の働き、指が曲がる反応を表す3つの概念図。" decoding="async"><ol class="journal-science-steps"><li><strong>刺激</strong><span>手のひらに刺激が加わる。</span></li><li><strong>神経系</strong><span>刺激に対する反応が生じる。</span></li><li><strong>反応</strong><span>指が曲がる。</span></li></ol><figcaption>手掌把握反射を理解するための編集部の模式図。神経経路や手の形を厳密に再現したものではありません。家庭で反射を誘発して調べるための手順ではありません。</figcaption></figure>'''
 
-def vision_illustration(slug):
+def science_illustration(slug):
     from .render import static_version
     figures={
         "baby-color-perception": (
@@ -218,6 +242,12 @@ def vision_illustration(slug):
             (("色","色の情報を捉える。"),("動き","動く方向の情報を捉える。"),("組み合わせ","色と動きが一つの知覚にまとまる。")),
             "特徴統合の意味を伝える編集部の概念図です。実験映像や錯視の再現ではありません。研究では色と運動方向の誤った組み合わせに関する反応が調べられました。個人の見え方や発達を判定する図ではありません。",
         ),
+        "baby-hears-vowel-sounds": (
+            "listening", "04", "似ている二つの声は、別の音に聞こえる？",
+            "話しかける大人と耳を傾ける赤ちゃん。少し形の違う波線で、似た母音の響きの違いを表したイラスト。",
+            (("少し違う響き", "同じ母音でも話し手などで響きが変わる。"), ("まとまりで聞く", "響きが少し違っても、同じ母音に聞こえることがある。")),
+            "編集部の概念イラストです。波線は違いを表す記号で、実験の音声や測定結果を再現したものではありません。",
+        ),
     }
     key,number,title,alt,steps,note=figures[slug]
     filename=f"journal-science-{key}.svg"
@@ -230,14 +260,16 @@ def render_parenting_article(item):
         sections=comic_wipes(item)
     if item["slug"]=="why-babies-grasp":
         sections=grasp_illustration()+sections
-    if item["slug"] in ("baby-color-perception","baby-visual-illusion"):
-        sections=vision_illustration(item["slug"])+sections
+    if item["slug"] in ("baby-color-perception","baby-visual-illusion","baby-hears-vowel-sounds"):
+        sections=science_illustration(item["slug"])+sections
     if item["slug"]=="winter-outing-preparation":
         from .render import static_version
         name="journal-winter-outing.svg"
         sections=f'<figure class="journal-seasonal-art"><img src="{SITE_URL}static/{name}?v={static_version(name)}" width="640" height="380" alt="玄関の棚に外出用バッグ、マフラー、手袋、持ち物メモが並ぶ。" decoding="async"><figcaption>家族で確認しやすい置き場所を決めておく、冬の支度のイメージ。</figcaption></figure>'+sections
     source=item["source"]
-    references=f'<aside class="journal-source"><h2>参考資料</h2><p><a href="{esc(source[1])}" rel="noopener noreferrer">{esc(source[0])}</a></p><small>資料確認日：{CHECKED}</small></aside>' if source else ""
+    extra_references="".join(f'<p><a href="{esc(url)}" rel="noopener noreferrer">{esc(label)}</a></p>' for label,url in item.get("additional_sources", ()))
+    checked=esc(item.get("checked", CHECKED))
+    references=f'<aside class="journal-source"><h2>参考資料</h2><p><a href="{esc(source[1])}" rel="noopener noreferrer">{esc(source[0])}</a></p>{extra_references}<small>資料確認日：{checked}</small></aside>' if source else ""
     related_pair={"outing-slippers":"winter-outing-preparation","winter-outing-preparation":"outing-slippers"}
     preferred=related_pair.get(item["slug"])
     related_items=sorted((other for other in ARTICLES if other["slug"]!=item["slug"]),key=lambda other:(other["kind"]!=item["kind"],other["slug"]!=preferred))[:3]
