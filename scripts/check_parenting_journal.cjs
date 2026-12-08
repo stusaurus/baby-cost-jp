@@ -5,7 +5,10 @@ const http=require('node:http');
 const path=require('node:path');
 const {chromium,webkit}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const site=path.resolve('site'),prefix='/baby-cost-jp/',output='parenting-qa-evidence';
-const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','baby-color-perception','baby-visual-illusion','outing-slippers','winter-outing-preparation'];
+const scienceSlugs=['why-babies-grasp','baby-color-perception','baby-visual-illusion','baby-hears-vowel-sounds','baby-searches-hidden-toys','baby-crawling-to-walking'];
+const comicSlugs=['where-is-the-wipe','outing-slippers'];
+const careSlugs=['diaper-changing-station','winter-outing-preparation'];
+const slugs=[...scienceSlugs,...comicSlugs,...careSlugs];
 (async()=>{
   fs.mkdirSync(output,{recursive:true});
   let origin='';
@@ -60,7 +63,7 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
             assert.equal(await page.locator('[data-affiliate]').count(),0);
           };
           await verify();
-          assert.equal(await page.locator('.journal-story').count(),7);
+          assert.equal(await page.locator('.journal-story').count(),slugs.length);
           const cover=page.locator('.journal-cover-art');
           assert.equal(await cover.count(),1);
           await decodeVisible(cover);
@@ -83,9 +86,9 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
             assert.equal(new URL(page.url()).hash,'#'+id);
           }
           await page.evaluate(()=>{history.replaceState(null,'',location.pathname);document.documentElement.style.scrollBehavior='auto';document.body.style.scrollBehavior='auto';window.scrollTo(0,0)});
-          assert.equal(await page.locator('#journal-science .journal-story').count(),3);
-          assert.equal(await page.locator('#journal-comics .journal-story').count(),2);
-          assert.equal(await page.locator('#journal-care .journal-story').count(),2);
+          assert.equal(await page.locator('#journal-science .journal-story').count(),scienceSlugs.length);
+          assert.equal(await page.locator('#journal-comics .journal-story').count(),comicSlugs.length);
+          assert.equal(await page.locator('#journal-care .journal-story').count(),careSlugs.length);
           assert.equal(await page.locator('#journal-tools .journal-tool-grid > aside').count(),2);
 
           const thumb=page.locator('.journal-comic-thumb');
@@ -108,12 +111,12 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
           assert.equal(await thumb.count(),1);
           await checkComicImage(thumb,'thumbnail');
           const thumbnails=page.locator('.journal-story-thumb');
-          assert.equal(await thumbnails.count(),6);
-          for(let i=0;i<6;i++){
+          assert.equal(await thumbnails.count(),slugs.length-1);
+          for(let i=0;i<slugs.length-1;i++){
             const image=thumbnails.nth(i);await decodeVisible(image);
             assert(await image.evaluate(el=>{const r=el.getBoundingClientRect();const w=Number(el.getAttribute('width')),h=Number(el.getAttribute('height'));return el.complete&&el.naturalWidth>0&&el.naturalHeight>0&&r.width>0&&r.height>0&&Math.abs((r.width-2)/(r.height-2)-w/h)<0.12&&el.alt===''}));
           }
-          assert.equal(await page.locator('.journal-story img').count(),7);
+          assert.equal(await page.locator('.journal-story img').count(),slugs.length);
           const seasonal=page.locator('.journal-seasonal a');
           assert.equal(await seasonal.count(),1);
           assert.match(await seasonal.getAttribute('href'),/parenting\/winter-outing-preparation\/$/);
@@ -174,6 +177,16 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
               await decodeVisible(img);
               assert(await img.evaluate(el=>{const r=el.getBoundingClientRect();return el.complete&&el.naturalWidth>0&&el.naturalHeight>0&&el.alt.length>0&&Math.abs(r.width/r.height-960/420)<0.08}));
               assert.match(await figure.locator('figcaption').textContent(),/判定/);
+            }
+            if(slug==='baby-crawling-to-walking'){
+              const figure=page.locator('.journal-science-figure'),img=figure.locator('img');
+              await decodeVisible(img);
+              assert.match(await img.getAttribute('alt'),/手と膝.*大人がすぐそば/);
+              assert.equal(await figure.locator('.journal-science-steps li').count(),2);
+              assert(await img.evaluate(el=>{const r=el.getBoundingClientRect();return el.naturalWidth>0&&Math.abs(r.width/r.height-960/420)<0.08}));
+              assert.equal(await page.locator('.journal-source a').count(),4);
+              assert.match(await page.locator('.journal-disclosure').innerText(),/段差.*勧めたりするものではありません/);
+              assert.equal(await page.locator('.play-entry a[href$="/parenting/play/"]').count(),1);
             }
             if(slug==='outing-slippers'){
               assert.equal(await related.locator('xpath=self::a[contains(@href,"winter-outing-preparation/")]').count(),1);
@@ -283,7 +296,7 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
           await page.locator('.journal-back').click();
           assert.equal(new URL(page.url()).pathname,prefix+'parenting/');
           assert.deepEqual(errors,[]);
-          results.push({engine,width,pages:10,daily:{cards:3,midnightJST:true,navigation:true},homeEntry:true,keyboard:true,source:true,fictionDisclosure:true,noAffiliate:true,overflow:false,outing:{items:12,persistence:true,reset:true,invalidStateSanitized:true},age:{calendar:true,invalidDates:true,noLocalStorage:true,clear:true},errors});
+          results.push({engine,width,pages:slugs.length+3,daily:{cards:3,midnightJST:true,navigation:true},homeEntry:true,keyboard:true,source:true,fictionDisclosure:true,noAffiliate:true,overflow:false,outing:{items:12,persistence:true,reset:true,invalidStateSanitized:true},age:{calendar:true,invalidDates:true,noLocalStorage:true,clear:true},errors});
           console.log('PARENTING_JOURNAL_QA '+JSON.stringify(results.at(-1)));
           await context.close();
         }

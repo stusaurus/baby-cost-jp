@@ -158,6 +158,30 @@ ARTICLES = (
         "checked": "2026-12-08",
         "daily": False,
     },
+    {
+        "slug": "baby-crawling-to-walking",
+        "kind": "赤ちゃんの科学",
+        "number": "10",
+        "title": "ハイハイから歩き始めると、何が変わる？",
+        "lead": "進む場所が同じでも、姿勢が変わると見える高さと体の支え方が変わります。",
+        "intro": "ハイハイでよく通る場所でも、立って進むと見えるものや、床に触れるところが違います。歩き始めは、前に進むだけでなく「この姿勢でここを通れるかな」と、体の使い方を探っていく時期でもあります。",
+        "sections": (
+            ("床を支える手が、空く", "手と膝で進むハイハイと、足で体を支える歩行では、床に触れるところが違います。立つと目の位置が高くなり、地面との距離の感じ方も変わります。同じ場所でも、どこに手や足を置けるかは姿勢によって違います。"),
+            ("坂道の研究で見えた、姿勢ごとの学び", "1997年の研究では、同じ乳児をハイハイの初期から歩き始めた後まで追い、傾きの異なる坂での反応を比べました。ハイハイに慣れるにつれ、その姿勢で進めそうな坂を見分ける反応が増えました。一方、歩き始めには、ハイハイで身につけた坂での判断がそのまま移る様子は見られませんでした。これは坂を使った研究の結果で、ハイハイの経験が歩行に役立たないという意味ではありません。"),
+            ("ハイハイは、全員が同じ順に通るものではない", "WHOの5か国816人の調査では、35人（4.3%）に手と膝をつくハイハイが観察されませんでした。この割合は調査集団での結果で、発達を家庭で判定する数字ではありません。赤ちゃんによって動き方や順序は異なります。発達について気がかりなことは、乳幼児健診や小児科で相談してください。"),
+            ("家庭では、実験ではなく安全な場所を", "坂や段差で試したり、立つ・歩くように促したりする必要はありません。平らな床で、大人がそばにいるときの自発的な動きを見守りましょう。階段には近づけないようにし、設置したベビーゲートは取扱説明書に従って閉めてロックします。昨日通れた場所でも、赤ちゃん自身の判断に安全を任せません。"),
+        ),
+        "source": ("Adolph『Learning in the Development of Infant Locomotion』原著（1997年、DOI: 10.2307/1166199）", "https://www.jstor.org/stable/1166199"),
+        "additional_sources": (
+            ("WHO｜運動発達の6項目を追った調査（2006年、本文・図1）", "https://www.who.int/docs/default-source/child-growth/child-growth-standards/indicators/motor-development-milestones/who-motor-development-study-windows-of-achievement-for-six-gross-motor-development-milestones.pdf"),
+            ("消費者庁｜子どもの転落事故に注意（階段等からの転落）", "https://www.caa.go.jp/policies/policy/consumer_safety/caution/caution_061/"),
+            ("こども家庭庁｜乳幼児健診に関する取組み", "https://www.cfa.go.jp/policies/boshihoken/nyuyojikenshin/"),
+        ),
+        "note": "一般向けの研究紹介です。個人の発達を判定したり、家庭で坂や段差を使う検査・練習を勧めたりするものではありません。",
+        "date": "2026-12-08",
+        "checked": "2026-12-08",
+        "daily": False,
+    },
 )
 CHECKED = "2026-12-02"
 
@@ -193,6 +217,7 @@ def render_parenting_index():
             "baby-visual-illusion":("journal-science-binding.svg",960,420),
             "baby-hears-vowel-sounds":("journal-science-listening.svg",960,420),
             "baby-searches-hidden-toys":("journal-science-hidden.svg",960,420),
+            "baby-crawling-to-walking":("journal-science-movement.svg",960,420),
             "diaper-changing-station":("journal-care-station.svg",640,380),
             "where-is-the-wipe":("journal-comic-wipes-evening.svg",640,380),
             "outing-slippers":("journal-comic-outing-ready.svg",640,380),
@@ -279,6 +304,12 @@ def science_illustration(slug):
             (("視線", "おもちゃが見えなくなった場所を見る。"), ("手の動き", "見えないおもちゃの方に手を伸ばす。")),
             "日常の二つの反応を区別する編集部のイラストです。研究の装置・刺激や測定値を再現したものではありません。",
         ),
+        "baby-crawling-to-walking": (
+            "movement", "06", "目の高さと、床に触れるところの違い",
+            "左は手と膝をついて平らな床を進む赤ちゃん。右は足で体を支えて立つ子ども。横線で目の高さ、床の丸印で体を支える場所を表しています。どちらも大人がすぐそばにいます。",
+            (("手と膝で支える", "目が床に近く、手と膝が床に触れる。"), ("足で支える", "目の位置が高くなり、体を支えるのは足。")),
+            "二つの姿勢を比べた編集部の概念図です。試験の坂や測定値、生後の順番を表した図ではありません。",
+        ),
     }
     key,number,title,alt,steps,note=figures[slug]
     filename=f"journal-science-{key}.svg"
@@ -291,7 +322,7 @@ def render_parenting_article(item):
         sections=comic_wipes(item)
     if item["slug"]=="why-babies-grasp":
         sections=grasp_illustration()+sections
-    if item["slug"] in ("baby-color-perception","baby-visual-illusion","baby-hears-vowel-sounds","baby-searches-hidden-toys"):
+    if item["slug"] in ("baby-color-perception","baby-visual-illusion","baby-hears-vowel-sounds","baby-searches-hidden-toys","baby-crawling-to-walking"):
         sections=science_illustration(item["slug"])+sections
     if item["slug"]=="winter-outing-preparation":
         from .render import static_version

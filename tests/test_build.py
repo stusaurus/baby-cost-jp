@@ -161,7 +161,10 @@ class BuildTests(unittest.TestCase):
         for section in ("journal-science","journal-comics","journal-care","journal-tools"):
             self.assertEqual(html.count(f'id="{section}"'),1)
             self.assertIn(f'href="#{section}"',html)
-        self.assertEqual(html.count('class="journal-story"'),8)
+        from src.parenting_journal import ARTICLES, article_url
+        self.assertEqual(html.count('class="journal-story"'),len(ARTICLES))
+        for item in ARTICLES:
+            self.assertEqual(html.count(f'class="journal-story" href="{article_url(item)}"'),1)
         self.assertEqual(html.count('class="journal-comic-thumb"'),1)
         self.assertIn('class="journal-tool-grid"',html)
         self.assertNotIn('data-affiliate=',html)
