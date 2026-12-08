@@ -134,6 +134,30 @@ ARTICLES = (
         "checked": "2026-12-08",
         "daily": False,
     },
+    {
+        "slug": "baby-searches-hidden-toys",
+        "kind": "赤ちゃんの科学",
+        "number": "09",
+        "title": "見えなくなったおもちゃを、赤ちゃんはどう探す？",
+        "lead": "目で追うことと、手を伸ばして探すこと。見えない物への反応は、一つではありません。",
+        "intro": "床に転がったおもちゃが箱の陰に隠れたとき、赤ちゃんがしばらくその場所を見つめることがあります。見えなくなっても物はそこにある、と捉えることを「物の永続性」と呼びます。研究では、何を見たかと、どんな動きをしたかを分けて調べてきました。",
+        "sections": (
+            ("「長く見る」を手がかりにした研究", "1987年の実験では、箱を隠した板がそこで止まる場面と、箱があった場所を通り抜けるように見える場面を見せました。生後4か月半の群と、3か月半のうち板の動きに早く慣れた一部では、通り抜けて見える場面を長く見ました。研究者は、箱が見えなくなってもその場所にあると予想した可能性を考えました。"),
+            ("長く見た理由は、一つとは限らない", "長く見ること自体は、物の存在を理解した直接の証明ではありません。別の研究では、生後5か月半の乳児が板の動きをどれくらい見慣れていたかによって、注目する場面が変わりました。見慣れなさも反応に影響します。これらの結果を、全員に当てはまる開始月齢として読むことはできません。"),
+            ("目を向けることと、取り出すことは別", "隠れた側を見るだけの場合と、自分で手を伸ばして取り出す場合では、必要な動きが違います。米国CDCの目安では、生後9か月ごろに落ちて見えなくなった物を探す様子、1歳ごろに大人が隠すところを見た物を探す様子が挙げられています。異なる行動の目安で、できる日を決めるものではありません。"),
+            ("遊びは採点しなくて大丈夫", "大人が自分の顔を両手で隠す「いないいないばあ」なら、道具がなくても楽しめます。赤ちゃんの顔には何もかけません。目をそらしたり飽きたりしたら切り上げて、反応を何度も試さなくて大丈夫です。発達には個人差があります。心配なことは乳幼児健診や小児科で相談してください。"),
+        ),
+        "source": ("Baillargeon『Developmental Psychology』23巻655–664頁（1987年、DOI: 10.1037/0012-1649.23.5.655）", "https://labs.psychology.illinois.edu/ICL/articles.old/baillargeon1987.pdf.pdf"),
+        "additional_sources": (
+            ("Bogartz、Shinskey、Schilling『Infancy』原著（2000年、PMID: 32680304）", "https://pubmed.ncbi.nlm.nih.gov/32680304/"),
+            ("米国CDC｜9か月ごろの発達の目安", "https://www.cdc.gov/act-early/milestones/9-months.html"),
+            ("米国CDC｜1歳ごろの発達の目安", "https://www.cdc.gov/act-early/milestones/1-year.html"),
+        ),
+        "note": "一般向けの研究紹介です。注視時間と手を使った探索を区別し、家庭での発達検査・訓練を勧めるものではありません。",
+        "date": "2026-12-08",
+        "checked": "2026-12-08",
+        "daily": False,
+    },
 )
 CHECKED = "2026-12-02"
 
@@ -168,6 +192,7 @@ def render_parenting_index():
             "baby-color-perception":("journal-science-color.svg",960,420),
             "baby-visual-illusion":("journal-science-binding.svg",960,420),
             "baby-hears-vowel-sounds":("journal-science-listening.svg",960,420),
+            "baby-searches-hidden-toys":("journal-science-hidden.svg",960,420),
             "diaper-changing-station":("journal-care-station.svg",640,380),
             "where-is-the-wipe":("journal-comic-wipes-evening.svg",640,380),
             "outing-slippers":("journal-comic-outing-ready.svg",640,380),
@@ -248,6 +273,12 @@ def science_illustration(slug):
             (("少し違う響き", "同じ母音でも話し手などで響きが変わる。"), ("まとまりで聞く", "響きが少し違っても、同じ母音に聞こえることがある。")),
             "編集部の概念イラストです。波線は違いを表す記号で、実験の音声や測定結果を再現したものではありません。",
         ),
+        "baby-searches-hidden-toys": (
+            "hidden", "05", "視線で探す、手を伸ばして探す",
+            "左は木の箱の陰に移ったおもちゃがあった場所を見る赤ちゃん。右は座ったまま同じ箱の脇に手を伸ばす赤ちゃん。",
+            (("視線", "おもちゃが見えなくなった場所を見る。"), ("手の動き", "見えないおもちゃの方に手を伸ばす。")),
+            "日常の二つの反応を区別する編集部のイラストです。研究の装置・刺激や測定値を再現したものではありません。",
+        ),
     }
     key,number,title,alt,steps,note=figures[slug]
     filename=f"journal-science-{key}.svg"
@@ -260,7 +291,7 @@ def render_parenting_article(item):
         sections=comic_wipes(item)
     if item["slug"]=="why-babies-grasp":
         sections=grasp_illustration()+sections
-    if item["slug"] in ("baby-color-perception","baby-visual-illusion","baby-hears-vowel-sounds"):
+    if item["slug"] in ("baby-color-perception","baby-visual-illusion","baby-hears-vowel-sounds","baby-searches-hidden-toys"):
         sections=science_illustration(item["slug"])+sections
     if item["slug"]=="winter-outing-preparation":
         from .render import static_version

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" aria-hidden="true">
+<defs>
+ <linearGradient id="attic" x2="0" y2="1"><stop stop-color="#f1e4cb"/><stop offset="1" stop-color="#dfc89f"/></linearGradient>
+ <linearGradient id="box" x2="0" y2="1"><stop stop-color="#f2c487"/><stop offset="1" stop-color="#c88c51"/></linearGradient>
+ <linearGradient id="skin" x2="1" y2="1"><stop stop-color="#fbd0ab"/><stop offset="1" stop-color="#d68970"/></linearGradient>
+ <linearGradient id="tunic" x2="0" y2="1"><stop stop-color="#72908f"/><stop offset="1" stop-color="#416a72"/></linearGradient>
+ <g id="room">
+  <rect width="452" height="382" rx="18" fill="url(#attic)"/>
+  <path d="M0 239q135-54 452-17v129q0 31-18 31H19Q0 381 0 362z" fill="#caab7b"/>
+  <path d="M0 238q180-48 452-16m-450 73q204-10 449 11m-449 36q254-17 449 3" fill="none" stroke="#866549" opacity=".21" stroke-width="2"/>
+  <path d="M43 28h107v101H43z" fill="#ffedca" stroke="#b99568" stroke-width="5"/>
+  <path d="M96 28v101M43 78h107" stroke="#c4aa7f" stroke-width="4"/>
+  <path d="M60 108q5-12 21-12m22 23q10-11 29-11" fill="none" stroke="#fff6e6" opacity=".8"/>
+  <path d="M133 136l101 109-122 32-58-141z" fill="#fff3d0" opacity=".26"/>
+ </g>
+ <g id="container">
+  <ellipse cx="337" cy="306" rx="81" ry="13" fill="#675942" opacity=".21"/>
+  <path d="M269 243l14-35 107-7 15 27-12 69-111 10z" fill="#975e3b" stroke="#845338" stroke-width="2"/>
+  <path d="M269 243l117-11 7 65-111 10z" fill="url(#box)"/>
+  <path d="M269 243l14-35 107-7-4 31z" fill="#e9b674"/>
+  <path d="M386 232l19-4-12 69z" fill="#ae6e44"/>
+  <path d="M285 262q33-10 74-8m-68 34q40-10 67-7" fill="none" stroke="#965d37" stroke-width="2" opacity=".5"/>
+  <path d="M279 246l99-9m-95 64l105-9" stroke="#fff0cb" stroke-width="2" opacity=".55"/>
+ </g>
+ <g id="child">
+  <ellipse cx="140" cy="320" rx="100" ry="24" fill="#6b5646" opacity=".21"/>
+  <path d="M78 264q-29 21-5 47l53 8q36 7 51-6 6-11-13-17l-43-20z" fill="#8a735f" stroke="#695747" stroke-width="2"/>
+  <path d="M159 275q28-4 51 18l35 7q12 5 9 15t-20 9l-55-6q-35-7-43-23z" fill="#96816a" stroke="#705844" stroke-width="2"/>
+  <path d="M102 215q25-31 59-16 22 11 29 54l8 29q-24 24-64 21-42-2-65-23l11-34z" fill="url(#tunic)" stroke="#31585d" stroke-width="2"/>
+  <path d="M91 250q18 16 10 42m20-22q23 11 64 8" fill="none" stroke="#adbbb0" opacity=".52" stroke-width="2"/>
+  <path d="M105 186l7 34q21 14 43-2l-4-30z" fill="url(#skin)"/>
+  <path d="M84 111q15-36 48-39 39 1 57 41 12 22 11 45l14 17-15 7q-5 31-32 34-34 5-60-23-29-28-23-82z" fill="url(#skin)" stroke="#9d604c" stroke-width="2"/>
+  <path d="M84 158Q64 113 99 83q37-30 79 2l23 31q-27-2-40-14-15 27-54 21l-2 42-17 11z" fill="#51382e"/>
+  <path d="M94 101q17-19 41-19m-33 26q21-1 37-13m-7 17q19-7 28-19" fill="none" stroke="#895c45" stroke-linecap="round" stroke-width="2"/>
+  <path d="M107 165q-17-13-24 7-4 14 12 23 9 4 15-4" fill="#edaa8b" stroke="#a86d54" stroke-width="2"/>
+  <ellipse cx="178" cy="157" rx="4" ry="5" fill="#392e25"/>
+  <path d="M170 149q6-5 13-3m6 52 8-4" fill="none" stroke="#76473c" stroke-linecap="round" stroke-width="2"/>
+  <ellipse cx="174" cy="181" rx="12" ry="6" fill="#e8967d" opacity=".45"/>
+ </g>
+ <g id="toy"><path d="M0 12Q15-7 30 12l-3 22Q12 43 0 32z" fill="#ba7958" stroke="#8c553e" stroke-width="2"/><path d="M7 12l3-7 4 5m7 0 4-5 2 7" stroke="#ffd8a4" fill="none" stroke-width="2"/></g>
+</defs>
+<path fill="#f7eedc" d="M0 0h960v420H0z"/>
+<g transform="translate(18 19)">
+ <use href="#room"/>
+ <use href="#child"/>
+ <path d="M160 230q31 2 42 29-4 12-23 15l-25-20" fill="url(#tunic)" stroke="#40616a" stroke-width="2"/>
+ <path d="M179 264q10-10 21-3l20 11q11 8 1 15-7 7-29-4l-16-10" fill="url(#skin)" stroke="#9c6354" stroke-width="2"/>
+ <path d="M208 163q41 1 78 27" fill="none" stroke="#42767b" stroke-linecap="round" stroke-width="3" stroke-dasharray="3 10"/>
+ <use href="#toy" transform="translate(318 208)" opacity=".55"/>
+ <use href="#container"/>
+</g>
+<g transform="translate(490 19)">
+ <use href="#room"/>
+ <use href="#child"/>
+ <path d="M163 227q25-3 48 19l-14 17q-26-4-43-19" fill="url(#tunic)" stroke="#40616a" stroke-width="2"/>
+ <path d="M200 251q34 6 76-3l19-8q16-4 21 1 3 4-1 7l-19 4q14 0 10 7l-17 5 9 4q4 8-9 9l-13-5q-54 7-82-4z" fill="url(#skin)" stroke="#9c6354" stroke-width="2"/>
+ <path d="M208 163q40 2 79 29" fill="none" stroke="#42767b" stroke-linecap="round" stroke-width="3" stroke-dasharray="3 10"/>
+ <use href="#container" transform="translate(34 0)"/>
+ <use href="#toy" transform="translate(268 278) scale(.83)"/>
+</g>
+</svg>
