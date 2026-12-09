@@ -204,6 +204,28 @@ ARTICLES = (
         "checked": "2026-12-09",
         "daily": False,
     },
+    {
+        "slug": "baby-looks-to-caregiver",
+        "kind": "赤ちゃんの科学",
+        "number": "12",
+        "title": "初めてのおもちゃ。赤ちゃんが大人の顔を見るのはなぜ？",
+        "lead": "見慣れないものを前に、そばにいる人の表情や声が手がかりになることがあります。",
+        "intro": "初めて見るおもちゃに手が伸びかけて、赤ちゃんがふっと大人の方を見る。そのまま手を伸ばすこともあれば、少し離れて見ているだけのことも。どう関わろうか迷う場面で、周りの人の表情や声を手がかりにすることを、研究では「社会的参照」と呼びます。ただ、一度顔を見た理由までは、そのしぐさだけでは分かりません。",
+        "sections": (
+            ("声だけでも手がかりになった実験", "生後12か月の赤ちゃん90人を対象に、初めて見るおもちゃのそばで、母親の表情だけ、または声だけから反応が伝わる条件を比べた研究があります。声だけの条件では、怖がるような声を聞いた赤ちゃんは、平静な声を聞いた赤ちゃんより母親を長く見て、おもちゃにはあまり近づきませんでした。一方、喜んだ声と平静な声で、反応に明確な差は見つかりませんでした。どんな場面でも声の方が大事、という結果ではありません。"),
+            ("何に向けた反応かも、手がかりになる", "別の実験では、二つの見慣れないもののうち一つに向けて、映像の中の人物が反応しました。生後12か月のグループでは、否定的な反応を向けられた方のおもちゃを避ける傾向がありました。生後10か月のグループでは、おもちゃへの関わり方に一貫した変化は見られませんでした。二つの月齢を比べた実験で、できるようになる時期を決めるものではありません。映像を見せて練習する必要もありません。"),
+            ("迷う時間も、そばで一緒に", "日常で赤ちゃんが見返してきたら、普段どおりの声で「初めて見たね」と返すくらいで十分です。近づいても、しばらく見ているだけでも、その子のペースで。怖がらせたり、顔を見るかを試したりする必要はありません。人とのやりとりや発達が気になるときは、日ごろの様子を乳幼児健診や小児科で伝えてください。"),
+        ),
+        "source": ("Mumme・Fernald・Herrera｜表情と声を分けて調べた実験（1996年、著者所属大学掲載の原著抄録）", "https://profiles.stanford.edu/anne-fernald"),
+        "additional_sources": (
+            ("Mumme・Fernald｜映像で見た反応と、その後のおもちゃへの行動（2003年、原著抄録）", "https://pubmed.ncbi.nlm.nih.gov/12625447/"),
+            ("米国小児科学会（AAP）｜赤ちゃんの社会性と感情の発達", "https://www.healthychildren.org/English/ages-stages/baby/Pages/Emotional-and-Social-Development-8-12-Months.aspx"),
+        ),
+        "note": "一般向けの研究紹介です。顔を見た回数や月齢だけで、発達や親子の関係を判定することはできません。",
+        "date": "2026-12-09",
+        "checked": "2026-12-09",
+        "daily": False,
+    },
 )
 CHECKED = "2026-12-02"
 
@@ -241,6 +263,7 @@ def render_parenting_index():
             "baby-searches-hidden-toys":("journal-science-hidden.svg",960,420),
             "baby-crawling-to-walking":("journal-science-movement.svg",960,420),
             "baby-taking-turns-with-voices":("journal-science-turntaking.svg",960,420),
+            "baby-looks-to-caregiver":("journal-science-social-cue.svg",960,420),
             "diaper-changing-station":("journal-care-station.svg",640,380),
             "where-is-the-wipe":("journal-comic-wipes-evening.svg",640,380),
             "outing-slippers":("journal-comic-outing-ready.svg",640,380),
@@ -339,6 +362,12 @@ def science_illustration(slug):
             (("交代する声", "赤ちゃん、大人、また赤ちゃんと、声が続く。"), ("声のあいだ", "静かになることも、声が重なることも。")),
             "あるやりとりを模式化した編集部のイラストです。帯の長さは録音、測定値、返事を待つ秒数の目安ではありません。",
         ),
+        "baby-looks-to-caregiver": (
+            "social-cue", "08", "おもちゃと、大人の顔",
+            "同じ部屋に大人と赤ちゃんが座り、少し離れた床に青い布製のくまがいます。赤ちゃんから大人とおもちゃに向かう点線で、視線を移す一例を表しています。",
+            (("見慣れないもの", "目の前に初めてのおもちゃがある。"), ("そばの人の反応", "顔や声が、どう関わるかの手がかりになることも。")),
+            "家庭の一場面を描いた編集部のイラストです。点線は視線を測った記録や、決まった行動の順序ではありません。",
+        ),
     }
     key,number,title,alt,steps,note=figures[slug]
     filename=f"journal-science-{key}.svg"
@@ -351,7 +380,7 @@ def render_parenting_article(item):
         sections=comic_wipes(item)
     if item["slug"]=="why-babies-grasp":
         sections=grasp_illustration()+sections
-    if item["slug"] in ("baby-color-perception","baby-visual-illusion","baby-hears-vowel-sounds","baby-searches-hidden-toys","baby-crawling-to-walking","baby-taking-turns-with-voices"):
+    if item["slug"] in ("baby-color-perception","baby-visual-illusion","baby-hears-vowel-sounds","baby-searches-hidden-toys","baby-crawling-to-walking","baby-taking-turns-with-voices","baby-looks-to-caregiver"):
         sections=science_illustration(item["slug"])+sections
     if item["slug"]=="winter-outing-preparation":
         from .render import static_version

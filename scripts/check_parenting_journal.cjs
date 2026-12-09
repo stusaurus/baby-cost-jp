@@ -5,7 +5,7 @@ const http=require('node:http');
 const path=require('node:path');
 const {chromium,webkit}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const site=path.resolve('site'),prefix='/baby-cost-jp/',output='parenting-qa-evidence';
-const scienceSlugs=['why-babies-grasp','baby-color-perception','baby-visual-illusion','baby-hears-vowel-sounds','baby-searches-hidden-toys','baby-crawling-to-walking','baby-taking-turns-with-voices'];
+const scienceSlugs=['why-babies-grasp','baby-color-perception','baby-visual-illusion','baby-hears-vowel-sounds','baby-searches-hidden-toys','baby-crawling-to-walking','baby-taking-turns-with-voices','baby-looks-to-caregiver'];
 const comicSlugs=['where-is-the-wipe','outing-slippers'];
 const careSlugs=['diaper-changing-station','winter-outing-preparation'];
 const slugs=[...scienceSlugs,...comicSlugs,...careSlugs];
