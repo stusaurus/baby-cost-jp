@@ -82,12 +82,6 @@ def render_wipes_planner(products, display_name, script_url):
 <div class="section-kicker">ONE MONTH / BUYING GUIDE</div>
 <h2 id="wipes-plan-heading">おしりふきは1か月に何枚必要？</h2>
 <p>必要枚数は<strong>1日の使用枚数×日数</strong>で計算し、手持ちの分を引いて買い足し枚数を出します。まとめ買いは1枚単価だけでなく、実際の<strong>セット数・支払総額・余る枚数</strong>で確認しましょう。</p>
-<p>使用量はお子さんによって異なります。アカチャンホンポの調査では新生児期の平均は<strong>1日19.8枚</strong>と報告されていますが、ここでの20枚/日は計算例であり、すべての家庭の推奨枚数ではありません。<a href="https://www.akachan.jp/ah_labo/questionnaire/230922/" target="_blank" rel="noopener noreferrer">出典：アカチャンホンポ「おしりふき、1日何枚使う？」</a></p>
-<div class="wipes-static-example"><h3>30日分の計算例：在庫200枚なら追加400枚</h3>
-<p><strong>20枚/日 × 30日 = 600枚</strong>。すでに200枚あるなら<strong>600 − 200 = 400枚不足</strong>です。以下の購入セット計算は、足りない400枚を商品ごとの販売単位で切り上げます。</p>
-{static_result}
-<p class="wipes-caveat">これは掲載商品内での比較例です。実際の在庫や販売条件は変わります。厚手・薄手、シートの大きさ・肌との相性を同一視せず、赤ちゃんに合う種類か先に確かめてください。</p>
-</div>
 <form class="wipes-plan-form" data-wipes-plan-form novalidate>
 <fieldset><legend>家庭の使用ペースで計算</legend>
 <label>1日に使う枚数<input type="number" name="daily" inputmode="numeric" min="0" max="200" step="1" value="20" required></label>
@@ -98,6 +92,13 @@ def render_wipes_planner(products, display_name, script_url):
 <p class="wipes-plan-error" data-wipes-plan-error role="alert" hidden></p>
 </form>
 <div class="wipes-plan-output" data-wipes-plan-output aria-live="polite" aria-atomic="true" hidden></div>
+<details class="wipes-example-details"><summary>30日分の計算例と使用枚数の出典</summary><p>使用量はお子さんによって異なります。アカチャンホンポの調査では新生児期の平均は<strong>1日19.8枚</strong>と報告されていますが、ここでの20枚/日は計算例であり、すべての家庭の推奨枚数ではありません。<a href="https://www.akachan.jp/ah_labo/questionnaire/230922/" target="_blank" rel="noopener noreferrer">出典：アカチャンホンポ「おしりふき、1日何枚使う？」</a></p>
+<div class="wipes-static-example"><h3>30日分の計算例：在庫200枚なら追加400枚</h3>
+<p><strong>20枚/日 × 30日 = 600枚</strong>。すでに200枚あるなら<strong>600 − 200 = 400枚不足</strong>です。以下の購入セット計算は、足りない400枚を商品ごとの販売単位で切り上げます。</p>
+{static_result}
+<p class="wipes-caveat">これは掲載商品内での比較例です。実際の在庫や販売条件は変わります。厚手・薄手、シートの大きさ・肌との相性を同一視せず、赤ちゃんに合う種類か先に確かめてください。</p>
+</div>
+</details>
 <p class="wipes-caveat">各商品の販売セットを分割購入できるとは限りません。送料条件は掲載時点の取得対象に基づきます。地域別の加算送料、購入上限、在庫、クーポン、ポイントを購入前に楽天で確認してください。計算入力の生の数値は送信しません。</p>
 <script type="application/json" id="wipes-plan-catalog">{script_json}</script>
 <script defer src="{html.escape(script_url, quote=True)}"></script>
