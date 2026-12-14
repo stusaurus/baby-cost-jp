@@ -111,6 +111,121 @@ ARTICLES = (
         "note": "編集部の持ち物整理・家事の工夫です。衣服の適正な枚数や温度、医療・健康上の判断を示す記事ではありません。",
         "date": "2026-12-03",
     },
+    {
+        "slug": "baby-hears-vowel-sounds",
+        "kind": "赤ちゃんの科学",
+        "number": "08",
+        "title": "赤ちゃんは、ことばの音をどう聞き分ける？",
+        "lead": "聞き慣れた言語では、似た母音はどう聞こえるのでしょう。",
+        "intro": "同じ「い」でも、人や話す場面によって響きは少しずつ違います。まだおしゃべりをしない赤ちゃんは、その小さな音の違いをどう聞き取っているのでしょう。",
+        "sections": (
+            ("同じ「い」でも、響きは少しずつ違う", "声の高さや口の形が少し違っても、大人は「同じ母音だ」と聞くことがあります。反対に、ある言語では少しの響きの違いで別の母音になることも。音が聞こえることと、二つの音を別の音として聞き分けることは、同じではありません。"),
+            ("研究では、音が変わったときの反応を見た", "米国とスウェーデンで、生後6か月の乳児を各32人、計64人調べた研究があります。合成した母音を繰り返し、似た音に変わる試行と変わらない試行を用意しました。研究者は、音が変わったことを振り向きで知らせる手続きを使い、両方の試行の反応を比べました。"),
+            ("よく耳にする言語の母音は、似た音がまとまりやすい", "この実験では、日ごろ聞いている言語の代表的な母音に近い音どうしを、別の音として区別した反応が少なくなる傾向がありました。扱ったのは米国英語とスウェーデン語の特定の母音です。すべての音の聞こえ方や、この変化が始まる月齢、ことばを話し始める時期までを測った研究ではありません。"),
+            ("家庭で聞こえを調べる必要はありません", "声に反応しないことが一度あっても、この研究のように判断することはできません。反応を試すために大きな音を出す必要もありません。聞こえやことばの発達で気になることは、乳幼児健診や小児科で相談してください。"),
+        ),
+        "source": ("Kuhl ほか『Science』255巻、606–608頁（1992年、DOI: 10.1126/science.1736364）", "https://people.uleth.ca/~fangfang.li/Psychology3850/readings/Kuhl1992_speechPerception.pdf"),
+        "additional_sources": (
+            ("米国国立難聴・コミュニケーション障害研究所（NIDCD）｜聞こえとことばの発達", "https://www.nidcd.nih.gov/health/speech-and-language"),
+            ("こども家庭庁｜乳幼児健診に関する取組み", "https://www.cfa.go.jp/policies/boshihoken/nyuyojikenshin/"),
+        ),
+        "note": "発達には個人差があります。一般向けの研究紹介であり、診断・家庭での検査・訓練を勧めるものではありません。",
+        "date": "2026-12-08",
+        "checked": "2026-12-08",
+        "daily": False,
+    },
+    {
+        "slug": "baby-searches-hidden-toys",
+        "kind": "赤ちゃんの科学",
+        "number": "09",
+        "title": "見えなくなったおもちゃを、赤ちゃんはどう探す？",
+        "lead": "目で追うことと、手を伸ばして探すこと。見えない物への反応は、一つではありません。",
+        "intro": "床に転がったおもちゃが箱の陰に隠れたとき、赤ちゃんがしばらくその場所を見つめることがあります。見えなくなっても物はそこにある、と捉えることを「物の永続性」と呼びます。研究では、何を見たかと、どんな動きをしたかを分けて調べてきました。",
+        "sections": (
+            ("「長く見る」を手がかりにした研究", "1987年の実験では、箱を隠した板がそこで止まる場面と、箱があった場所を通り抜けるように見える場面を見せました。生後4か月半の群と、3か月半のうち板の動きに早く慣れた一部では、通り抜けて見える場面を長く見ました。研究者は、箱が見えなくなってもその場所にあると予想した可能性を考えました。"),
+            ("長く見た理由は、一つとは限らない", "長く見ること自体は、物の存在を理解した直接の証明ではありません。別の研究では、生後5か月半の乳児が板の動きをどれくらい見慣れていたかによって、注目する場面が変わりました。見慣れなさも反応に影響します。これらの結果を、全員に当てはまる開始月齢として読むことはできません。"),
+            ("目を向けることと、取り出すことは別", "隠れた側を見るだけの場合と、自分で手を伸ばして取り出す場合では、必要な動きが違います。米国CDCの目安では、生後9か月ごろに落ちて見えなくなった物を探す様子、1歳ごろに大人が隠すところを見た物を探す様子が挙げられています。異なる行動の目安で、できる日を決めるものではありません。"),
+            ("遊びは採点しなくて大丈夫", "大人が自分の顔を両手で隠す「いないいないばあ」なら、道具がなくても楽しめます。赤ちゃんの顔には何もかけません。目をそらしたり飽きたりしたら切り上げて、反応を何度も試さなくて大丈夫です。発達には個人差があります。心配なことは乳幼児健診や小児科で相談してください。"),
+        ),
+        "source": ("Baillargeon『Developmental Psychology』23巻655–664頁（1987年、DOI: 10.1037/0012-1649.23.5.655）", "https://labs.psychology.illinois.edu/ICL/articles.old/baillargeon1987.pdf.pdf"),
+        "additional_sources": (
+            ("Bogartz、Shinskey、Schilling『Infancy』原著（2000年、PMID: 32680304）", "https://pubmed.ncbi.nlm.nih.gov/32680304/"),
+            ("米国CDC｜9か月ごろの発達の目安", "https://www.cdc.gov/act-early/milestones/9-months.html"),
+            ("米国CDC｜1歳ごろの発達の目安", "https://www.cdc.gov/act-early/milestones/1-year.html"),
+        ),
+        "note": "一般向けの研究紹介です。注視時間と手を使った探索を区別し、家庭での発達検査・訓練を勧めるものではありません。",
+        "date": "2026-12-08",
+        "checked": "2026-12-08",
+        "daily": False,
+    },
+    {
+        "slug": "baby-crawling-to-walking",
+        "kind": "赤ちゃんの科学",
+        "number": "10",
+        "title": "ハイハイから歩き始めると、何が変わる？",
+        "lead": "進む場所が同じでも、姿勢が変わると見える高さと体の支え方が変わります。",
+        "intro": "ハイハイでよく通る場所でも、立って進むと見えるものや、床に触れるところが違います。歩き始めは、前に進むだけでなく「この姿勢でここを通れるかな」と、体の使い方を探っていく時期でもあります。",
+        "sections": (
+            ("床を支える手が、空く", "手と膝で進むハイハイと、足で体を支える歩行では、床に触れるところが違います。立つと目の位置が高くなり、地面との距離の感じ方も変わります。同じ場所でも、どこに手や足を置けるかは姿勢によって違います。"),
+            ("坂道の研究で見えた、姿勢ごとの学び", "1997年の研究では、同じ乳児をハイハイの初期から歩き始めた後まで追い、傾きの異なる坂での反応を比べました。ハイハイに慣れるにつれ、その姿勢で進めそうな坂を見分ける反応が増えました。一方、歩き始めには、ハイハイで身につけた坂での判断がそのまま移る様子は見られませんでした。これは坂を使った研究の結果で、ハイハイの経験が歩行に役立たないという意味ではありません。"),
+            ("ハイハイは、全員が同じ順に通るものではない", "WHOの5か国816人の調査では、35人（4.3%）に手と膝をつくハイハイが観察されませんでした。この割合は調査集団での結果で、発達を家庭で判定する数字ではありません。赤ちゃんによって動き方や順序は異なります。発達について気がかりなことは、乳幼児健診や小児科で相談してください。"),
+            ("家庭では、実験ではなく安全な場所を", "坂や段差で試したり、立つ・歩くように促したりする必要はありません。平らな床で、大人がそばにいるときの自発的な動きを見守りましょう。階段には近づけないようにし、設置したベビーゲートは取扱説明書に従って閉めてロックします。昨日通れた場所でも、赤ちゃん自身の判断に安全を任せません。"),
+        ),
+        "source": ("Adolph『Learning in the Development of Infant Locomotion』原著（1997年、DOI: 10.2307/1166199）", "https://www.jstor.org/stable/1166199"),
+        "additional_sources": (
+            ("WHO｜運動発達の6項目を追った調査（2006年、本文・図1）", "https://www.who.int/docs/default-source/child-growth/child-growth-standards/indicators/motor-development-milestones/who-motor-development-study-windows-of-achievement-for-six-gross-motor-development-milestones.pdf"),
+            ("消費者庁｜子どもの転落事故に注意（階段等からの転落）", "https://www.caa.go.jp/policies/policy/consumer_safety/caution/caution_061/"),
+            ("こども家庭庁｜乳幼児健診に関する取組み", "https://www.cfa.go.jp/policies/boshihoken/nyuyojikenshin/"),
+        ),
+        "note": "一般向けの研究紹介です。個人の発達を判定したり、家庭で坂や段差を使う検査・練習を勧めたりするものではありません。",
+        "date": "2026-12-08",
+        "checked": "2026-12-08",
+        "daily": False,
+    },
+    {
+        "slug": "baby-taking-turns-with-voices",
+        "kind": "赤ちゃんの科学",
+        "number": "11",
+        "title": "「あー」のあとに、もうひと声。赤ちゃんとの声のやりとり",
+        "lead": "言葉になる前から続く、声と声のあいだの小さなやりとり。",
+        "intro": "赤ちゃんが「あー」と声を出し、大人が「あー」と返す。少し静かになってから、赤ちゃんがまた声を出す。言葉の意味を伝える前にも、声が重なったり、間があいたりしながら、二人のやりとりが続きます。",
+        "sections": (
+            ("声が重なるときも、間があくときも", "12組の母子が遊ぶ様子を、生後3〜18か月の6時点で追った研究があります。声が重なる場面と、一方の声が終わってから相手が声を出すまでの間を分けて調べました。この研究では、生後9・12か月の赤ちゃんの間は生後5か月のときより長めでした。月齢が上がるほどすぐ返すようになる、という単純な変化ではなかったのです。家庭で測る目安ではありません。"),
+            ("声に続けて返すと、声の形が変わることも", "別の実験では、生後9か月半ごろの乳児60人を対象に、母親が赤ちゃんの声の直後に返す条件と、別の親子のやりとりで記録されたタイミングに沿って返す条件を比べました。直後に返した条件では、聞いた声と似た音の組み立て方が、その場の喃語（「ばば」など、言葉になる前の声）に現れました。同じ声をそのまままねたという結果ではなく、長期的に言葉の発達が早まるかを調べた実験でもありません。"),
+            ("返事がなくても、やりとりは続く", "顔が合ったときに短く声を返す。静かになったら少し待ってみる。それだけでも普段のやりとりになります。赤ちゃんが声を返すとは限らず、表情が変わることも、視線をそらすこともあります。毎回返事をする必要も、間の長さを測ったり、声を出すよう促し続けたりする必要もありません。発達や聞こえ方が気になるときは、家で確かめようとせず、乳幼児健診や小児科で相談してください。"),
+        ),
+        "source": ("Hilbrink・Gattis・Levinson｜母子の声の交代を追った縦断研究（2015年、本文・図4）", "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2015.01492/full"),
+        "additional_sources": (
+            ("Goldstein・Schwade｜返すタイミングと喃語の変化（2008年、著者所属大学掲載の原著PDF）", "https://bpb-us-e1.wpmucdn.com/blogs.cornell.edu/dist/0/5427/files/2022/01/2008-Goldstein-Schwade-Psych_Sci.pdf"),
+            ("米国国立聴覚・伝達障害研究所（NIDCD）｜ことばの発達と個人差", "https://www.nidcd.nih.gov/health/speech-and-language"),
+        ),
+        "note": "一般向けの研究紹介です。返事の回数や速さを試験・訓練・発達判定に使うものではありません。",
+        "date": "2026-12-09",
+        "checked": "2026-12-09",
+        "daily": False,
+    },
+    {
+        "slug": "baby-looks-to-caregiver",
+        "kind": "赤ちゃんの科学",
+        "number": "12",
+        "title": "初めてのおもちゃ。赤ちゃんが大人の顔を見るのはなぜ？",
+        "lead": "見慣れないものを前に、そばにいる人の表情や声が手がかりになることがあります。",
+        "intro": "初めて見るおもちゃに手が伸びかけて、赤ちゃんがふっと大人の方を見る。そのまま手を伸ばすこともあれば、少し離れて見ているだけのことも。どう関わろうか迷う場面で、周りの人の表情や声を手がかりにすることを、研究では「社会的参照」と呼びます。ただ、一度顔を見た理由までは、そのしぐさだけでは分かりません。",
+        "sections": (
+            ("声だけでも手がかりになった実験", "生後12か月の赤ちゃん90人を対象に、初めて見るおもちゃのそばで、母親の表情だけ、または声だけから反応が伝わる条件を比べた研究があります。声だけの条件では、怖がるような声を聞いた赤ちゃんは、平静な声を聞いた赤ちゃんより母親を長く見て、おもちゃにはあまり近づきませんでした。一方、喜んだ声と平静な声で、反応に明確な差は見つかりませんでした。どんな場面でも声の方が大事、という結果ではありません。"),
+            ("何に向けた反応かも、手がかりになる", "別の実験では、二つの見慣れないもののうち一つに向けて、映像の中の人物が反応しました。生後12か月のグループでは、否定的な反応を向けられた方のおもちゃを避ける傾向がありました。生後10か月のグループでは、おもちゃへの関わり方に一貫した変化は見られませんでした。二つの月齢を比べた実験で、できるようになる時期を決めるものではありません。映像を見せて練習する必要もありません。"),
+            ("迷う時間も、そばで一緒に", "日常で赤ちゃんが見返してきたら、普段どおりの声で「初めて見たね」と返すくらいで十分です。近づいても、しばらく見ているだけでも、その子のペースで。怖がらせたり、顔を見るかを試したりする必要はありません。人とのやりとりや発達が気になるときは、日ごろの様子を乳幼児健診や小児科で伝えてください。"),
+        ),
+        "source": ("Mumme・Fernald・Herrera｜表情と声を分けて調べた実験（1996年、著者所属大学掲載の原著抄録）", "https://profiles.stanford.edu/anne-fernald"),
+        "additional_sources": (
+            ("Mumme・Fernald｜映像で見た反応と、その後のおもちゃへの行動（2003年、原著抄録）", "https://pubmed.ncbi.nlm.nih.gov/12625447/"),
+            ("米国小児科学会（AAP）｜赤ちゃんの社会性と感情の発達", "https://www.healthychildren.org/English/ages-stages/baby/Pages/Emotional-and-Social-Development-8-12-Months.aspx"),
+        ),
+        "note": "一般向けの研究紹介です。顔を見た回数や月齢だけで、発達や親子の関係を判定することはできません。",
+        "date": "2026-12-09",
+        "checked": "2026-12-09",
+        "daily": False,
+    },
 )
 CHECKED = "2026-12-02"
 
@@ -123,7 +238,7 @@ def editorial_entry():
 def daily_discovery():
     """Only rotate already published, reviewed science stories."""
     from .render import static_version
-    items=[item for item in ARTICLES if item["kind"]=="赤ちゃんの科学" and item["source"]]
+    items=[item for item in ARTICLES if item["kind"]=="赤ちゃんの科学" and item["source"] and item.get("daily", True)]
     if len(items)<2:
         return ""
     cards="".join(
@@ -144,6 +259,11 @@ def render_parenting_index():
             "why-babies-grasp":("journal-science-grasp.svg",960,420),
             "baby-color-perception":("journal-science-color.svg",960,420),
             "baby-visual-illusion":("journal-science-binding.svg",960,420),
+            "baby-hears-vowel-sounds":("journal-science-listening.svg",960,420),
+            "baby-searches-hidden-toys":("journal-science-hidden.svg",960,420),
+            "baby-crawling-to-walking":("journal-science-movement.svg",960,420),
+            "baby-taking-turns-with-voices":("journal-science-turntaking.svg",960,420),
+            "baby-looks-to-caregiver":("journal-science-social-cue.svg",960,420),
             "diaper-changing-station":("journal-care-station.svg",640,380),
             "where-is-the-wipe":("journal-comic-wipes-evening.svg",640,380),
             "outing-slippers":("journal-comic-outing-ready.svg",640,380),
@@ -203,7 +323,7 @@ def grasp_illustration():
     filename="journal-science-grasp.svg"
     return f'''<figure class="journal-science-figure"><div class="section-kicker">SCIENCE NOTE / 01</div><h2>反射って、どんな仕組み？</h2><img src="{SITE_URL}static/{filename}?v={static_version(filename)}" width="960" height="420" alt="手のひらへの刺激、神経系の働き、指が曲がる反応を表す3つの概念図。" decoding="async"><ol class="journal-science-steps"><li><strong>刺激</strong><span>手のひらに刺激が加わる。</span></li><li><strong>神経系</strong><span>刺激に対する反応が生じる。</span></li><li><strong>反応</strong><span>指が曲がる。</span></li></ol><figcaption>手掌把握反射を理解するための編集部の模式図。神経経路や手の形を厳密に再現したものではありません。家庭で反射を誘発して調べるための手順ではありません。</figcaption></figure>'''
 
-def vision_illustration(slug):
+def science_illustration(slug):
     from .render import static_version
     figures={
         "baby-color-perception": (
@@ -218,6 +338,36 @@ def vision_illustration(slug):
             (("色","色の情報を捉える。"),("動き","動く方向の情報を捉える。"),("組み合わせ","色と動きが一つの知覚にまとまる。")),
             "特徴統合の意味を伝える編集部の概念図です。実験映像や錯視の再現ではありません。研究では色と運動方向の誤った組み合わせに関する反応が調べられました。個人の見え方や発達を判定する図ではありません。",
         ),
+        "baby-hears-vowel-sounds": (
+            "listening", "04", "似ている二つの声は、別の音に聞こえる？",
+            "話しかける大人と耳を傾ける赤ちゃん。少し形の違う波線で、似た母音の響きの違いを表したイラスト。",
+            (("少し違う響き", "同じ母音でも話し手などで響きが変わる。"), ("まとまりで聞く", "響きが少し違っても、同じ母音に聞こえることがある。")),
+            "編集部の概念イラストです。波線は違いを表す記号で、実験の音声や測定結果を再現したものではありません。",
+        ),
+        "baby-searches-hidden-toys": (
+            "hidden", "05", "視線で探す、手を伸ばして探す",
+            "左は木の箱の陰に移ったおもちゃがあった場所を見る赤ちゃん。右は座ったまま同じ箱の脇に手を伸ばす赤ちゃん。",
+            (("視線", "おもちゃが見えなくなった場所を見る。"), ("手の動き", "見えないおもちゃの方に手を伸ばす。")),
+            "日常の二つの反応を区別する編集部のイラストです。研究の装置・刺激や測定値を再現したものではありません。",
+        ),
+        "baby-crawling-to-walking": (
+            "movement", "06", "目の高さと、床に触れるところの違い",
+            "左は手と膝をついて平らな床を進む赤ちゃん。右は足で体を支えて立つ子ども。横線で目の高さ、床の丸印で体を支える場所を表しています。どちらも大人がすぐそばにいます。",
+            (("手と膝で支える", "目が床に近く、手と膝が床に触れる。"), ("足で支える", "目の位置が高くなり、体を支えるのは足。")),
+            "二つの姿勢を比べた編集部の概念図です。試験の坂や測定値、生後の順番を表した図ではありません。",
+        ),
+        "baby-taking-turns-with-voices": (
+            "turntaking", "07", "声が行き来する",
+            "向き合う赤ちゃんと大人。下には、赤ちゃんの声、大人の声、また赤ちゃんの声が間を挟んで続く一例が、二段の帯で描かれています。",
+            (("交代する声", "赤ちゃん、大人、また赤ちゃんと、声が続く。"), ("声のあいだ", "静かになることも、声が重なることも。")),
+            "あるやりとりを模式化した編集部のイラストです。帯の長さは録音、測定値、返事を待つ秒数の目安ではありません。",
+        ),
+        "baby-looks-to-caregiver": (
+            "social-cue", "08", "おもちゃと、大人の顔",
+            "同じ部屋に大人と赤ちゃんが座り、少し離れた床に青い布製のくまがいます。赤ちゃんから大人とおもちゃに向かう点線で、視線を移す一例を表しています。",
+            (("見慣れないもの", "目の前に初めてのおもちゃがある。"), ("そばの人の反応", "顔や声が、どう関わるかの手がかりになることも。")),
+            "家庭の一場面を描いた編集部のイラストです。点線は視線を測った記録や、決まった行動の順序ではありません。",
+        ),
     }
     key,number,title,alt,steps,note=figures[slug]
     filename=f"journal-science-{key}.svg"
@@ -231,8 +381,8 @@ def render_parenting_article(item):
         sections=comic_wipes(item)
     if item["slug"]=="why-babies-grasp":
         opening=grasp_illustration()
-    if item["slug"] in ("baby-color-perception","baby-visual-illusion"):
-        opening=vision_illustration(item["slug"])
+    if item["slug"] in ("baby-color-perception","baby-visual-illusion","baby-hears-vowel-sounds","baby-searches-hidden-toys","baby-crawling-to-walking","baby-taking-turns-with-voices","baby-looks-to-caregiver"):
+        opening=science_illustration(item["slug"])
     if item["slug"]=="diaper-changing-station":
         name="journal-care-station.svg"
         opening=f'<figure class="journal-seasonal-art"><img src="{SITE_URL}static/{name}?v={static_version(name)}" width="640" height="380" alt="おむつとおしりふきを一か所にまとめた、お世話の準備のイラスト。" decoding="async"></figure>'
@@ -240,7 +390,9 @@ def render_parenting_article(item):
         name="journal-winter-outing.svg"
         opening=f'<figure class="journal-seasonal-art"><img src="{SITE_URL}static/{name}?v={static_version(name)}" width="640" height="380" alt="玄関の棚に外出用バッグ、マフラー、手袋、持ち物メモが並ぶ。" decoding="async"><figcaption>家族で確認しやすい置き場所を決めておく、冬の支度のイメージ。</figcaption></figure>'
     source=item["source"]
-    references=f'<aside class="journal-source"><h2>参考資料</h2><p><a href="{esc(source[1])}" rel="noopener noreferrer">{esc(source[0])}</a></p><small>資料確認日：{CHECKED}</small></aside>' if source else ""
+    extra_references="".join(f'<p><a href="{esc(url)}" rel="noopener noreferrer">{esc(label)}</a></p>' for label,url in item.get("additional_sources", ()))
+    checked=esc(item.get("checked", CHECKED))
+    references=f'<aside class="journal-source"><h2>参考資料</h2><p><a href="{esc(source[1])}" rel="noopener noreferrer">{esc(source[0])}</a></p>{extra_references}<small>資料確認日：{checked}</small></aside>' if source else ""
     related_pair={"outing-slippers":"winter-outing-preparation","winter-outing-preparation":"outing-slippers"}
     preferred=related_pair.get(item["slug"])
     related_items=sorted((other for other in ARTICLES if other["slug"]!=item["slug"]),key=lambda other:(other["kind"]!=item["kind"],other["slug"]!=preferred))[:3]

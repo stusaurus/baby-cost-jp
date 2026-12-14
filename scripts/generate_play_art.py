@@ -2,6 +2,12 @@
 from pathlib import Path
 import random
 from src.play_catalog_data import GROUPS
+from scripts.play_art_wave45 import expanded_vignette
+from scripts.play_art_wave55 import wave55
+from scripts.play_art_wave100 import wave100
+from scripts.play_art_wave85 import wave85
+from scripts.play_art_wave75 import wave75
+from scripts.play_art_wave65 import wave65
 
 OUT=Path(__file__).resolve().parents[1]/"src/static"
 INK="#694e42"
@@ -59,6 +65,11 @@ def scene(m):
     if m=="choice": return book(240,140,"#d88f83")+heart(174,82)+heart(306,82)
     if m=="phone": return face(240,123)+hand(309,148,-32)+bubble(122,93,"#a9c4b2")
     if m=="towel": return rect(137,112,206,89,"#a8c2b2")+rect(160,80,160,88,"#e8b6a2")+path('M180 98H300M180 112H300M180 126H300',stroke="#f7d9ca",w=3)+heart(351,73)
+    if m=="palm-touch": return hand(180,145,15)+hand(310,145,-60)+heart(255,78)
+    if m=="safe-mirror": return face(139,138,True)+rect(245,54,139,171,"#d9e9e6",25)+face(315,138,True)+path('M259 70l20 -8',stroke="#ffffff")
+    if m=="texture-pair": return rect(110,91,110,110,"#dfaa89",24)+rect(260,91,110,110,"#a9c4b2",24)+''.join(circle(x,y,7,"#f4d17c") for x in (138,165,192) for y in (119,146,173))
+    if m=="cup-tapping": return path('M170 100H295L276 215H189Z',"#a9c4b2")+path('M170 100q63 -25 125 0q-63 25 -125 0',"#fff8e7")+hand(335,86,-95)+path('M301 62l12 -18M312 78l21 -9',stroke="#c38875")
+    if m=="animal-hands": return hand(156,160,65)+hand(322,155,-65)+''.join(circle(x,y,6,"#d99884") for x,y in ((220,100),(235,86),(250,100),(264,88)))+circle(242,119,15,"#d99884")
     raise ValueError(m)
 
 def main():
@@ -66,7 +77,10 @@ def main():
     for i,group in enumerate(GROUPS):
         for j,row in enumerate(group):
             motif=row[-1]
-            rng=random.Random(i*6+j)
+            if (original := wave100(motif) or wave85(motif) or wave75(motif) or wave65(motif) or wave55(motif) or expanded_vignette(motif)) is not None:
+                (OUT/f"play-{motif}.svg").write_text(original,encoding="utf-8")
+                continue
+            rng=random.Random(i*6+j if j<6 else 1000+i*100+j)
             speck=''.join(f'<circle cx="{rng.randrange(18,462)}" cy="{rng.randrange(18,262)}" r="{rng.choice([1,1,2])}" fill="#bfa58b" opacity=".23"/>' for _ in range(70))
             svg=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280"><rect width="480" height="280" rx="24" fill="{palette[i]}"/><path d="M24 215Q100 190 186 213T456 206V256H24Z" fill="#e2d7bf" opacity=".48"/>{speck}<ellipse cx="240" cy="145" rx="155" ry="104" fill="#fffdf7" opacity=".56"/>{scene(motif)}<path d="M37 44q9 -8 18 0q-9 8 -18 0M432 237q9 -8 18 0q-9 8 -18 0" stroke="#bba78b" fill="none" stroke-width="2"/></svg>'
             (OUT/f"play-{motif}.svg").write_text(svg,encoding="utf-8")

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img" aria-labelledby="t d">
+ <title id="t">大人の声に耳を傾ける赤ちゃん</title>
+ <desc id="d">夕方の室内で大人と赤ちゃんが向かい合い、その間に少しずつ形の違う波線がある。音声を計測した図ではありません。</desc>
+ <defs>
+  <linearGradient id="room" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f5dfba"/><stop offset=".62" stop-color="#f7eee0"/><stop offset="1" stop-color="#cbdad0"/></linearGradient>
+  <linearGradient id="clay" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f3bd8d"/><stop offset="1" stop-color="#cb7b5e"/></linearGradient>
+  <linearGradient id="kid" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fae0b2"/><stop offset="1" stop-color="#e0a17c"/></linearGradient>
+  <linearGradient id="coat" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#719284"/><stop offset="1" stop-color="#274e4d"/></linearGradient>
+  <pattern id="paper" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="5" r=".9" fill="#89634b"/><circle cx="14" cy="14" r=".6" fill="#89634b"/><path d="M7 16l4-1m7-12 2 1" stroke="#89634b" stroke-width=".5"/></pattern>
+  <pattern id="knit" width="13" height="11" patternUnits="userSpaceOnUse"><path d="M1 2l2 4 2-4m4 4 2 4 2-4" fill="none" stroke="#eee8c9" opacity=".3" stroke-width="1"/></pattern>
+  <clipPath id="field"><rect width="960" height="420" rx="30"/></clipPath>
+ </defs>
+ <g clip-path="url(#field)">
+  <path fill="url(#room)" d="M0 0h960v420H0z"/>
+  <path d="M615 0h236v244h-236z" fill="#f7f4db" opacity=".78"/><path d="M622 15h222v223H622z" fill="#e5e9d2" stroke="#ddc09b" stroke-width="8"/>
+  <path d="M733 18v216m-107-80h215" fill="none" stroke="#f9eee0" stroke-width="8"/>
+  <path d="M637 215c85-22 111-62 200-48v63H637z" fill="#b7cbb3" opacity=".68"/>
+  <path d="M0 355c259-30 594-37 960 4v61H0z" fill="#b79c7c" opacity=".52"/>
+  <path d="M658 420c57-98 169-129 302-103v103z" fill="#b28668"/><path d="M659 420c59-91 165-115 301-98" fill="none" stroke="#d3a884" stroke-width="8"/>
+  <g stroke-linecap="round">
+   <path d="M342 187c19-17 29-18 48-7s28 19 49 2 31-21 53-8 32 20 53 1 32-20 54-7" fill="none" stroke="#386969" stroke-width="5.5"/>
+   <path d="M348 224c18-15 27-17 46-6s28 20 50 3 32-19 51-7 31 20 51 3 31-18 49-7" fill="none" stroke="#a75b49" stroke-width="4.7"/>
+   <path d="M352 262c18-10 28-10 44-2s27 13 48 1 29-17 46-7 29 14 47 3 35-15 56-3" fill="none" stroke="#896029" stroke-width="3.6" opacity=".78"/>
+  </g>
+  <path d="M0 420v-35c13-44 47-87 94-110 47-20 84-20 117-15 69 13 127 82 145 160z" fill="url(#coat)"/>
+  <path d="M0 420v-35c13-44 47-87 94-110 47-20 84-20 117-15 69 13 127 82 145 160z" fill="url(#knit)"/>
+  <path d="M117 241c-3 41-10 61-22 69 31 16 87 23 122-15-16-10-17-34-1-58z" fill="url(#clay)"/>
+  <path d="M119 253c35 21 64 22 96 0-5 24-1 31 2 42-38 20-86 9-103-18z" fill="#a25646" opacity=".42"/>
+  <path d="M119 115c-15 30-17 76-3 110 15 33 45 48 82 42 40-6 58-29 64-54l4-14c5-8 29-10 28-20-2-7-16-12-23-21l-9-41c-5-28-22-43-50-51-35-9-77 6-93 49z" fill="url(#clay)" stroke="#9d6250" stroke-width="2"/>
+  <path d="M139 240c-40-16-59-57-56-95 1-56 32-85 80-96 27-6 60-1 82 13 21 14 30 36 19 58-13-24-39-31-62-31-15 0-28 6-34 27-5 23-10 31-20 48-14-12-24-4-24 11 0 14 7 23 22 24l-7 41z" fill="#513e38"/>
+  <path d="M102 118c18-45 81-70 132-46m-121 65c17-29 49-47 88-51" fill="none" stroke="#8c6451" opacity=".7" stroke-width="3" stroke-linecap="round"/>
+  <path d="M224 152q13-7 26 1m-6 17q-7 6-15 3m29 39q-9 3-18-3m-94-31q-14-14-16 2" fill="none" stroke="#5b3b38" stroke-width="3.5" stroke-linecap="round"/>
+  <ellipse cx="230" cy="196" rx="14" ry="8" fill="#e39a7f" opacity=".65"/>
+  <path d="M601 420c6-58 36-82 96-97l46-10 52 26 35 81z" fill="#8a6c98" stroke="#644e73" stroke-width="3"/>
+  <path d="M601 420c6-58 36-82 96-97l46-10 52 26 35 81z" fill="url(#knit)"/>
+  <path d="M716 285l-11 48c21 28 54 30 75 3l-14-44z" fill="url(#kid)"/>
+  <path d="M700 166c-24 12-41 35-49 55-3 8-20 13-18 22 2 6 16 11 17 13 10 37 49 57 91 51 45-6 72-37 75-77 5-48-38-81-81-77-14 1-25 4-35 13z" fill="url(#kid)" stroke="#af745b" stroke-width="2"/>
+  <path d="M755 158q-7-14 5-23m2 26q10-13 17-8m-36 9q-8-12 0-23" fill="none" stroke="#895d47" stroke-width="3.3" stroke-linecap="round"/>
+  <path d="M774 224c12-10 23-3 19 12-2 11-9 15-19 12m4-20q7-3 9 2m-120-9q11-8 19-1m-34 45q9 7 20-1" fill="none" stroke="#75515a" stroke-width="3.4" stroke-linecap="round"/>
+  <ellipse cx="680" cy="245" rx="14" ry="8" fill="#e69583" opacity=".66"/>
+  <path d="M699 356q-39-17-55-39c-7-8-16-9-21-2-5 8 19 31 30 40l27 21z" fill="url(#kid)" stroke="#a66d59" stroke-width="2"/>
+  <path d="M618 420q81-20 167-34m-118-30 29 13" fill="none" stroke="#b896bd" stroke-width="4" stroke-linecap="round"/>
+  <path fill="url(#paper)" opacity=".2" d="M0 0h960v420H0z"/>
+ </g>
+</svg>
