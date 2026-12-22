@@ -51,7 +51,7 @@ print(json.dumps(dict(pages=pages),ensure_ascii=False))
 const proc=spawnSync("python",["-c",python],{encoding:"utf8",maxBuffer:6*1024*1024});
 assert.equal(proc.status,0,proc.stderr);
 const rendered=JSON.parse(proc.stdout).pages;
-const source="https://stusaurus.github.io/baby-cost-jp/";
+const source="https://choice-kurashi.com/baby-cost-jp/";
 const base="/baby-cost-jp/";
 const folder=process.env.DIAPER_HUB_QA_OUTPUT || "diaper-hub-qa-evidence";
 fs.mkdirSync(folder,{recursive:true});

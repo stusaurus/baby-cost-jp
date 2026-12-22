@@ -6,7 +6,7 @@ const http=require('node:http');
 const fs=require('node:fs');
 const path=require('node:path');
 const {chromium,webkit}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
-const source='https://stusaurus.github.io/baby-cost-jp/';
+const source='https://choice-kurashi.com/baby-cost-jp/';
 const base='/baby-cost-jp/';
 const out=process.env.M_TYPE_GUIDE_QA_OUTPUT||'m-type-guide-qa-evidence';
 fs.mkdirSync(out,{recursive:true});

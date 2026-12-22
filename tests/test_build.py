@@ -31,8 +31,8 @@ class BuildTests(unittest.TestCase):
         self.assertIn("まとめ買いの総額・送料無料は保証しません",m)
         parser=ShelfParser()
         parser.feed(m)
-        self.assertEqual(parser.links,[("https://stusaurus.github.io/baby-cost-jp/wipes/","wipes"),
-            ("https://stusaurus.github.io/baby-cost-jp/diaper-bags/","diaper_bags")])
+        self.assertEqual(parser.links,[("https://choice-kurashi.com/baby-cost-jp/wipes/","wipes"),
+            ("https://choice-kurashi.com/baby-cost-jp/diaper-bags/","diaper_bags")])
         for path in ("diapers/pants/s","diapers/pants/l","wipes","formula"):
             self.assertNotIn('id="diaper-care-shelf-title"',(ROOT/"site"/path/"index.html").read_text(encoding="utf-8"))
 
@@ -267,7 +267,7 @@ class BuildTests(unittest.TestCase):
         self.assertIn("1枚単価と、必要セット数を含む支払額を比べる", text)
         self.assertIn("おしりふきの1枚単価も比べる", text)
         self.assertIn("1セットの販売価格が最小の候補", text)
-        self.assertIn("https://stusaurus.github.io/baby-cost-jp/wipes/", text)
+        self.assertIn("https://choice-kurashi.com/baby-cost-jp/wipes/", text)
 
     def test_fourteen_day_purchase_decision_uses_verified_real_set_cost(self):
         from src.render import render_fourteen_day_purchase_decision
@@ -331,7 +331,7 @@ class BuildTests(unittest.TestCase):
         self.assertIn("必要70枚", pants)
         self.assertIn("不足するのは50枚", pants)
         self.assertIn('href="#purchase-planner"', pants)
-        self.assertIn('https://stusaurus.github.io/baby-cost-jp/diapers/pants/m/', pants)
+        self.assertIn('https://choice-kurashi.com/baby-cost-jp/diapers/pants/m/', pants)
         self.assertNotIn("パンツMをあと14日使う予定なら？", tape)
         self.assertNotIn("<title>おむつ パンツMサイズ｜1枚あたり価格・まとめ買い総額比較</title>", tape)
 

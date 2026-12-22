@@ -10,7 +10,7 @@ const { chromium, webkit } = require(process.env.PLAYWRIGHT_MODULE || "playwrigh
 const root = path.resolve("site");
 const evidence = process.env.WIPES_QA_OUTPUT || "wipes-qa-evidence";
 const routePath = "/baby-cost-jp/wipes/";
-const source = "https://stusaurus.github.io/baby-cost-jp/";
+const source = "https://choice-kurashi.com/baby-cost-jp/";
 const synthetic = [
   {id:"test-640",name:"テスト おしりふき 640枚",price:1417,pieces:640,rank:1,url:"https://hb.afl.rakuten.co.jp/hgc/synthetic-640"},
   {id:"test-450",name:"テスト おしりふき 450枚",price:1500,pieces:450,rank:2,url:"https://hb.afl.rakuten.co.jp/hgc/synthetic-450"},

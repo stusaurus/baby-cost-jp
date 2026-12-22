@@ -34,7 +34,7 @@ const {page:html,hub:hubHtml}=JSON.parse(result.stdout);
 assert(html.includes('id="purchase-planner"'));
 assert(html.includes('テープSのおむつ何枚必要？'));
 assert(hubHtml.includes('data-nav-source="diaper_index_tape_s_planner"'));
-const source='https://stusaurus.github.io/baby-cost-jp/';
+const source='https://choice-kurashi.com/baby-cost-jp/';
 const base='/baby-cost-jp/';
 const route=base+'diapers/tape/s/';
 const hubRoute=base+'diapers/';

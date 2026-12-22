@@ -21,7 +21,7 @@ jobs:
           /tmp/seo-audit/node_modules/.bin/playwright install --with-deps chromium
       - name: Audit public desktop and mobile pages
         env:
-          SEO_BASE: https://stusaurus.github.io/baby-cost-jp/
+          SEO_BASE: https://choice-kurashi.com/baby-cost-jp/
           SEO_PATHS: "diapers/pants/s/,diapers/pants/m/,diapers/pants/l/,diapers/pants/big/,wipes/,formula/"
         run: |
           node <<'AUDIT_NODE'

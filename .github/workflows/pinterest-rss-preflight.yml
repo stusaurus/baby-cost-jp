@@ -49,7 +49,7 @@ jobs:
           assert item.findtext("guid") == GUID
           assert item.findtext("title") and item.findtext("description")
           link = urlsplit(item.findtext("link"))
-          assert link.scheme == "https" and link.netloc == "stusaurus.github.io"
+          assert link.scheme == "https" and link.netloc == "choice-kurashi.com"
           assert link.path == "/baby-cost-jp/" + PATH
           assert parse_qs(link.query)["utm_source"] == ["pinterest"]
           assert link.fragment == "purchase-planner"

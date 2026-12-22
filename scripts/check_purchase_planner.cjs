@@ -4,7 +4,7 @@ const {spawnSync}=require('node:child_process');
 const assert=require('node:assert/strict');
 const {JSDOM}=require('jsdom');
 const {chromium,webkit}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
-const base='https://stusaurus.github.io/baby-cost-jp/',route='diapers/pants/m/';
+const base='https://choice-kurashi.com/baby-cost-jp/',route='diapers/pants/m/';
 const output=process.env.PURCHASE_QA_OUTPUT||'purchase-planner-evidence';
 async function published(file){
  if(process.env.PUBLISHED_SITE_DIR)return fs.readFileSync(path.join(process.env.PUBLISHED_SITE_DIR,file),'utf8');

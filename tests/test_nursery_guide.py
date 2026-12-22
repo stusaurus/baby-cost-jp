@@ -11,7 +11,7 @@ class NurseryDiaperGuideTests(unittest.TestCase):
         doc = (ROOT / "site/guides/nursery-diapers/index.html").read_text(encoding="utf-8")
         self.assertIn("保育園のおむつ、", doc)
         self.assertIn('name="robots" content="index,follow"', doc)
-        self.assertIn('href="https://stusaurus.github.io/baby-cost-jp/guides/nursery-diapers/"', doc)
+        self.assertIn('href="https://choice-kurashi.com/baby-cost-jp/guides/nursery-diapers/"', doc)
         self.assertIn("10日×3枚＋4日×6枚＝54枚", doc)
         self.assertIn("追加で89枚", doc)
         self.assertIn('id="nursery-catalog"', doc)

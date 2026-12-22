@@ -2,7 +2,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {JSDOM}=require('jsdom');
-const base='https://stusaurus.github.io/baby-cost-jp/';
+const base='https://choice-kurashi.com/baby-cost-jp/';
 function setup(path, storage={}, session={}, suffix='') {
  const dom=new JSDOM(fs.readFileSync('site/'+path,'utf8'),{url:base+path.replace('index.html','')+suffix,runScripts:'outside-only'});
  const w=dom.window;const events=[];w.gtag=(...args)=>events.push(args);
