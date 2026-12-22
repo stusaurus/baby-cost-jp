@@ -117,10 +117,11 @@ def build(site: Path, out: Path) -> int:
     if count == 0:
         raise SystemExit("no pages found to stub")
     (out / "404.html").write_text(not_found_page(), encoding="utf-8")
-    sitemap = site / "sitemap.xml"
-    if sitemap.exists():
+    for sitemap in sorted(site.rglob("sitemap*.xml")):
         # Keep listing the former URLs so crawlers revisit them and see the move.
-        (out / "sitemap.xml").write_text(
+        dest = out / sitemap.relative_to(site)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(
             sitemap.read_text(encoding="utf-8").replace(SITE_URL, OLD_SITE_URL), encoding="utf-8"
         )
     return count
