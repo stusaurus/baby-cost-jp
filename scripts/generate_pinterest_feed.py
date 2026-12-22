@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
 
-BASE = "https://stusaurus.github.io/baby-cost-jp/"
+BASE = "https://choice-kurashi.com/baby-cost-jp/"
 NS = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
 PATH = "diapers/pants/l/"
 IMAGE = "pinterest/p01.png"

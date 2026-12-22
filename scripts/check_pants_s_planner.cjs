@@ -37,7 +37,7 @@ const singleHtml=onlyOne.stdout;
 assert(singleHtml.includes('id="purchase-planner"'));
 assert(singleHtml.includes('検証できたパンツSは1商品だけ'));
 assert(singleHtml.includes('content="noindex,follow"'));
-const source='https://stusaurus.github.io/baby-cost-jp/';
+const source='https://choice-kurashi.com/baby-cost-jp/';
 const html=generated.stdout;
 assert(html.includes('id="purchase-planner"') && html.includes('パンツSをあと14日'));
 const route='/baby-cost-jp/diapers/pants/s/';

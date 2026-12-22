@@ -34,7 +34,7 @@ class CompletionTests(unittest.TestCase):
 
     def test_generated_discovery_and_growth(self):
         subprocess.run([sys.executable,'scripts/build_site.py','--fixture'],cwd=ROOT,check=True,stdout=subprocess.DEVNULL)
-        subprocess.run([sys.executable,'scripts/generate_seo_files.py'],cwd=ROOT,env={**os.environ,'SITE_URL':'https://stusaurus.github.io/baby-cost-jp/'},check=True,stdout=subprocess.DEVNULL)
+        subprocess.run([sys.executable,'scripts/generate_seo_files.py'],cwd=ROOT,env={**os.environ,'SITE_URL':'https://choice-kurashi.com/baby-cost-jp/'},check=True,stdout=subprocess.DEVNULL)
         validate(ROOT/'site',fixture=True)
         home=(ROOT/'site/index.html').read_text()
         self.assertEqual(home.count('data-growth-stage='),4)

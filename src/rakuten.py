@@ -100,8 +100,10 @@ def fetch_items(keyword: str, pages: int = 2) -> list[dict]:
             API_URL + "?" + urllib.parse.urlencode(params),
             headers={
                 "accessKey": ACCESS_KEY,
+                # The Rakuten app is registered with the former address; keep sending it
+                # until the app registration itself is updated.
                 "Origin": "https://stusaurus.github.io",
-                "Referer": SITE_URL,
+                "Referer": "https://stusaurus.github.io/baby-cost-jp/",
                 "User-Agent": "baby-cost-jp/0.1",
             },
         )

@@ -35,7 +35,7 @@ python -m http.server 8000 -d site
 - `RAKUTEN_ACCESS_KEY`
 - `RAKUTEN_AFFILIATE_ID`
 - `GA_MEASUREMENT_ID`
-- `SITE_URL`（省略時 `https://stusaurus.github.io/baby-cost-jp/`）
+- `SITE_URL`（省略時 `https://choice-kurashi.com/baby-cost-jp/`）
 
 ```bash
 python scripts/build_site.py --pages 2

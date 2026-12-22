@@ -34,7 +34,7 @@ const {page:html,hub:hubHtml}=JSON.parse(result.stdout);
 assert(html.includes('id="purchase-planner"'));
 assert(html.includes('<title>おむつ テープMサイズ｜1枚あたり価格・まとめ買い総額比較</title>'));
 assert(hubHtml.includes('data-nav-source="diaper_index_tape_m_planner"'));
-const source='https://stusaurus.github.io/baby-cost-jp/';
+const source='https://choice-kurashi.com/baby-cost-jp/';
 const base='/baby-cost-jp/';
 const route=base+'diapers/tape/m/';
 const hubRoute=base+'diapers/';

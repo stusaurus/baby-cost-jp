@@ -48,11 +48,11 @@ jobs:
           RAKUTEN_AFFILIATE_ID: ${{ secrets.RAKUTEN_AFFILIATE_ID }}
           YAHOO_APP_ID: ${{ secrets.YAHOO_APP_ID }}
           GA_MEASUREMENT_ID: G-GFVSZ8YDQ5
-          SITE_URL: https://stusaurus.github.io/baby-cost-jp/
+          SITE_URL: https://choice-kurashi.com/baby-cost-jp/
         run: python scripts/build_site.py --pages 2
       - name: Generate SEO discovery files
         env:
-          SITE_URL: https://stusaurus.github.io/baby-cost-jp/
+          SITE_URL: https://choice-kurashi.com/baby-cost-jp/
         run: python scripts/generate_seo_files.py
       - name: Validate generated pages and product quality
         run: python scripts/validate_site.py
@@ -64,10 +64,39 @@ jobs:
       - name: Add IndexNow verification key
         run: printf '%s' '7d4f93c2a6814eb5b0d87f216ca9e403' > site/7d4f93c2a6814eb5b0d87f216ca9e403.txt
 
+      - name: Build the moved-page copy for the former address
+        run: |
+          set -euo pipefail
+          python scripts/build_moved_stubs.py --site site --out moved \
+            --old https://stusaurus.github.io/baby-cost-jp/ \
+            --new https://choice-kurashi.com/baby-cost-jp/ \
+            --name "ベビー用品コスパ比較"
+          # Keep the Pinterest feed (and its image) readable at the former URL;
+          # its links already point to the new address.
+          if [ -f site/pinterest-feed.xml ]; then cp site/pinterest-feed.xml moved/; fi
+          if [ -d site/pinterest ]; then cp -R site/pinterest moved/; fi
+
+      # The real site lives at https://choice-kurashi.com/baby-cost-jp/.
+      # Deploy it first; the former address gets moved pages only after this
+      # succeeds, so it never points at a missing new page.
+      - name: Deploy verified site to the new address (Cloudflare)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          set -euo pipefail
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN is not set; refusing to publish."
+            exit 1
+          fi
+          rm -rf cf-dist && mkdir -p cf-dist
+          cp -R site cf-dist/baby-cost-jp
+          npx --yes wrangler@4 deploy --config cloudflare/wrangler.jsonc
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: moved
   deploy:
     environment:
       name: github-pages
@@ -86,15 +115,17 @@ jobs:
     steps:
       - name: Submit sitemap URLs to IndexNow
         env:
-          SITE_URL: https://stusaurus.github.io/baby-cost-jp/
+          SITE_URL: https://choice-kurashi.com/baby-cost-jp/
           INDEXNOW_KEY: 7d4f93c2a6814eb5b0d87f216ca9e403
         run: |
           python - <<'PY'
           import json, os, urllib.request, xml.etree.ElementTree as ET
           base=os.environ["SITE_URL"]; key=os.environ["INDEXNOW_KEY"]; key_url=base+key+".txt"
-          if urllib.request.urlopen(key_url, timeout=20).read().decode().strip()!=key: raise SystemExit("IndexNow key verification failed")
-          xml=urllib.request.urlopen(base+"sitemap.xml", timeout=20).read()
+          ua={"User-Agent":"baby-cost-jp-indexnow/1.0 (+https://choice-kurashi.com/baby-cost-jp/)"}
+          get=lambda u: urllib.request.urlopen(urllib.request.Request(u, headers=ua), timeout=20).read()
+          if get(key_url).decode().strip()!=key: raise SystemExit("IndexNow key verification failed")
+          xml=get(base+"sitemap.xml")
           root=ET.fromstring(xml); urls=[e.text.strip() for e in root.iter() if e.tag.endswith("loc") and e.text]
-          req=urllib.request.Request("https://api.indexnow.org/IndexNow", data=json.dumps({"host":"stusaurus.github.io","key":key,"keyLocation":key_url,"urlList":urls}).encode(), headers={"Content-Type":"application/json; charset=utf-8"}, method="POST")
+          req=urllib.request.Request("https://api.indexnow.org/IndexNow", data=json.dumps({"host":"choice-kurashi.com","key":key,"keyLocation":key_url,"urlList":urls}).encode(), headers={"Content-Type":"application/json; charset=utf-8", **ua}, method="POST")
           with urllib.request.urlopen(req, timeout=30) as r: print("IndexNow", r.status, "URLs", len(urls))
           PY

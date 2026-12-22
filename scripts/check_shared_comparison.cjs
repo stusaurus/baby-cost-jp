@@ -4,7 +4,7 @@ const fs=require('node:fs'), http=require('node:http'), path=require('node:path'
 const assert=require('node:assert/strict');
 const {JSDOM}=require('jsdom');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
-const publicBase='https://stusaurus.github.io/baby-cost-jp/';
+const publicBase='https://choice-kurashi.com/baby-cost-jp/';
 const route='diapers/pants/m/';
 const output='shared-comparison-evidence';
 const block=['*google-analytics.com*','*googletagmanager.com*','*analytics.google.com*'];

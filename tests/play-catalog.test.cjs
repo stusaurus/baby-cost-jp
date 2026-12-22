@@ -5,7 +5,7 @@ const {JSDOM}=require('jsdom');
 const js=fs.readFileSync('src/static/play-catalog.js','utf8');
 const key='baby_cost_play_favorites_v1';
 test('filters, age-aware daily, persistence and empty states',()=>{
-  const dom=new JSDOM(fs.readFileSync('site/parenting/play/index.html','utf8'),{url:'https://stusaurus.github.io/baby-cost-jp/parenting/play/',runScripts:'outside-only'});
+  const dom=new JSDOM(fs.readFileSync('site/parenting/play/index.html','utf8'),{url:'https://choice-kurashi.com/baby-cost-jp/parenting/play/',runScripts:'outside-only'});
   const w=dom.window,d=w.document;
   w.localStorage.setItem('baby_cost_age_navigation_v1','6-8-months');
   w.eval(js);

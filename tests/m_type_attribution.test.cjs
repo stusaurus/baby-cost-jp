@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {JSDOM} = require('jsdom');
 const script = fs.readFileSync(require.resolve('../src/static/analytics.js'), 'utf8');
-const SITE = 'https://stusaurus.github.io/baby-cost-jp/';
+const SITE = 'https://choice-kurashi.com/baby-cost-jp/';
 const NAV_KEY = 'baby_cost_feature_navigation_v1';
 
 function setup({explicit = true, prior = true} = {}) {

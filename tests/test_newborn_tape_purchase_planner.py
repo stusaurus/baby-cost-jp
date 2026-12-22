@@ -113,7 +113,7 @@ class NewbornTapePurchasePlannerTests(unittest.TestCase):
         html = render_diaper_index(self.categories, NOW,
                                    {'tape-newborn': {'products': [self.offers[0]]}})
         self.assertNotIn('data-nav-source="diaper_index_newborn_planner"', html)
-        self.assertIn('href="https://stusaurus.github.io/baby-cost-jp/diapers/tape/newborn/"', html)
+        self.assertIn('href="https://choice-kurashi.com/baby-cost-jp/diapers/tape/newborn/"', html)
 
 
 if __name__ == '__main__':

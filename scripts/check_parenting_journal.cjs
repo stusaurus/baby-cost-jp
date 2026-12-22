@@ -18,7 +18,7 @@ const slugs=['why-babies-grasp','diaper-changing-station','where-is-the-wipe','b
     if(!file.startsWith(site+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404).end();return;}
     const ext=path.extname(file),types={'.css':'text/css','.js':'application/javascript','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml'};
     let body=fs.readFileSync(file);
-    if(ext==='.html')body=Buffer.from(body.toString('utf8').replaceAll('https://stusaurus.github.io/baby-cost-jp/',origin+prefix));
+    if(ext==='.html')body=Buffer.from(body.toString('utf8').replaceAll('https://choice-kurashi.com/baby-cost-jp/',origin+prefix));
     res.setHeader('Content-Type',types[ext]||'text/html; charset=utf-8');res.end(body);
   });
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));origin='http://127.0.0.1:'+server.address().port;

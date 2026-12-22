@@ -16,7 +16,7 @@ const pixel = 'https://www16.a8.net/0.gif?a8mat=4BGCF1+9W19AY+5CLW+5YJRM';
 (async () => {
   fs.mkdirSync(output, { recursive:true });
   const source = fs.readFileSync(path.join(site,'guides/toddler-meals/index.html'),'utf8');
-  assert(source.includes('<link rel="canonical" href="https://stusaurus.github.io/baby-cost-jp/guides/toddler-meals/">'));
+  assert(source.includes('<link rel="canonical" href="https://choice-kurashi.com/baby-cost-jp/guides/toddler-meals/">'));
   assert(source.includes('href="'+creative+'" rel="nofollow"'));
   assert(source.includes('src="'+pixel+'"'));
 
@@ -40,7 +40,7 @@ const pixel = 'https://www16.a8.net/0.gif?a8mat=4BGCF1+9W19AY+5CLW+5YJRM';
       ext === '.svg' ? 'image/svg+xml' : 'text/html; charset=utf-8';
     if (ext === '.html') {
       body = Buffer.from(body.toString('utf8').replaceAll(
-        'https://stusaurus.github.io/baby-cost-jp/', origin + prefix
+        'https://choice-kurashi.com/baby-cost-jp/', origin + prefix
       ));
     }
     res.setHeader('Content-Type', type);
