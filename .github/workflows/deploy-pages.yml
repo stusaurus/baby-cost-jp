@@ -70,7 +70,7 @@ jobs:
           python scripts/build_moved_stubs.py --site site --out moved \
             --old https://stusaurus.github.io/baby-cost-jp/ \
             --new https://choice-kurashi.com/baby-cost-jp/ \
-            --name "ベビーコスパ比較"
+            --name "ベビー用品コスパ比較"
           # Keep the Pinterest feed (and its image) readable at the former URL;
           # its links already point to the new address.
           if [ -f site/pinterest-feed.xml ]; then cp site/pinterest-feed.xml moved/; fi
