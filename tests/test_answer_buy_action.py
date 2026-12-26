@@ -23,6 +23,12 @@ class AnswerBuyActionTests(unittest.TestCase):
         self.assertIn('rel="nofollow sponsored noopener"', html)
         self.assertIn("PR", html)
 
+    def test_wipes_use_their_own_caution(self):
+        html = answer_buy_action(product(), "wipes", {}, 20)
+        self.assertIn("30日で600枚", html)
+        self.assertIn("肌に合うか", html)
+        self.assertNotIn("サイズが変わる前", html)
+
     def test_unverified_offer_gets_no_link(self):
         self.assertEqual(answer_buy_action(product(shipping_basis=None), "diapers", SEGMENT, 5), "")
         self.assertEqual(answer_buy_action(product(url=""), "diapers", SEGMENT, 5), "")
