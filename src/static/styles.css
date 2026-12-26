@@ -952,3 +952,9 @@
   .product-actions .cta, .product-actions .compare-add { font-size: 14px; }
   .growth-need small, .growth-stage-button span, .age-card strong { font-size: 13px; }
 }
+.answer .answer-amount{font-size:14px;margin-top:12px}
+.answer .answer-buy{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:14px}
+.answer-buy a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 24px;border-radius:4px;background:#3f6248;color:#fff;font-size:15px;font-weight:700;text-decoration:none}
+.answer-buy a:focus-visible{outline:3px solid #166f81;outline-offset:3px}
+.answer-buy small{font-size:12px;color:#4f5f52}
+@media(max-width:600px){.answer-buy a{width:100%}}

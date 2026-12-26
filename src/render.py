@@ -519,6 +519,25 @@ def product_card(p, rank, category_id, segment, best_unit_price=None, strength_t
     plan = ('<section class="purchase-card" aria-label="この商品の購入計画" data-purchase-product="' + esc(json.dumps(purchase_inputs(p))) + '"><div data-purchase-result>' + purchase_result_html(p, daily_use=purchase_daily, days=purchase_days) + '</div><small>1セット＝この販売商品の全量。地域送料・在庫・購入上限は楽天で確認。</small></section>') if purchase else ''
     return f'''<article class="product product-rank-{rank}" id="rank-{rank}" data-sort-unit="{p['unit_price']:.6f}" data-sort-price="{p['price_yen']}" data-sort-quantity="{q['total']:.6f}" data-original-rank="{rank}" data-brand="{esc(product_brand_label(p))}"><div class="rank rank-{rank}">{rank}</div><div class="product-main"><div class="product-overview">{image}<div class="product-info"><div class="card-unit"><span class="tag-hole" aria-hidden="true"></span><small>{METRIC[p["unit_metric"]]}あたり</small><strong>{yen(p["unit_price"])}<em> / {METRIC[p["unit_metric"]]}</em></strong></div><div class="maker-row"><div class="maker">{esc(p.get('brand') or p.get('manufacturer'))} {stage_html}</div>{shop}</div><h3 class="product-title" title="{esc(p['name'])}">{esc(display)}</h3>{strength_row}{trend_html}<div class="price-row"><div class="unit"><b>{yen(p['unit_price'])}</b><span> / {METRIC[p['unit_metric']]}</span></div><span class="rank-badge">{badge}</span></div></div></div><div class="facts"><span><small>内容量</small><b>合計 {total_txt}{pack}</b></span><span><small>販売価格</small><b>¥{p['price_yen']:,}</b></span></div>{pack_detail}{plan}{history_html}{full_name}<details><summary>単価の計算を見る</summary><p>¥{p['price_yen']:,} ÷ {total_txt}{' × 100' if p['unit_metric']=='per_100g' else ''} = {yen(p['unit_price'])} / {METRIC[p['unit_metric']]}</p><small>数量根拠: {esc(q.get('evidence'))}</small></details><div class="product-actions"><button type="button" class="save-product" data-save-id="{esc(p.get('source_id'))}" aria-pressed="false">保存する</button>{compare_button}<a class="cta" href="{esc(p.get('url'))}" target="_blank" rel="nofollow sponsored noopener" {attrs}>楽天で価格・在庫を見る <span aria-hidden="true">→</span></a></div></div></article>'''
 
+def answer_buy_action(product, category_id, segment, daily_use):
+    """Let the first answer lead to its offer, with the amount it covers."""
+    inputs = purchase_inputs(product)
+    if inputs is None or not product.get('url'):
+        return ''
+    total, price = inputs['total'], inputs['price']
+    return (
+        f'<p class="answer-amount"><b>1日{daily_use}枚なら、30日で{daily_use * 30}枚</b>。'
+        f'この商品は{total}枚で¥{price:,}、約{total // daily_use}日分です。</p>'
+        '<p class="answer-buy"><a target="_blank" rel="nofollow sponsored noopener" data-affiliate="rakuten" '
+        f'href="{esc(product["url"])}" data-category-id="{esc(category_id)}" '
+        f'data-product-name="{esc(product["name"])}" data-product-id="{esc(product.get("source_id"))}" '
+        f'data-size="{esc(segment.get("size", ""))}" data-product-type="{esc(segment.get("type", ""))}" '
+        f'data-unit-metric="{esc(product["unit_metric"])}" data-unit-price="{product["unit_price"]:.4f}" '
+        'data-rank="1" data-click-position="answer">楽天で価格と在庫を見る</a>'
+        '<small>PR・枚数は計算例です。サイズが変わる前に使い切れる量か確かめてください。</small></p>'
+    )
+
+
 def quick_compare(products):
     if not products: return ''
     cards=[]
@@ -794,8 +813,10 @@ def render_comparison(categories, category_id, category, segment, products, upda
         if len(products)>1:
             gap=products[1]['unit_price']-best['unit_price']
             delta=f'<span class="delta">2位と同単価</span>' if abs(gap)<0.0001 else f'<span class="delta">2位より {yen(gap)} / {metric} 安い</span>'
+        answer_action = (answer_buy_action(best, category_id, segment, purchase_daily)
+                         if purchase and not single_offer else '')
         answer_label = '購入条件を確認した1商品の単価' if single_offer else '取得対象内の最安単価'
-        answer=f'''<section class="answer"><div class="answer-content"><div class="answer-label"><span>{answer_label}</span>{delta}</div><strong>{yen(best['unit_price'])}<small> / {metric}</small></strong><p>{esc(presentation_product_name(best['name']))}</p></div></section>'''
+        answer=f'''<section class="answer"><div class="answer-content"><div class="answer-label"><span>{answer_label}</span>{delta}</div><strong>{yen(best['unit_price'])}<small> / {metric}</small></strong><p>{esc(presentation_product_name(best['name']))}</p>{answer_action}</div></section>'''
         strengths=product_strength_tags(products)
         cards=''.join(product_card(p,i+1,category_id,segment,best['unit_price'],strengths.get(p.get('source_id') or p.get('name'),[]), purchase=purchase, single_offer=single_offer, purchase_daily=purchase_daily, purchase_days=purchase_days) for i,p in enumerate(products))
     else:
