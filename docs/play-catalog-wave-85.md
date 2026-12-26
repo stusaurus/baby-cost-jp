@@ -1,0 +1,4 @@
+# 親子の遊び図鑑：85種類まで
+対象は5区分にそれぞれ2つずつ。赤ちゃんが目をそらしたらいったん休む、同じ面への触れ方や玩具の表裏・音を一緒に見つける、知っている物のことばと実際の動きを重ねる、タオルを折る／見えない扉で役を交代する遊びを追加。どれも大人の見守り下で、参加や反応は求めない。既存75種類・ページ・ロゴ・商品導線は維持。
+参考：[消費者庁「おもちゃなど小さなものを誤飲する事故に注意」](https://www.caa.go.jp/policies/policy/consumer_safety/child/project_001/mail/20210225/) 、[CDC 2か月](https://www.cdc.gov/act-early/milestones/2-months.html)、[4か月](https://www.cdc.gov/act-early/milestones/4-months.html)、[6か月](https://www.cdc.gov/act-early/milestones/6-months.html)、[9か月](https://www.cdc.gov/act-early/milestones/9-months.html)、[15か月](https://www.cdc.gov/act-early/milestones/15-months.html)、[Harvard Center on the Developing Child: Serve and Return](https://developingchild.harvard.edu/key-concept/serve-and-return/) 。対象の目安・応答・見守りの背景資料であり、各案を治療や発達検査として提示しない。年齢に合う大きい一体型玩具、離すときに大きな音を出さないこと、布や大人のめがねを顔の上・手の届く所に残さないことなど、遊びごとに安全上の限界を記載。
+元データと自作SVGは再生成可能。Draft #87のまま。本番反映・日替わり推薦はなし。
