@@ -521,6 +521,8 @@ def product_card(p, rank, category_id, segment, best_unit_price=None, strength_t
 
 # The same worked example as the wipes planner, where its source is cited.
 WIPES_DAILY_EXAMPLE = 20
+# One bag per diaper, at the five diapers a day used in the pants examples.
+BAGS_DAILY_EXAMPLE = 5
 
 
 def answer_buy_action(product, category_id, segment, daily_use):
@@ -530,6 +532,7 @@ def answer_buy_action(product, category_id, segment, daily_use):
         return ''
     total, price = inputs['total'], inputs['price']
     caution = ('肌に合うか、少ない量で確かめてからまとめ買いしてください。' if category_id == 'wipes'
+               else 'おむつ1枚に1袋の場合です。袋の大きさは販売ページで確かめてください。' if category_id == 'diaper_bags'
                else 'サイズが変わる前に使い切れる量か確かめてください。')
     return (
         f'<p class="answer-amount"><b>1日{daily_use}枚なら、30日で{daily_use * 30}枚</b>。'
@@ -822,7 +825,9 @@ def render_comparison(categories, category_id, category, segment, products, upda
         answer_action = (answer_buy_action(best, category_id, segment, purchase_daily)
                          if purchase and not single_offer else
                          answer_buy_action(best, category_id, segment, WIPES_DAILY_EXAMPLE)
-                         if category_id == 'wipes' and len(products) >= 2 else '')
+                         if category_id == 'wipes' and len(products) >= 2 else
+                         answer_buy_action(best, category_id, segment, BAGS_DAILY_EXAMPLE)
+                         if category_id == 'diaper_bags' and len(products) >= 2 else '')
         answer_label = '購入条件を確認した1商品の単価' if single_offer else '取得対象内の最安単価'
         answer=f'''<section class="answer"><div class="answer-content"><div class="answer-label"><span>{answer_label}</span>{delta}</div><strong>{yen(best['unit_price'])}<small> / {metric}</small></strong><p>{esc(presentation_product_name(best['name']))}</p>{answer_action}</div></section>'''
         strengths=product_strength_tags(products)

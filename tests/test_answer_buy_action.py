@@ -29,6 +29,12 @@ class AnswerBuyActionTests(unittest.TestCase):
         self.assertIn("肌に合うか", html)
         self.assertNotIn("サイズが変わる前", html)
 
+    def test_diaper_bags_state_the_one_bag_assumption(self):
+        html = answer_buy_action(product(), "diaper_bags", {}, 5)
+        self.assertIn("30日で150枚", html)
+        self.assertIn("おむつ1枚に1袋の場合", html)
+        self.assertNotIn("サイズが変わる前", html)
+
     def test_unverified_offer_gets_no_link(self):
         self.assertEqual(answer_buy_action(product(shipping_basis=None), "diapers", SEGMENT, 5), "")
         self.assertEqual(answer_buy_action(product(url=""), "diapers", SEGMENT, 5), "")
